@@ -3,7 +3,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Line,
   LineChart,
   ReferenceLine,
@@ -19,7 +18,7 @@ const USD_YEARS = Object.keys(USDGHS_RETURNS)
   .map(Number)
   .sort((a, b) => a - b);
 
-const MIN_YEAR = USD_YEARS[0]; // start from first USD/GHS year
+const MIN_YEAR = USD_YEARS[0];
 const MAX_YEAR = Math.min(
   USD_YEARS[USD_YEARS.length - 1],
   Math.max(...Object.keys(SP500).map(Number)),
@@ -39,6 +38,7 @@ type PeriodStat = {
   spCagr: number;
   ghsCagr: number;
   combinedCagr: number;
+  cumulative: number;
 };
 
 function computeCAGR(returns: number[]): number {
@@ -50,8 +50,15 @@ function computeCAGR(returns: number[]): number {
   return (Math.pow(wealth, 1 / returns.length) - 1) * 100;
 }
 
+function computeCumulative(returns: number[]): number {
+  let wealth = 1;
+  for (const r of returns) {
+    wealth *= 1 + r / 100;
+  }
+  return wealth;
+}
+
 function ghsAdjustedReturn(sp: number, usdGhs: number): number {
-  // Local currency return for a USD asset held by a GHS investor
   return ((1 + sp / 100) * (1 + usdGhs / 100) - 1) * 100;
 }
 
@@ -74,12 +81,14 @@ function buildPeriods(window: number): PeriodStat[] {
       spCagr: computeCAGR(spReturns),
       ghsCagr: computeCAGR(ghsReturns),
       combinedCagr: computeCAGR(combinedReturns),
+      cumulative: computeCumulative(combinedReturns),
     });
   }
   return out;
 }
 
 const fmtPct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
+const fmtMult = (n: number) => `${n.toFixed(2)}×`;
 
 type TipPayload = { name?: string; value?: number; color?: string; payload?: Record<string, unknown> };
 
@@ -116,21 +125,6 @@ const ChartTooltip = ({
   );
 };
 
-function buildBins(returns: number[]) {
-  const edges = [-40, -20, -10, 0, 10, 20, 30, 50, 80];
-  const bins = edges.slice(0, -1).map((lo, i) => {
-    const hi = edges[i + 1];
-    const count = returns.filter((r) => r >= lo && r < hi).length;
-    const label =
-      i === 0 ? `<${hi}%` : i === edges.length - 2 ? `≥${lo}%` : `${lo} to ${hi}`;
-    return { label, count, lo, hi };
-  });
-  const lastHi = edges[edges.length - 1];
-  const overflow = returns.filter((r) => r >= lastHi).length;
-  if (overflow > 0) bins[bins.length - 1].count += overflow;
-  return bins;
-}
-
 export default function Sp500UsdGhsReturns() {
   const [draftDuration, setDraftDuration] = useState<number | "">(Math.min(5, MAX_DURATION));
   const [duration, setDuration] = useState(Math.min(5, MAX_DURATION));
@@ -154,18 +148,40 @@ export default function Sp500UsdGhsReturns() {
 
   const allPeriods = useMemo(() => buildPeriods(duration), [duration]);
 
+  const maxStart = OVERLAP_YEARS.length > 0 ? OVERLAP_YEARS[OVERLAP_YEARS.length - duration] : MIN_YEAR;
+
   useEffect(() => {
     if (allPeriods.length === 0) return;
     const stillValid = allPeriods.some((p) => p.start === selectedStart);
     if (!stillValid) setSelectedStart(allPeriods[0].start);
   }, [duration, allPeriods, selectedStart]);
 
+  const sortedByCagr = useMemo(
+    () => [...allPeriods].sort((a, b) => a.combinedCagr - b.combinedCagr),
+    [allPeriods],
+  );
+  const worst = sortedByCagr[0];
+  const best = sortedByCagr[sortedByCagr.length - 1];
+  const median = sortedByCagr[Math.floor(sortedByCagr.length / 2)];
+
+  const allTime = useMemo(() => {
+    const combined = OVERLAP_YEARS.map((y) =>
+      ghsAdjustedReturn(SP500[y] ?? 0, USDGHS_RETURNS[y] ?? 0),
+    );
+    return {
+      start: MIN_YEAR,
+      end: MAX_YEAR,
+      cagr: computeCAGR(combined),
+      cumulative: computeCumulative(combined),
+    };
+  }, []);
+
   const selected = useMemo(
     () => allPeriods.find((p) => p.start === selectedStart) ?? allPeriods[0],
     [allPeriods, selectedStart],
   );
 
-  const fullBars = useMemo(
+  const fullLine = useMemo(
     () =>
       OVERLAP_YEARS.map((y) => ({
         year: y,
@@ -176,25 +192,15 @@ export default function Sp500UsdGhsReturns() {
     [],
   );
 
-  const fullCombinedBins = useMemo(
-    () => buildBins(OVERLAP_YEARS.map((y) => ghsAdjustedReturn(SP500[y] ?? 0, USDGHS_RETURNS[y] ?? 0))),
-    [],
+  const cagrSeries = useMemo(
+    () =>
+      allPeriods.map((p) => ({
+        start: p.start,
+        cagr: +p.combinedCagr.toFixed(2),
+        end: p.end,
+      })),
+    [allPeriods],
   );
-
-  const cumulativeSeries = useMemo(() => {
-    let spW = 1;
-    let ghsW = 1;
-    let combW = 1;
-    return OVERLAP_YEARS.map((y) => {
-      const sp = SP500[y] ?? 0;
-      const ghs = USDGHS_RETURNS[y] ?? 0;
-      const comb = ghsAdjustedReturn(sp, ghs);
-      spW *= 1 + sp / 100;
-      ghsW *= 1 + ghs / 100;
-      combW *= 1 + comb / 100;
-      return { year: y, sp: +spW.toFixed(2), ghs: +ghsW.toFixed(2), combined: +combW.toFixed(2) };
-    });
-  }, []);
 
   const isDirty = Number(draftDuration) !== duration;
 
@@ -211,7 +217,10 @@ export default function Sp500UsdGhsReturns() {
     }
   };
 
-  if (OVERLAP_YEARS.length < 2) {
+  const windowLabel = `${duration}-YR`;
+  const windowLabelLong = `${duration}-year`;
+
+  if (OVERLAP_YEARS.length < 2 || !selected || !best || !worst || !median) {
     return (
       <div style={{ fontFamily: "'DM Mono', monospace", color: "#888", padding: 24 }}>
         Not enough overlapping data between S&P 500 and USD/GHS.
@@ -221,6 +230,7 @@ export default function Sp500UsdGhsReturns() {
 
   return (
     <div style={{ fontFamily: "'DM Mono', monospace" }}>
+      {/* Duration input */}
       <div
         style={{
           background: "#0e0e18",
@@ -299,46 +309,106 @@ export default function Sp500UsdGhsReturns() {
         </div>
       </div>
 
+      {/* Best / Median / Worst / All-time cards */}
       <div
         style={{
-          background: "#0a0a14",
-          border: "1px solid #15151f",
-          borderRadius: 14,
-          padding: 22,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: 14,
           marginBottom: 22,
         }}
       >
-        <h2
-          style={{
-            fontFamily: "'Bebas Neue', sans-serif",
-            fontSize: 14,
-            letterSpacing: 3,
-            color: "#888",
-            margin: "0 0 6px",
-          }}
-        >
-          FULL HISTORY · S&P 500 vs USD/GHS vs GHS-ADJUSTED · {MIN_YEAR}–{MAX_YEAR}
-        </h2>
-        <p style={{ color: "#666", fontSize: 12, margin: "0 0 16px" }}>
-          GHS-adjusted return approximates the local-currency return of holding S&P 500 for a Ghanaian investor
-          ((1 + SP) × (1 + USD/GHS) − 1).
-        </p>
-        <div style={{ width: "100%", height: 300 }}>
-          <ResponsiveContainer>
-            <BarChart data={fullBars} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
-              <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
-              <XAxis dataKey="year" stroke="#555" tick={{ fill: "#666", fontSize: 11 }} />
-              <YAxis stroke="#555" tick={{ fill: "#666", fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
-              <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-              <ReferenceLine y={0} stroke="#444" />
-              <Bar dataKey="sp" name="S&P 500" fill="#00ff87" radius={[2, 2, 0, 0]} />
-              <Bar dataKey="ghs" name="USD/GHS" fill="#00d4ff" radius={[2, 2, 0, 0]} />
-              <Bar dataKey="combined" name="GHS-adjusted" fill="#ffbe0b" radius={[2, 2, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        {[
+          {
+            title: `BEST ${windowLabel}`,
+            startYear: best.start,
+            period: `${best.start}–${best.end}`,
+            value: fmtPct(best.combinedCagr),
+            sub: `${fmtMult(best.cumulative)} cumulative (GHS-adj)`,
+            color: "#00ff87",
+            isAllTime: false,
+          },
+          {
+            title: `MEDIAN ${windowLabel}`,
+            startYear: median.start,
+            period: `${median.start}–${median.end}`,
+            value: fmtPct(median.combinedCagr),
+            sub: `${fmtMult(median.cumulative)} cumulative (GHS-adj)`,
+            color: "#00d4ff",
+            isAllTime: false,
+          },
+          {
+            title: `WORST ${windowLabel}`,
+            startYear: worst.start,
+            period: `${worst.start}–${worst.end}`,
+            value: fmtPct(worst.combinedCagr),
+            sub: `${fmtMult(worst.cumulative)} cumulative (GHS-adj)`,
+            color: "#ff6b6b",
+            isAllTime: false,
+          },
+          {
+            title: "ALL-TIME",
+            startYear: allTime.start,
+            period: `${allTime.start}–${allTime.end}`,
+            value: fmtPct(allTime.cagr),
+            sub: `${fmtMult(allTime.cumulative)} cumulative (GHS-adj)`,
+            color: "#ffbe0b",
+            isAllTime: true,
+          },
+        ].map((card) => (
+          <div
+            key={card.title}
+            style={{
+              background: "#0e0e18",
+              border: "1px solid #1a1a28",
+              borderRadius: 12,
+              padding: "18px 20px",
+              cursor: "pointer",
+              transition: "border-color 0.15s",
+            }}
+            onClick={() => {
+              if (card.isAllTime) {
+                setDraftDuration(MAX_DURATION);
+                setDuration(MAX_DURATION);
+                setSelectedStart(MIN_YEAR);
+                try {
+                  window.localStorage.setItem(STORAGE_KEY, String(MAX_DURATION));
+                } catch {
+                  /* ignore */
+                }
+              } else {
+                setSelectedStart(card.startYear);
+              }
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLDivElement).style.borderColor = card.color;
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLDivElement).style.borderColor = "#1a1a28";
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "'Bebas Neue', sans-serif",
+                fontSize: 12,
+                letterSpacing: 2,
+                color: "#666",
+                marginBottom: 8,
+              }}
+            >
+              {card.title}
+            </div>
+            <div style={{ fontSize: 22, color: card.color, fontWeight: 500, marginBottom: 4 }}>
+              {card.value} <span style={{ fontSize: 13, color: "#888" }}>CAGR</span>
+            </div>
+            <div style={{ fontSize: 12, color: "#888" }}>
+              {card.period} · {card.sub}
+            </div>
+          </div>
+        ))}
       </div>
 
+      {/* Rolling CAGR */}
       <div
         style={{
           background: "#0a0a14",
@@ -357,23 +427,139 @@ export default function Sp500UsdGhsReturns() {
             margin: "0 0 6px",
           }}
         >
-          CUMULATIVE GROWTH · STARTING AT 1.00 · {MIN_YEAR}–{MAX_YEAR}
+          ROLLING {duration}-YEAR GHS-ADJUSTED CAGR · ALL START YEARS
         </h2>
+        <p style={{ color: "#666", fontSize: 12, margin: "0 0 16px" }}>
+          Each point is the annualized GHS-adjusted return of the {windowLabelLong} window beginning that year.
+        </p>
         <div style={{ width: "100%", height: 280 }}>
           <ResponsiveContainer>
-            <LineChart data={cumulativeSeries} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
+            <LineChart
+              data={cagrSeries}
+              margin={{ top: 10, right: 16, bottom: 0, left: 0 }}
+              onClick={(state) => {
+                if (state?.activePayload?.[0]?.payload?.start) {
+                  setSelectedStart(state.activePayload[0].payload.start as number);
+                }
+              }}
+            >
               <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
-              <XAxis dataKey="year" stroke="#555" tick={{ fill: "#666", fontSize: 11 }} />
-              <YAxis stroke="#555" tick={{ fill: "#666", fontSize: 11 }} />
+              <XAxis dataKey="start" stroke="#555" tick={{ fill: "#666", fontSize: 11 }} />
+              <YAxis
+                stroke="#555"
+                tick={{ fill: "#666", fontSize: 11 }}
+                tickFormatter={(v) => `${v}%`}
+              />
               <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-              <Line type="monotone" dataKey="sp" name="S&P 500 (USD)" stroke="#00ff87" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="ghs" name="USD/GHS" stroke="#00d4ff" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="combined" name="GHS-adjusted S&P" stroke="#ffbe0b" strokeWidth={2} dot={false} />
+              <ReferenceLine y={median.combinedCagr} stroke="#00d4ff44" strokeDasharray="4 4" />
+              <Line
+                type="monotone"
+                dataKey="cagr"
+                name={`${duration}-yr GHS-adj CAGR`}
+                stroke="#ffbe0b"
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 5, fill: "#ffbe0b" }}
+              />
             </LineChart>
           </ResponsiveContainer>
         </div>
       </div>
 
+      {/* Period selector */}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 12,
+          marginBottom: 18,
+        }}
+      >
+        <span style={{ fontSize: 12, color: "#888", letterSpacing: 1.5 }}>
+          SELECT {duration}-YR WINDOW
+        </span>
+        <select
+          value={selectedStart}
+          onChange={(e) => setSelectedStart(Number(e.target.value))}
+          style={{
+            background: "#0e0e18",
+            border: "1px solid #1a1a28",
+            color: "#00ff87",
+            fontFamily: "'DM Mono', monospace",
+            fontSize: 14,
+            padding: "8px 12px",
+            borderRadius: 8,
+            outline: "none",
+            cursor: "pointer",
+          }}
+        >
+          {allPeriods.map((p) => (
+            <option key={p.start} value={p.start}>
+              {p.start} – {p.end} · GHS-adj {fmtPct(p.combinedCagr)}
+            </option>
+          ))}
+        </select>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {[
+            { label: "Best", start: best.start },
+            { label: "Median", start: median.start },
+            { label: "Worst", start: worst.start },
+          ].map((b) => (
+            <button
+              key={b.label}
+              type="button"
+              onClick={() => setSelectedStart(b.start)}
+              style={{
+                background: selectedStart === b.start ? "#00ff8722" : "transparent",
+                border: `1px solid ${selectedStart === b.start ? "#00ff87" : "#333"}`,
+                color: selectedStart === b.start ? "#00ff87" : "#888",
+                padding: "6px 12px",
+                borderRadius: 6,
+                fontFamily: "'DM Mono', monospace",
+                fontSize: 12,
+                cursor: "pointer",
+              }}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Selected period stats */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+          gap: 12,
+          marginBottom: 22,
+        }}
+      >
+        {[
+          { label: "S&P CAGR", value: fmtPct(selected.spCagr), color: "#00ff87" },
+          { label: "USD/GHS CAGR", value: fmtPct(selected.ghsCagr), color: "#00d4ff" },
+          { label: "GHS-ADJ CAGR", value: fmtPct(selected.combinedCagr), color: "#ffbe0b" },
+          { label: "CUMULATIVE", value: fmtMult(selected.cumulative), color: "#ffbe0b" },
+        ].map((s) => (
+          <div
+            key={s.label}
+            style={{
+              background: "#0e0e18",
+              border: "1px solid #1a1a28",
+              borderRadius: 10,
+              padding: "14px 16px",
+            }}
+          >
+            <div style={{ fontSize: 11, color: "#666", letterSpacing: 1, marginBottom: 4 }}>
+              {s.label}
+            </div>
+            <div style={{ fontSize: 18, color: s.color }}>{s.value}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Full history line chart */}
       <div
         style={{
           background: "#0a0a14",
@@ -392,124 +578,26 @@ export default function Sp500UsdGhsReturns() {
             margin: "0 0 6px",
           }}
         >
-          GHS-ADJUSTED RETURN DISTRIBUTION · {MIN_YEAR}–{MAX_YEAR}
+          FULL HISTORY LINE · {MIN_YEAR}–{MAX_YEAR}
         </h2>
-        <div style={{ width: "100%", height: 260 }}>
+        <p style={{ color: "#666", fontSize: 12, margin: "0 0 16px" }}>
+          Year-by-year returns across the overlapping period. GHS-adjusted ≈ local-currency return of holding S&P 500.
+        </p>
+        <div style={{ width: "100%", height: 300 }}>
           <ResponsiveContainer>
-            <BarChart data={fullCombinedBins} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+            <LineChart data={fullLine} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
-              <XAxis
-                dataKey="label"
-                stroke="#555"
-                tick={{ fill: "#666", fontSize: 10 }}
-                interval={0}
-                angle={-25}
-                textAnchor="end"
-                height={50}
-              />
-              <YAxis stroke="#555" tick={{ fill: "#666", fontSize: 11 }} allowDecimals={false} />
-              <Tooltip
-                position={{ y: 10 }}
-                content={({ active, payload }) => {
-                  if (!active || !payload?.length) return null;
-                  const d = payload[0].payload as { label: string; count: number };
-                  return (
-                    <div
-                      style={{
-                        background: "#0a0a12",
-                        border: "1px solid #1a1a28",
-                        borderRadius: 8,
-                        padding: "10px 14px",
-                        fontFamily: "'DM Mono', monospace",
-                        fontSize: 12,
-                      }}
-                    >
-                      <div style={{ color: "#888", marginBottom: 4 }}>{d.label}</div>
-                      <div style={{ color: "#ffbe0b" }}>
-                        {d.count} year{d.count !== 1 ? "s" : ""}
-                      </div>
-                    </div>
-                  );
-                }}
-              />
-              <Bar dataKey="count" name="Years" radius={[3, 3, 0, 0]}>
-                {fullCombinedBins.map((b, i) => (
-                  <Cell key={i} fill={b.hi <= 0 ? "#ff6b6b" : b.lo >= 20 ? "#00ff87" : "#ffbe0b"} />
-                ))}
-              </Bar>
-            </BarChart>
+              <XAxis dataKey="year" stroke="#555" tick={{ fill: "#666", fontSize: 11 }} />
+              <YAxis stroke="#555" tick={{ fill: "#666", fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+              <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+              <ReferenceLine y={0} stroke="#444" />
+              <Line type="monotone" dataKey="sp" name="S&P 500" stroke="#00ff87" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="ghs" name="USD/GHS" stroke="#00d4ff" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="combined" name="GHS-adjusted" stroke="#ffbe0b" strokeWidth={2} dot={false} />
+            </LineChart>
           </ResponsiveContainer>
         </div>
       </div>
-
-      {selected && (
-        <>
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: 12,
-              marginBottom: 18,
-            }}
-          >
-            <span style={{ fontSize: 12, color: "#888", letterSpacing: 1.5 }}>
-              SELECT {duration}-YR WINDOW
-            </span>
-            <select
-              value={selectedStart}
-              onChange={(e) => setSelectedStart(Number(e.target.value))}
-              style={{
-                background: "#0e0e18",
-                border: "1px solid #1a1a28",
-                color: "#00ff87",
-                fontFamily: "'DM Mono', monospace",
-                fontSize: 14,
-                padding: "8px 12px",
-                borderRadius: 8,
-                outline: "none",
-                cursor: "pointer",
-              }}
-            >
-              {allPeriods.map((p) => (
-                <option key={p.start} value={p.start}>
-                  {p.start} – {p.end} · GHS-adj {fmtPct(p.combinedCagr)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-              gap: 12,
-              marginBottom: 22,
-            }}
-          >
-            {[
-              { label: "S&P CAGR", value: fmtPct(selected.spCagr), color: "#00ff87" },
-              { label: "USD/GHS CAGR", value: fmtPct(selected.ghsCagr), color: "#00d4ff" },
-              { label: "GHS-ADJ CAGR", value: fmtPct(selected.combinedCagr), color: "#ffbe0b" },
-            ].map((s) => (
-              <div
-                key={s.label}
-                style={{
-                  background: "#0e0e18",
-                  border: "1px solid #1a1a28",
-                  borderRadius: 10,
-                  padding: "14px 16px",
-                }}
-              >
-                <div style={{ fontSize: 11, color: "#666", letterSpacing: 1, marginBottom: 4 }}>
-                  {s.label}
-                </div>
-                <div style={{ fontSize: 18, color: s.color }}>{s.value}</div>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
 
       <p
         style={{

@@ -210,11 +210,6 @@ export default function SP500Returns() {
     [],
   );
 
-  const fullBins = useMemo(
-    () => buildBins(YEARS.map((y) => RETURNS[y] ?? 0)),
-    [],
-  );
-
   const cagrSeries = useMemo(
     () =>
       allPeriods.map((p) => ({
@@ -810,7 +805,7 @@ export default function SP500Returns() {
           </div>
         </div>
 
-        <div
+                <div
           style={{
             background: "#0a0a14",
             border: "1px solid #15151f",
@@ -827,62 +822,38 @@ export default function SP500Returns() {
               margin: "0 0 6px",
             }}
           >
-            FULL HISTORY RETURN DISTRIBUTION · {MIN_YEAR}–{MAX_YEAR}
+            FULL HISTORY LINE · {MIN_YEAR}–{MAX_YEAR}
           </h2>
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
-            How many years fell into each return bucket across the entire history
+            Year-by-year S&P 500 return across the entire available history
           </p>
           <div style={{ width: "100%", height: 280 }}>
             <ResponsiveContainer>
-              <BarChart data={fullBins} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+              <LineChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
                 <XAxis
-                  dataKey="label"
+                  dataKey="year"
                   stroke="#555"
                   tick={{ fill: "#666", fontSize: 10 }}
-                  interval={0}
-                  angle={-25}
-                  textAnchor="end"
-                  height={50}
+                  interval={Math.max(0, Math.floor(YEARS.length / 10) - 1)}
                 />
                 <YAxis
                   stroke="#555"
                   tick={{ fill: "#666", fontSize: 11 }}
-                  allowDecimals={false}
+                  tickFormatter={(v) => `${v}%`}
                 />
-                <Tooltip
-                  position={{ y: 10 }}
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null;
-                    const d = payload[0].payload as { label: string; count: number };
-                    return (
-                      <div
-                        style={{
-                          background: "#0a0a12",
-                          border: "1px solid #1a1a28",
-                          borderRadius: 8,
-                          padding: "10px 14px",
-                          fontFamily: "'DM Mono', monospace",
-                          fontSize: 12,
-                        }}
-                      >
-                        <div style={{ color: "#888", marginBottom: 4 }}>{d.label}</div>
-                        <div style={{ color: "#00ff87" }}>
-                          {d.count} year{d.count !== 1 ? "s" : ""}
-                        </div>
-                      </div>
-                    );
-                  }}
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+                <ReferenceLine y={0} stroke="#444" />
+                <Line
+                  type="monotone"
+                  dataKey="return"
+                  name="Return"
+                  stroke="#00ff87"
+                  strokeWidth={2}
+                  dot={{ r: 3, fill: "#00ff87" }}
+                  activeDot={{ r: 5 }}
                 />
-                <Bar dataKey="count" name="Years" radius={[3, 3, 0, 0]}>
-                  {fullBins.map((b, i) => (
-                    <Cell
-                      key={i}
-                      fill={b.hi <= 0 ? "#ff6b6b" : b.lo >= 20 ? "#00ff87" : "#00d4ff"}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
+              </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
