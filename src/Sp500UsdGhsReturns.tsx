@@ -162,7 +162,13 @@ export default function Sp500UsdGhsReturns() {
   );
   const worst = sortedByCagr[0];
   const best = sortedByCagr[sortedByCagr.length - 1];
-  const median = sortedByCagr[Math.floor(sortedByCagr.length / 2)];
+  const average = useMemo(() => {
+    if (allPeriods.length === 0) return null;
+    const mean = allPeriods.reduce((s, p) => s + p.combinedCagr, 0) / allPeriods.length;
+    return allPeriods.reduce((closest, p) =>
+      Math.abs(p.combinedCagr - mean) < Math.abs(closest.combinedCagr - mean) ? p : closest
+    );
+  }, [allPeriods]);
 
   const allTime = useMemo(() => {
     const combined = OVERLAP_YEARS.map((y) =>
@@ -220,7 +226,7 @@ export default function Sp500UsdGhsReturns() {
   const windowLabel = `${duration}-YR`;
   const windowLabelLong = `${duration}-year`;
 
-  if (OVERLAP_YEARS.length < 2 || !selected || !best || !worst || !median) {
+  if (OVERLAP_YEARS.length < 2 || !selected || !best || !worst || !average) {
     return (
       <div style={{ fontFamily: "'DM Mono', monospace", color: "#888", padding: 24 }}>
         Not enough overlapping data between S&P 500 and USD/GHS.
@@ -309,7 +315,7 @@ export default function Sp500UsdGhsReturns() {
         </div>
       </div>
 
-      {/* Best / Median / Worst / All-time cards */}
+      {/* Best / Average / Worst / All-time cards */}
       <div
         style={{
           display: "grid",
@@ -329,11 +335,11 @@ export default function Sp500UsdGhsReturns() {
             isAllTime: false,
           },
           {
-            title: `MEDIAN ${windowLabel}`,
-            startYear: median.start,
-            period: `${median.start}–${median.end}`,
-            value: fmtPct(median.combinedCagr),
-            sub: `${fmtMult(median.cumulative)} cumulative (GHS-adj)`,
+            title: `AVERAGE ${windowLabel}`,
+            startYear: average.start,
+            period: `${average.start}–${average.end}`,
+            value: fmtPct(average.combinedCagr),
+            sub: `${fmtMult(average.cumulative)} cumulative (GHS-adj)`,
             color: "#00d4ff",
             isAllTime: false,
           },
@@ -451,7 +457,7 @@ export default function Sp500UsdGhsReturns() {
                 tickFormatter={(v) => `${v}%`}
               />
               <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-              <ReferenceLine y={median.combinedCagr} stroke="#00d4ff44" strokeDasharray="4 4" />
+              <ReferenceLine y={average.combinedCagr} stroke="#00d4ff44" strokeDasharray="4 4" />
               <Line
                 type="monotone"
                 dataKey="cagr"
@@ -503,7 +509,7 @@ export default function Sp500UsdGhsReturns() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {[
             { label: "Best", start: best.start },
-            { label: "Median", start: median.start },
+            { label: "Average", start: average.start },
             { label: "Worst", start: worst.start },
           ].map((b) => (
             <button

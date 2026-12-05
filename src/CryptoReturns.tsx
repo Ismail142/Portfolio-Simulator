@@ -168,7 +168,13 @@ export default function CryptoReturns() {
   );
   const worst = sortedByCagr[0];
   const best = sortedByCagr[sortedByCagr.length - 1];
-  const median = sortedByCagr[Math.floor(sortedByCagr.length / 2)];
+  const average = useMemo(() => {
+    if (allPeriods.length === 0) return null;
+    const mean = allPeriods.reduce((s, p) => s + p.cagr, 0) / allPeriods.length;
+    return allPeriods.reduce((closest, p) =>
+      Math.abs(p.cagr - mean) < Math.abs(closest.cagr - mean) ? p : closest
+    );
+  }, [allPeriods]);
 
   // Full-history (all-time) stats — independent of the selected window duration
   const allTime = useMemo(() => {
@@ -241,7 +247,7 @@ export default function CryptoReturns() {
   const windowLabel = `${duration}-YR`;
   const windowLabelLong = `${duration}-year`;
 
-  if (!selected || !best || !worst || !median) {
+  if (!selected || !best || !worst || !average) {
     return (
       <div style={{ fontFamily: "'DM Mono', monospace", color: "#888", padding: 24 }}>
         Not enough historical data for a {duration}-year window.
@@ -366,11 +372,11 @@ export default function CryptoReturns() {
             isAllTime: false,
           },
           {
-            title: `MEDIAN ${windowLabel}`,
-            startYear: median.start,
-            period: `${median.start}–${median.end}`,
-            value: fmtPct(median.cagr),
-            sub: `${fmtMult(median.cumulative)} cumulative`,
+            title: `AVERAGE ${windowLabel}`,
+            startYear: average.start,
+            period: `${average.start}–${average.end}`,
+            value: fmtPct(average.cagr),
+            sub: `${fmtMult(average.cumulative)} cumulative`,
             color: "#00d4ff",
             isAllTime: false,
           },
@@ -497,7 +503,7 @@ export default function CryptoReturns() {
                 domain={["auto", "auto"]}
               />
               <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-              <ReferenceLine y={median.cagr} stroke="#00d4ff44" strokeDasharray="4 4" />
+              <ReferenceLine y={average.cagr} stroke="#00d4ff44" strokeDasharray="4 4" />
               <Line
                 type="monotone"
                 dataKey="cagr"
@@ -549,7 +555,7 @@ export default function CryptoReturns() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {[
             { label: "Best", start: best.start },
-            { label: "Median", start: median.start },
+            { label: "Average", start: average.start },
             { label: "Worst", start: worst.start },
           ].map((b) => (
             <button
