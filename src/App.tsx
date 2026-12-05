@@ -82,7 +82,7 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
   },
   "safe-withdrawal-rate": {
     title: "Safe Withdrawal Rate",
-    subtitle: "Historical success rates of dynamic withdrawal rates · success = ending value > starting value",
+    subtitle: "Historical success rates of fixed withdrawals · success = ending portfolio value > 0",
     group: "Planners",
   },
   "required-capital": {

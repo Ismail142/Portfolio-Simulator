@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -20,6 +20,7 @@ const MIN_YEAR = YEARS[0];
 const MAX_YEAR = YEARS[YEARS.length - 1];
 
 const DURATIONS = [20, 25, 30, 35, 40];
+const SUCCESS_THRESHOLDS = [90, 95, 99, 100];
 const STORAGE_KEY = "swr-explorer-inputs";
 
 const fmt = (n: number) =>
@@ -87,42 +88,60 @@ function computeSuccessRate(duration: number, withdrawalRate: number) {
   };
 }
 
+type SavedInputs = {
+  duration: number;
+  selectedRate: number;
+  minimumSuccessRate: number;
+  startingAmount: number | "";
+  startingAmountGHS: number | "";
+  exchangeRate: number | "";
+  lastEdited: "usd" | "ghs";
+};
+
+function loadInputs(): SavedInputs {
+  const defaults: SavedInputs = {
+    duration: 30,
+    selectedRate: 4,
+    minimumSuccessRate: 95,
+    startingAmount: 500000,
+    startingAmountGHS: "",
+    exchangeRate: 15,
+    lastEdited: "usd",
+  };
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaults;
+    const saved = JSON.parse(raw) as Partial<SavedInputs> | null;
+    if (!saved || typeof saved !== "object") return defaults;
+    const validInput = (value: unknown): value is number | "" =>
+      value === "" || (typeof value === "number" && Number.isFinite(value) && value >= 0);
+    return {
+      duration: DURATIONS.some((d) => d === saved.duration) ? saved.duration! : defaults.duration,
+      selectedRate: RATES.some((r) => r === saved.selectedRate) ? saved.selectedRate! : defaults.selectedRate,
+      minimumSuccessRate: SUCCESS_THRESHOLDS.some((t) => t === saved.minimumSuccessRate) ? saved.minimumSuccessRate! : defaults.minimumSuccessRate,
+      startingAmount: validInput(saved.startingAmount) ? saved.startingAmount : defaults.startingAmount,
+      startingAmountGHS: validInput(saved.startingAmountGHS) ? saved.startingAmountGHS : defaults.startingAmountGHS,
+      exchangeRate: validInput(saved.exchangeRate) ? saved.exchangeRate : defaults.exchangeRate,
+      lastEdited: saved.lastEdited === "ghs" ? "ghs" : "usd",
+    };
+  } catch {
+    return defaults;
+  }
+}
+
 export default function SafeWithdrawalRate() {
-  const [duration, setDuration] = useState(30);
-  const [selectedRate, setSelectedRate] = useState(4);
-  const [startingAmount, setStartingAmount] = useState<number | "">(500000);
-  const [startingAmountGHS, setStartingAmountGHS] = useState<number | "">("");
-  const [exchangeRate, setExchangeRate] = useState<number | "">(15);
-  const lastEdited = useRef<"usd" | "ghs">("usd");
+  // Restore before the first render so the persistence effect never saves
+  // default values over existing inputs during Strict Mode initialization.
+  const [initialInputs] = useState(loadInputs);
+  const [duration, setDuration] = useState(initialInputs.duration);
+  const [selectedRate, setSelectedRate] = useState(initialInputs.selectedRate);
+  const [minimumSuccessRate, setMinimumSuccessRate] = useState(initialInputs.minimumSuccessRate);
+  const [startingAmount, setStartingAmount] = useState(initialInputs.startingAmount);
+  const [startingAmountGHS, setStartingAmountGHS] = useState(initialInputs.startingAmountGHS);
+  const [exchangeRate, setExchangeRate] = useState(initialInputs.exchangeRate);
+  const [lastEdited, setLastEdited] = useState(initialInputs.lastEdited);
 
-  // Load persisted inputs
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw) as {
-        duration?: number;
-        selectedRate?: number;
-        startingAmount?: number | "";
-        startingAmountGHS?: number | "";
-        exchangeRate?: number | "";
-      };
-      if (typeof saved.duration === "number" && DURATIONS.includes(saved.duration)) {
-        setDuration(saved.duration);
-      }
-      if (typeof saved.selectedRate === "number" && RATES.includes(saved.selectedRate as any)) {
-        setSelectedRate(saved.selectedRate);
-      }
-      if (saved.startingAmount !== undefined) setStartingAmount(saved.startingAmount);
-      if (saved.startingAmountGHS !== undefined) setStartingAmountGHS(saved.startingAmountGHS);
-      if (saved.exchangeRate !== undefined) setExchangeRate(saved.exchangeRate);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  // Persist inputs
+  // Persist inputs automatically whenever a control changes.
   useEffect(() => {
     try {
       window.localStorage.setItem(
@@ -130,15 +149,17 @@ export default function SafeWithdrawalRate() {
         JSON.stringify({
           duration,
           selectedRate,
+          minimumSuccessRate,
           startingAmount,
           startingAmountGHS,
           exchangeRate,
+          lastEdited,
         }),
       );
     } catch {
       /* ignore */
     }
-  }, [duration, selectedRate, startingAmount, startingAmountGHS, exchangeRate]);
+  }, [duration, selectedRate, minimumSuccessRate, startingAmount, startingAmountGHS, exchangeRate, lastEdited]);
 
   const startValue = typeof startingAmount === "number" && startingAmount > 0 ? startingAmount : 0;
   const er = typeof exchangeRate === "number" && exchangeRate > 0 ? exchangeRate : null;
@@ -151,6 +172,13 @@ export default function SafeWithdrawalRate() {
   const detail = useMemo(
     () => computeSuccessRate(duration, selectedRate),
     [duration, selectedRate],
+  );
+
+  const recommended = summary.reduce<(typeof summary)[number] | undefined>(
+    (best, result) =>
+      result.total > 0 && result.successes * 100 >= minimumSuccessRate * result.total &&
+      (!best || result.rate > best.rate) ? result : best,
+    undefined,
   );
 
   const chartData = summary.map((s) => ({
@@ -194,7 +222,7 @@ export default function SafeWithdrawalRate() {
             onChange={(e) => {
               const v = e.target.value === "" ? "" : Number(e.target.value);
               setStartingAmount(v);
-              lastEdited.current = "usd";
+              setLastEdited("usd");
               if (typeof v === "number" && er) {
                 setStartingAmountGHS(Math.round(v * er * 100) / 100);
               }
@@ -230,7 +258,7 @@ export default function SafeWithdrawalRate() {
             onChange={(e) => {
               const v = e.target.value === "" ? "" : Number(e.target.value);
               setStartingAmountGHS(v);
-              lastEdited.current = "ghs";
+              setLastEdited("ghs");
               if (typeof v === "number" && er && er > 0) {
                 setStartingAmount(Math.round((v / er) * 100) / 100);
               }
@@ -263,9 +291,9 @@ export default function SafeWithdrawalRate() {
               setExchangeRate(v);
               const rate = typeof v === "number" && v > 0 ? v : null;
               if (rate) {
-                if (lastEdited.current === "usd" && typeof startingAmount === "number") {
+                if (lastEdited === "usd" && typeof startingAmount === "number") {
                   setStartingAmountGHS(Math.round(startingAmount * rate * 100) / 100);
-                } else if (lastEdited.current === "ghs" && typeof startingAmountGHS === "number") {
+                } else if (lastEdited === "ghs" && typeof startingAmountGHS === "number") {
                   setStartingAmount(Math.round((startingAmountGHS / rate) * 100) / 100);
                 }
               }
@@ -365,6 +393,49 @@ export default function SafeWithdrawalRate() {
           fixed {selectedRate}% withdrawal (constant amount based on the starting portfolio each year)
           survived the full {duration} years. Uses S&P 500 total returns.
         </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", marginBottom: 18, padding: 14, border: "1px solid #1a1a28", borderRadius: 8 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <span style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
+              MINIMUM ACCEPTABLE SUCCESS RATE
+            </span>
+            <div role="group" aria-label="Minimum acceptable success rate" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {SUCCESS_THRESHOLDS.map((threshold) => (
+                <button
+                  key={threshold}
+                  type="button"
+                  aria-pressed={minimumSuccessRate === threshold}
+                  onClick={() => setMinimumSuccessRate(threshold)}
+                  style={{
+                    background: minimumSuccessRate === threshold ? "#00ff87" : "#1a1a28",
+                    color: minimumSuccessRate === threshold ? "#050510" : "#aaa",
+                    border: "none",
+                    padding: "8px 12px",
+                    borderRadius: 6,
+                    fontFamily: "'DM Mono', monospace",
+                    fontSize: 13,
+                    cursor: "pointer",
+                  }}
+                >
+                  {threshold}%
+                </button>
+              ))}
+            </div>
+          </div>
+          <div aria-live="polite" style={{ flex: "1 1 200px" }}>
+            <div style={{ fontSize: 12, color: "#888", marginBottom: 5 }}>HIGHEST QUALIFYING WITHDRAWAL RATE</div>
+            {recommended ? (
+              <>
+                <div style={{ fontSize: 24, color: "#00ff87" }}>{recommended.rate}%</div>
+                <div style={{ fontSize: 12, color: "#aaa" }}>
+                  {recommended.successPct.toFixed(1)}% historical success · {recommended.successes}/{recommended.total} periods
+                </div>
+              </>
+            ) : (
+              <div style={{ fontSize: 13, color: "#ffbe0b" }}>No tested withdrawal rate meets the {minimumSuccessRate}% target.</div>
+            )}
+            <div style={{ fontSize: 11, color: "#888", marginTop: 6 }}>Based on historical results, not a guarantee of future success.</div>
+          </div>
+        </div>
         <div style={{ width: "100%", height: 280 }}>
           <ResponsiveContainer>
             <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
@@ -533,7 +604,7 @@ export default function SafeWithdrawalRate() {
 
       <p style={{ textAlign: "center", color: "#444", fontSize: 11, marginTop: 12, letterSpacing: 1 }}>
         S&P 500 total returns {MIN_YEAR}–{MAX_YEAR} · Dynamic % of current portfolio each year ·
-        Success = ending value &gt; starting value · Illustrative only · Not financial advice
+        Success = ending portfolio value &gt; 0 · Illustrative only · Not financial advice
       </p>
     </div>
   );
