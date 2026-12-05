@@ -168,7 +168,13 @@ export default function CryptoReturns() {
   );
   const worst = sortedByCagr[0];
   const best = sortedByCagr[sortedByCagr.length - 1];
-  const median = sortedByCagr[Math.floor(sortedByCagr.length / 2)];
+  const average = useMemo(() => {
+    if (allPeriods.length === 0) return null;
+    const mean = allPeriods.reduce((s, p) => s + p.cagr, 0) / allPeriods.length;
+    return allPeriods.reduce((closest, p) =>
+      Math.abs(p.cagr - mean) < Math.abs(closest.cagr - mean) ? p : closest
+    );
+  }, [allPeriods]);
 
   // Full-history (all-time) stats — independent of the selected window duration
   const allTime = useMemo(() => {
@@ -204,6 +210,11 @@ export default function CryptoReturns() {
     [selected],
   );
 
+  const fullAnnualBars = useMemo(
+    () => YEARS.map((y) => ({ year: y, return: RETURNS[y] ?? 0 })),
+    [],
+  );
+
   const cagrSeries = useMemo(
     () =>
       allPeriods.map((p) => ({
@@ -236,7 +247,7 @@ export default function CryptoReturns() {
   const windowLabel = `${duration}-YR`;
   const windowLabelLong = `${duration}-year`;
 
-  if (!selected || !best || !worst || !median) {
+  if (!selected || !best || !worst || !average) {
     return (
       <div style={{ fontFamily: "'DM Mono', monospace", color: "#888", padding: 24 }}>
         Not enough historical data for a {duration}-year window.
@@ -361,11 +372,11 @@ export default function CryptoReturns() {
             isAllTime: false,
           },
           {
-            title: `MEDIAN ${windowLabel}`,
-            startYear: median.start,
-            period: `${median.start}–${median.end}`,
-            value: fmtPct(median.cagr),
-            sub: `${fmtMult(median.cumulative)} cumulative`,
+            title: `AVERAGE ${windowLabel}`,
+            startYear: average.start,
+            period: `${average.start}–${average.end}`,
+            value: fmtPct(average.cagr),
+            sub: `${fmtMult(average.cumulative)} cumulative`,
             color: "#00d4ff",
             isAllTime: false,
           },
@@ -491,8 +502,8 @@ export default function CryptoReturns() {
                 tickFormatter={(v) => `${v}%`}
                 domain={["auto", "auto"]}
               />
-              <Tooltip content={<ChartTooltip />} />
-              <ReferenceLine y={median.cagr} stroke="#00d4ff44" strokeDasharray="4 4" />
+              <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+              <ReferenceLine y={average.cagr} stroke="#00d4ff44" strokeDasharray="4 4" />
               <Line
                 type="monotone"
                 dataKey="cagr"
@@ -544,7 +555,7 @@ export default function CryptoReturns() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {[
             { label: "Best", start: best.start },
-            { label: "Median", start: median.start },
+            { label: "Average", start: average.start },
             { label: "Worst", start: worst.start },
           ].map((b) => (
             <button
@@ -650,7 +661,7 @@ export default function CryptoReturns() {
                   tick={{ fill: "#666", fontSize: 11 }}
                   tickFormatter={(v) => `${v}%`}
                 />
-                <Tooltip content={<ChartTooltip />} />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
                 <ReferenceLine y={0} stroke="#444" />
                 <Bar dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
                   {annualBars.map((d, i) => (
@@ -735,6 +746,118 @@ export default function CryptoReturns() {
                   ))}
                 </Bar>
               </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Full history charts */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: 18,
+          marginTop: 22,
+        }}
+      >
+        <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            FULL HISTORY ANNUAL RETURNS · {MIN_YEAR}–{MAX_YEAR}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            Year-by-year Bitcoin return for the entire available history
+          </p>
+          <div style={{ width: "100%", height: 280 }}>
+            <ResponsiveContainer>
+              <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="year"
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 10 }}
+                  interval={Math.max(0, Math.floor(YEARS.length / 10) - 1)}
+                />
+                <YAxis
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 11 }}
+                  tickFormatter={(v) => `${v}%`}
+                />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+                <ReferenceLine y={0} stroke="#444" />
+                <Bar dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
+                  {fullAnnualBars.map((d, i) => (
+                    <Cell key={i} fill={d.return >= 0 ? "#00ff87" : "#ff6b6b"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+                <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            FULL HISTORY LINE · {MIN_YEAR}–{MAX_YEAR}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            Year-by-year Bitcoin return across the entire available history
+          </p>
+          <div style={{ width: "100%", height: 280 }}>
+            <ResponsiveContainer>
+              <LineChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="year"
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 10 }}
+                  interval={Math.max(0, Math.floor(YEARS.length / 10) - 1)}
+                />
+                <YAxis
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 11 }}
+                  tickFormatter={(v) => `${v}%`}
+                />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+                <ReferenceLine y={0} stroke="#444" />
+                <Line
+                  type="monotone"
+                  dataKey="return"
+                  name="Return"
+                  stroke="#00ff87"
+                  strokeWidth={2}
+                  dot={{ r: 3, fill: "#00ff87" }}
+                  activeDot={{ r: 5 }}
+                />
+              </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
