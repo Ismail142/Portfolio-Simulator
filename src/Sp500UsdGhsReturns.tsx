@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -142,6 +142,23 @@ const ChartTooltip = ({
 };
 
 export default function Sp500UsdGhsReturns() {
+
+  // Scroll full-history charts to the current (most recent) year on mount
+  useEffect(() => {
+    const scrollToEnd = () => {
+      const scrollers = document.querySelectorAll('[data-full-history-scroll]');
+      scrollers.forEach((el) => {
+        (el as HTMLElement).scrollLeft = (el as HTMLElement).scrollWidth;
+      });
+    };
+    // Run after layout so scrollWidth is accurate
+    const id = requestAnimationFrame(scrollToEnd);
+    const t = setTimeout(scrollToEnd, 100);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(t);
+    };
+  }, []);
   const [draftDuration, setDraftDuration] = useState<number | "">(Math.min(5, MAX_DURATION));
   const [duration, setDuration] = useState(Math.min(5, MAX_DURATION));
   const [selectedStart, setSelectedStart] = useState(OVERLAP_YEARS[0]);
@@ -773,7 +790,7 @@ export default function Sp500UsdGhsReturns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year GHS-adjusted return for the entire overlapping history
           </p>
-          <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
             <div style={{ minWidth: Math.max(640, OVERLAP_YEARS.length * 8), height: 280 }}>
               <ResponsiveContainer>
                 <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
@@ -824,7 +841,7 @@ export default function Sp500UsdGhsReturns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year returns. GHS-adjusted ≈ local-currency return of holding S&P 500.
           </p>
-          <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
             <div style={{ minWidth: Math.max(640, OVERLAP_YEARS.length * 8), height: 280 }}>
               <ResponsiveContainer>
               <LineChart data={fullLine} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>

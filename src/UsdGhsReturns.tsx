@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -127,6 +127,23 @@ function buildBins(returns: number[]) {
 }
 
 export default function UsdGhsReturns() {
+
+  // Scroll full-history charts to the current (most recent) year on mount
+  useEffect(() => {
+    const scrollToEnd = () => {
+      const scrollers = document.querySelectorAll('[data-full-history-scroll]');
+      scrollers.forEach((el) => {
+        (el as HTMLElement).scrollLeft = (el as HTMLElement).scrollWidth;
+      });
+    };
+    // Run after layout so scrollWidth is accurate
+    const id = requestAnimationFrame(scrollToEnd);
+    const t = setTimeout(scrollToEnd, 100);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(t);
+    };
+  }, []);
   // Cap default to available history (USDGHS series is short vs S&P 500)
   const defaultDuration = Math.min(5, MAX_DURATION);
   const [draftDuration, setDraftDuration] = useState<number | "">(defaultDuration);
@@ -782,7 +799,7 @@ export default function UsdGhsReturns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year USD/GHS return for the entire available history
           </p>
-          <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
             <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
               <ResponsiveContainer>
                 <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
@@ -833,7 +850,7 @@ export default function UsdGhsReturns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year USD/GHS return across the entire available history
           </p>
-          <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
             <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
               <ResponsiveContainer>
               <LineChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
