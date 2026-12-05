@@ -7,7 +7,6 @@ import DynamicWithdrawal from "./DynamicWithdrawal";
 import SP500Returns from "./SP500Returns";
 import CryptoReturns from "./CryptoReturns";
 import UsdGhsReturns from "./UsdGhsReturns";
-import Sp500UsdGhsReturns from "./Sp500UsdGhsReturns";
 import RequiredCapital from "./RequiredCapital";
 
 type PageId =
@@ -19,8 +18,7 @@ type PageId =
   | "required-capital"
   | "sp500-returns"
   | "crypto-returns"
-  | "usdghs-returns"
-  | "sp500-usdghs-returns";
+  | "usdghs-returns";
 
 const PAGE_STORAGE_KEY = "finance-tools-active-page";
 const SCROLL_STORAGE_KEY = "finance-tools-scroll-positions";
@@ -46,7 +44,6 @@ const NAV_GROUPS: {
       { id: "sp500-returns", label: "S&P 500 Returns", short: "S&P 500" },
       { id: "crypto-returns", label: "Crypto Returns", short: "Crypto" },
       { id: "usdghs-returns", label: "USD/GHS Returns", short: "USD/GHS" },
-      { id: "sp500-usdghs-returns", label: "S&P 500 + USD/GHS", short: "S&P+GHS" },
     ],
   },
 ];
@@ -99,11 +96,6 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
     subtitle: "Exchange-rate annual returns · rolling windows and extremes",
     group: "Markets",
   },
-  "sp500-usdghs-returns": {
-    title: "S&P 500 + USD/GHS",
-    subtitle: "Combined view starting from USD/GHS history · GHS-adjusted S&P returns",
-    group: "Markets",
-  },
 };
 
 const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
@@ -116,7 +108,6 @@ const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
   "sp500-returns": SP500Returns,
   "crypto-returns": CryptoReturns,
   "usdghs-returns": UsdGhsReturns,
-  "sp500-usdghs-returns": Sp500UsdGhsReturns,
 };
 
 function isPageId(value: unknown): value is PageId {
