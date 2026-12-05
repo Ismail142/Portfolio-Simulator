@@ -55,20 +55,20 @@ function simulatePeriod(
 ): PeriodResult {
   let portfolio = 1; // normalized starting value
   let totalWithdrawn = 0;
-  const annualWithdrawal = withdrawalRate / 100; // fixed fraction of *initial* portfolio
+  const withdrawalFraction = withdrawalRate / 100;
 
   for (let y = 0; y < duration; y++) {
     const calYear = startYear + y;
     const ret = RETURNS[calYear] ?? 0;
-    // Fixed withdrawal: take constant amount based on starting value, then apply market return
-    const withdrawal = Math.min(annualWithdrawal, portfolio);
+    // Withdraw a percentage of the current balance before applying the annual return.
+    const withdrawal = portfolio * withdrawalFraction;
     totalWithdrawn += withdrawal;
     portfolio = (portfolio - withdrawal) * (1 + ret / 100);
     if (portfolio <= 0) {
       return { startYear, success: false, endBalance: 0, totalWithdrawn, failedYear: calYear };
     }
   }
-  return { startYear, success: true, endBalance: portfolio, totalWithdrawn, failedYear: null };
+  return { startYear, success: portfolio >= 1, endBalance: portfolio, totalWithdrawn, failedYear: null };
 }
 
 function computeSuccessRate(duration: number, withdrawalRate: number) {
@@ -341,7 +341,7 @@ export default function SafeWithdrawalRate() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
-            WITHDRAWAL RATE (fixed % of starting value)
+            WITHDRAWAL RATE (% of current value each year)
           </label>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {RATES.map((r) => (
@@ -389,9 +389,10 @@ export default function SafeWithdrawalRate() {
           HISTORICAL SUCCESS RATE · {duration}-YEAR PERIODS
         </h2>
         <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
-          Percentage of all historical starting years ({MIN_YEAR}–{MAX_YEAR - duration + 1}) where a
-          fixed {selectedRate}% withdrawal (constant amount based on the starting portfolio each year)
-          survived the full {duration} years. Uses S&P 500 total returns.
+          Percentage of historical starting years ({MIN_YEAR}–{MAX_YEAR - duration + 1}) where each tested
+          withdrawal rate preserved or grew the starting portfolio over {duration} years. Withdrawals are
+          recalculated from the current portfolio at the beginning of each year, before applying S&P 500 total returns.
+          Capital preservation is nominal (not inflation-adjusted).
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", marginBottom: 18, padding: 14, border: "1px solid #1a1a28", borderRadius: 8 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -462,7 +463,7 @@ export default function SafeWithdrawalRate() {
                         fontSize: 12,
                       }}
                     >
-                      <div style={{ color: "#888", marginBottom: 4 }}>{d.rate} fixed withdrawal</div>
+                      <div style={{ color: "#888", marginBottom: 4 }}>{d.rate} dynamic annual withdrawal</div>
                       <div style={{ color: "#00ff87" }}>{d.success}% success</div>
                       <div style={{ color: "#666", fontSize: 11 }}>
                         {d.total - d.failures} / {d.total} periods
@@ -500,13 +501,15 @@ export default function SafeWithdrawalRate() {
             margin: "0 0 6px",
           }}
         >
-          {selectedRate}% FIXED WITHDRAWAL · {duration} YEARS ·{" "}
+          {selectedRate}% DYNAMIC ANNUAL WITHDRAWAL · {duration} YEARS ·{" "}
           {detail.successPct.toFixed(1)}% SUCCESS
         </h2>
         <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
           {detail.successes} successes · {detail.failures} failures out of {detail.total} historical
           periods
           {startValue > 0 && ` · Starting amount: ${fmt(startValue)}`}
+          <br />
+          Average monthly withdrawal = total annual withdrawals ÷ {duration * 12} months; not actual monthly withdrawals.
         </p>
 
         <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
@@ -532,7 +535,7 @@ export default function SafeWithdrawalRate() {
                 const ending = startValue > 0 ? r.endBalance * startValue : 0;
                 const grew = r.success && startValue > 0 && ending > startValue;
                 const totalWd = startValue > 0 ? r.totalWithdrawn * startValue : 0;
-                const avgMonthly = r.success && duration > 0 ? totalWd / duration / 12 : 0;
+                const avgMonthly = duration > 0 ? totalWd / (duration * 12) : 0;
                 return (
                   <tr key={r.startYear} style={{ borderBottom: "1px solid #111" }}>
                     <td style={{ padding: "7px 10px", color: "#aaa" }}>{r.startYear}</td>
@@ -561,7 +564,7 @@ export default function SafeWithdrawalRate() {
                         fontWeight: grew ? 600 : 400,
                       }}
                     >
-                      {r.success && startValue > 0 ? (
+                      {startValue > 0 ? (
                         <>
                           {fmt(ending)}
                           {er && (
@@ -578,7 +581,7 @@ export default function SafeWithdrawalRate() {
                       )}
                     </td>
                     <td style={{ padding: "7px 10px", textAlign: "right", color: "#aaa" }}>
-                      {r.success && startValue > 0 ? (
+                      {startValue > 0 ? (
                         <>
                           {fmt(avgMonthly)}/mo
                           {er && (
@@ -592,7 +595,7 @@ export default function SafeWithdrawalRate() {
                       )}
                     </td>
                     <td style={{ padding: "7px 10px", textAlign: "right", color: "#888" }}>
-                      {r.success ? `${r.endBalance.toFixed(2)}×` : "—"}
+                      {`${r.endBalance.toFixed(2)}×`}
                     </td>
                   </tr>
                 );
@@ -604,7 +607,7 @@ export default function SafeWithdrawalRate() {
 
       <p style={{ textAlign: "center", color: "#444", fontSize: 11, marginTop: 12, letterSpacing: 1 }}>
         S&P 500 total returns {MIN_YEAR}–{MAX_YEAR} · Dynamic % of current portfolio each year ·
-        Success = ending portfolio value &gt; 0 · Illustrative only · Not financial advice
+        Success = ending portfolio value ≥ starting value · Illustrative only · Not financial advice
       </p>
     </div>
   );
