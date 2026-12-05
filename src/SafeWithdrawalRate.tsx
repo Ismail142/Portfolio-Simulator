@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -20,6 +20,7 @@ const MIN_YEAR = YEARS[0];
 const MAX_YEAR = YEARS[YEARS.length - 1];
 
 const DURATIONS = [20, 25, 30, 35, 40];
+const STORAGE_KEY = "swr-explorer-inputs";
 
 const fmt = (n: number) =>
   n >= 1_000_000
@@ -28,10 +29,21 @@ const fmt = (n: number) =>
       ? `$${(n / 1000).toFixed(2)}K`
       : `$${n.toFixed(2)}`;
 
+const fmtGHS = (n: number, er: number | null): string | null => {
+  if (!er || er <= 0) return null;
+  const v = n * er;
+  return v >= 1_000_000
+    ? `₵${(v / 1_000_000).toFixed(2)}M`
+    : v >= 1000
+      ? `₵${(v / 1000).toFixed(2)}K`
+      : `₵${v.toFixed(2)}`;
+};
+
 type PeriodResult = {
   startYear: number;
   success: boolean;
   endBalance: number; // normalized multiple (starting = 1)
+  totalWithdrawn: number; // normalized total withdrawn over the period
   failedYear: number | null;
 };
 
@@ -41,6 +53,7 @@ function simulatePeriod(
   withdrawalRate: number,
 ): PeriodResult {
   let portfolio = 1; // normalized starting value
+  let totalWithdrawn = 0;
   const rate = withdrawalRate / 100;
 
   for (let y = 0; y < duration; y++) {
@@ -48,12 +61,13 @@ function simulatePeriod(
     const ret = RETURNS[calYear] ?? 0;
     // Dynamic: withdraw % of current value, then apply market return
     const withdrawal = portfolio * rate;
+    totalWithdrawn += withdrawal;
     portfolio = (portfolio - withdrawal) * (1 + ret / 100);
     if (portfolio <= 0) {
-      return { startYear, success: false, endBalance: 0, failedYear: calYear };
+      return { startYear, success: false, endBalance: 0, totalWithdrawn, failedYear: calYear };
     }
   }
-  return { startYear, success: true, endBalance: portfolio, failedYear: null };
+  return { startYear, success: true, endBalance: portfolio, totalWithdrawn, failedYear: null };
 }
 
 function computeSuccessRate(duration: number, withdrawalRate: number) {
@@ -77,8 +91,57 @@ export default function SafeWithdrawalRate() {
   const [duration, setDuration] = useState(30);
   const [selectedRate, setSelectedRate] = useState(4);
   const [startingAmount, setStartingAmount] = useState<number | "">(500000);
+  const [startingAmountGHS, setStartingAmountGHS] = useState<number | "">("");
+  const [exchangeRate, setExchangeRate] = useState<number | "">(15);
+  const lastEdited = useRef<"usd" | "ghs">("usd");
+
+  // Load persisted inputs
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as {
+        duration?: number;
+        selectedRate?: number;
+        startingAmount?: number | "";
+        startingAmountGHS?: number | "";
+        exchangeRate?: number | "";
+      };
+      if (typeof saved.duration === "number" && DURATIONS.includes(saved.duration)) {
+        setDuration(saved.duration);
+      }
+      if (typeof saved.selectedRate === "number" && RATES.includes(saved.selectedRate as any)) {
+        setSelectedRate(saved.selectedRate);
+      }
+      if (saved.startingAmount !== undefined) setStartingAmount(saved.startingAmount);
+      if (saved.startingAmountGHS !== undefined) setStartingAmountGHS(saved.startingAmountGHS);
+      if (saved.exchangeRate !== undefined) setExchangeRate(saved.exchangeRate);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  // Persist inputs
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          duration,
+          selectedRate,
+          startingAmount,
+          startingAmountGHS,
+          exchangeRate,
+        }),
+      );
+    } catch {
+      /* ignore */
+    }
+  }, [duration, selectedRate, startingAmount, startingAmountGHS, exchangeRate]);
 
   const startValue = typeof startingAmount === "number" && startingAmount > 0 ? startingAmount : 0;
+  const er = typeof exchangeRate === "number" && exchangeRate > 0 ? exchangeRate : null;
 
   const summary = useMemo(
     () => RATES.map((r) => computeSuccessRate(duration, r)),
@@ -117,22 +180,101 @@ export default function SafeWithdrawalRate() {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
-            STARTING PORTFOLIO (USD)
+          <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
+            <span>STARTING PORTFOLIO (USD)</span>
+            <span style={{ color: "#00ff87" }}>
+              {typeof startingAmount === "number" && startingAmount >= 0 ? fmt(startingAmount) : "—"}
+            </span>
           </label>
           <input
             type="number"
             min={0}
             step={10000}
             value={startingAmount === "" ? "" : startingAmount}
-            onChange={(e) =>
-              setStartingAmount(e.target.value === "" ? "" : Number(e.target.value))
-            }
+            onChange={(e) => {
+              const v = e.target.value === "" ? "" : Number(e.target.value);
+              setStartingAmount(v);
+              lastEdited.current = "usd";
+              if (typeof v === "number" && er) {
+                setStartingAmountGHS(Math.round(v * er * 100) / 100);
+              }
+            }}
             style={{
               width: 160,
               background: "#07070d",
               border: "1px solid #1a1a28",
               color: "#00ff87",
+              fontFamily: "'DM Mono', monospace",
+              fontSize: 15,
+              padding: "8px 10px",
+              borderRadius: 6,
+              outline: "none",
+            }}
+          />
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
+            <span>STARTING PORTFOLIO (GHS)</span>
+            <span style={{ color: "#00d4ff" }}>
+              {typeof startingAmountGHS === "number" && startingAmountGHS >= 0
+                ? fmtGHS(startingAmountGHS, 1)
+                : "—"}
+            </span>
+          </label>
+          <input
+            type="number"
+            min={0}
+            step={10000}
+            value={startingAmountGHS === "" ? "" : startingAmountGHS}
+            onChange={(e) => {
+              const v = e.target.value === "" ? "" : Number(e.target.value);
+              setStartingAmountGHS(v);
+              lastEdited.current = "ghs";
+              if (typeof v === "number" && er && er > 0) {
+                setStartingAmount(Math.round((v / er) * 100) / 100);
+              }
+            }}
+            style={{
+              width: 160,
+              background: "#07070d",
+              border: "1px solid #1a1a28",
+              color: "#00d4ff",
+              fontFamily: "'DM Mono', monospace",
+              fontSize: 15,
+              padding: "8px 10px",
+              borderRadius: 6,
+              outline: "none",
+            }}
+          />
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
+            USD/GHS RATE
+          </label>
+          <input
+            type="number"
+            min={0}
+            step={0.1}
+            value={exchangeRate === "" ? "" : exchangeRate}
+            onChange={(e) => {
+              const v = e.target.value === "" ? "" : Number(e.target.value);
+              setExchangeRate(v);
+              const rate = typeof v === "number" && v > 0 ? v : null;
+              if (rate) {
+                if (lastEdited.current === "usd" && typeof startingAmount === "number") {
+                  setStartingAmountGHS(Math.round(startingAmount * rate * 100) / 100);
+                } else if (lastEdited.current === "ghs" && typeof startingAmountGHS === "number") {
+                  setStartingAmount(Math.round((startingAmountGHS / rate) * 100) / 100);
+                }
+              }
+            }}
+            style={{
+              width: 100,
+              background: "#07070d",
+              border: "1px solid #1a1a28",
+              color: "#fff",
               fontFamily: "'DM Mono', monospace",
               fontSize: 15,
               padding: "8px 10px",
@@ -297,7 +439,7 @@ export default function SafeWithdrawalRate() {
         </p>
 
         <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 560 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 720 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid #1a1a28" }}>
                 <th style={{ textAlign: "left", padding: "8px 10px", color: "#666" }}>Start Year</th>
@@ -309,11 +451,17 @@ export default function SafeWithdrawalRate() {
                 <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>
                   Multiple
                 </th>
+                <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>
+                  Avg Monthly Withdrawal
+                </th>
               </tr>
             </thead>
             <tbody>
               {detail.results.map((r) => {
                 const ending = startValue > 0 ? r.endBalance * startValue : 0;
+                const grew = r.success && startValue > 0 && ending > startValue;
+                const totalWd = startValue > 0 ? r.totalWithdrawn * startValue : 0;
+                const avgMonthly = r.success && duration > 0 ? totalWd / duration / 12 : 0;
                 return (
                   <tr key={r.startYear} style={{ borderBottom: "1px solid #111" }}>
                     <td style={{ padding: "7px 10px", color: "#aaa" }}>{r.startYear}</td>
@@ -330,11 +478,46 @@ export default function SafeWithdrawalRate() {
                     >
                       {r.success ? "SUCCESS" : `FAILED ${r.failedYear}`}
                     </td>
-                    <td style={{ padding: "7px 10px", textAlign: "right", color: "#ccc" }}>
-                      {r.success && startValue > 0 ? fmt(ending) : "—"}
+                    <td
+                      style={{
+                        padding: "7px 10px",
+                        textAlign: "right",
+                        color: grew ? "#00ff87" : "#ccc",
+                        fontWeight: grew ? 600 : 400,
+                      }}
+                    >
+                      {r.success && startValue > 0 ? (
+                        <>
+                          {fmt(ending)}
+                          {er && (
+                            <div style={{ fontSize: 10, color: "#666" }}>{fmtGHS(ending, er)}</div>
+                          )}
+                          {grew && (
+                            <span style={{ color: "#00ff87", marginLeft: 6, fontSize: 11 }}>
+                              ↑
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td style={{ padding: "7px 10px", textAlign: "right", color: "#888" }}>
                       {r.success ? `${r.endBalance.toFixed(2)}×` : "—"}
+                    </td>
+                    <td style={{ padding: "7px 10px", textAlign: "right", color: "#aaa" }}>
+                      {r.success && startValue > 0 ? (
+                        <>
+                          {fmt(avgMonthly)}/mo
+                          {er && (
+                            <div style={{ fontSize: 10, color: "#666" }}>
+                              {fmtGHS(avgMonthly, er)}/mo
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                   </tr>
                 );
