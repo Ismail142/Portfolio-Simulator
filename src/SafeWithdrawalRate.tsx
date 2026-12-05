@@ -201,6 +201,21 @@ export default function SafeWithdrawalRate() {
 
   return (
     <div style={{ fontFamily: "'DM Mono', monospace" }}>
+      <style>{`
+        .swr-field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 16px; align-items: start; }
+        .swr-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+        .swr-field label { display: flex; min-height: 36px; align-items: flex-end; line-height: 1.4; }
+        .swr-field label span:last-child { white-space: nowrap; }
+        .swr-number { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; }
+        .swr-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; border-top: 1px solid #1a1a28; padding-top: 16px; }
+        .swr-options { display: flex; flex-wrap: wrap; gap: 6px; }
+        .swr-option { flex: 1 1 44px; min-height: 44px; transition: filter .15s ease; }
+        .swr-option:hover { filter: brightness(1.15); }
+        .swr-option:focus-visible, .swr-actions button:focus-visible { outline: 2px solid #00d4ff; outline-offset: 3px; }
+        .swr-help { font-size: 11px; color: #888; line-height: 1.5; }
+        .swr-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid #1a1a28; padding-top: 16px; }
+        @media (max-width: 540px) { .swr-field label { min-height: 0; } .swr-number { font-size: 16px; } .swr-actions .calc-btn { width: 100%; } }
+      `}</style>
       {/* Controls */}
       <div
         style={{
@@ -209,20 +224,21 @@ export default function SafeWithdrawalRate() {
           borderRadius: 12,
           padding: "18px 20px",
           marginBottom: 22,
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 20,
-          alignItems: "flex-end",
+          display: "grid",
+          gap: 18,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
+        <div className="swr-field-grid">
+        <div className="swr-field">
+          <label htmlFor="swr-usd" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
             <span>STARTING PORTFOLIO (USD)</span>
             <span style={{ color: "#00ff87" }}>
               {typeof startingAmount === "number" && startingAmount >= 0 ? fmt(startingAmount) : "—"}
             </span>
           </label>
           <input
+            id="swr-usd"
+            className="num-input swr-number"
             type="number"
             min={0}
             step={10000}
@@ -235,22 +251,12 @@ export default function SafeWithdrawalRate() {
                 setStartingAmountGHS(Math.round(v * draftEr * 100) / 100);
               }
             }}
-            style={{
-              width: 160,
-              background: "#07070d",
-              border: "1px solid #1a1a28",
-              color: "#00ff87",
-              fontFamily: "'DM Mono', monospace",
-              fontSize: 15,
-              padding: "8px 10px",
-              borderRadius: 6,
-              outline: "none",
-            }}
+            style={{ color: "#00ff87" }}
           />
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
+        <div className="swr-field">
+          <label htmlFor="swr-ghs" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
             <span>STARTING PORTFOLIO (GHS)</span>
             <span style={{ color: "#00d4ff" }}>
               {typeof startingAmountGHS === "number" && startingAmountGHS >= 0
@@ -259,6 +265,8 @@ export default function SafeWithdrawalRate() {
             </span>
           </label>
           <input
+            id="swr-ghs"
+            className="num-input swr-number"
             type="number"
             min={0}
             step={10000}
@@ -271,25 +279,17 @@ export default function SafeWithdrawalRate() {
                 setStartingAmount(Math.round((v / draftEr) * 100) / 100);
               }
             }}
-            style={{
-              width: 160,
-              background: "#07070d",
-              border: "1px solid #1a1a28",
-              color: "#00d4ff",
-              fontFamily: "'DM Mono', monospace",
-              fontSize: 15,
-              padding: "8px 10px",
-              borderRadius: 6,
-              outline: "none",
-            }}
+            style={{ color: "#00d4ff" }}
           />
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
+        <div className="swr-field">
+          <label htmlFor="swr-exchange" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
             USD/GHS RATE
           </label>
           <input
+            id="swr-exchange"
+            className="num-input swr-number"
             type="number"
             min={0}
             step={0.1}
@@ -306,26 +306,17 @@ export default function SafeWithdrawalRate() {
                 }
               }
             }}
-            style={{
-              width: 100,
-              background: "#07070d",
-              border: "1px solid #1a1a28",
-              color: "#fff",
-              fontFamily: "'DM Mono', monospace",
-              fontSize: 15,
-              padding: "8px 10px",
-              borderRadius: 6,
-              outline: "none",
-            }}
+            style={{ color: "#fff" }}
           />
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div className="swr-field">
           <label htmlFor="swr-duration" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
             RETIREMENT DURATION (YEARS)
           </label>
           <input
             id="swr-duration"
+            className="num-input swr-number"
             type="number"
             min={1}
             max={MAX_DURATION}
@@ -334,22 +325,26 @@ export default function SafeWithdrawalRate() {
             aria-invalid={!validDuration}
             aria-describedby="swr-duration-help"
             onChange={(e) => setDuration(e.target.value === "" ? "" : Number(e.target.value))}
-            style={{ width: 130, background: "#07070d", border: `1px solid ${validDuration ? "#1a1a28" : "#ff6b6b"}`, color: "#fff", fontFamily: "'DM Mono', monospace", fontSize: 15, padding: "8px 10px", borderRadius: 6, outline: "none" }}
+            style={{ color: "#fff", borderColor: validDuration ? undefined : "#ff6b6b" }}
           />
           <span id="swr-duration-help" style={{ fontSize: 11, color: validDuration ? "#888" : "#ff6b6b" }}>
             Enter a whole number from 1 to {MAX_DURATION}.
           </span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
-            WITHDRAWAL RATE (% of current value each year)
-          </label>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        </div>
+        <div className="swr-choice-grid">
+        <div className="swr-field">
+          <span id="swr-rate-label" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
+            ANNUAL WITHDRAWAL RATE
+          </span>
+          <div className="swr-options" role="group" aria-labelledby="swr-rate-label">
             {RATES.map((r) => (
               <button
                 key={r}
                 type="button"
+                className="swr-option"
+                aria-pressed={draftSelectedRate === r}
                 onClick={() => setSelectedRate(r)}
                 style={{
                   background: draftSelectedRate === r ? "#00d4ff" : "#1a1a28",
@@ -366,16 +361,18 @@ export default function SafeWithdrawalRate() {
               </button>
             ))}
           </div>
+          <span className="swr-help">Percentage of current portfolio each year.</span>
         </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="swr-field">
             <span style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
               MINIMUM ACCEPTABLE SUCCESS RATE
             </span>
-            <div role="group" aria-label="Minimum acceptable success rate" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <div role="group" aria-label="Minimum acceptable success rate" className="swr-options">
               {SUCCESS_THRESHOLDS.map((threshold) => (
                 <button
                   key={threshold}
                   type="button"
+                  className="swr-option"
                   aria-pressed={draftMinimumSuccessRate === threshold}
                   onClick={() => setMinimumSuccessRate(threshold)}
                   style={{
@@ -393,14 +390,17 @@ export default function SafeWithdrawalRate() {
                 </button>
               ))}
             </div>
+            <span className="swr-help">Minimum historical success for the recommended rate.</span>
           </div>
-      </div>
-
-      <div style={{ marginBottom: 22 }}>
+        </div>
+      <div className="swr-actions">
+        <span role="status" style={{ fontSize: 12, color: !validDuration ? "#ff6b6b" : isDirty ? "#ffbe0b" : "#888" }}>
+          {!validDuration ? "Enter a valid retirement duration." : isDirty ? "Unapplied changes — press Calculate" : "Results are up to date"}
+        </span>
         <button type="button" className="calc-btn" onClick={handleCalculate} disabled={!validDuration || !isDirty}>
           Calculate
         </button>
-        {isDirty && <p role="status" style={{ fontSize: 12, color: "#ffbe0b", marginTop: 8 }}>Inputs changed. Results below show the last calculation.</p>}
+      </div>
       </div>
 
       {/* Success rate overview */}
