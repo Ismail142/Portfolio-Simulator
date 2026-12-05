@@ -19,7 +19,9 @@ const YEARS = Object.keys(RETURNS)
 const MIN_YEAR = YEARS[0];
 const MAX_YEAR = YEARS[YEARS.length - 1];
 
-const DURATIONS = [20, 25, 30, 35, 40];
+const MAX_DURATION = MAX_YEAR - MIN_YEAR + 1;
+const isValidDuration = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_DURATION;
 const SUCCESS_THRESHOLDS = [90, 95, 99, 100];
 const STORAGE_KEY = "swr-explorer-inputs";
 
@@ -116,7 +118,7 @@ function loadInputs(): SavedInputs {
     const validInput = (value: unknown): value is number | "" =>
       value === "" || (typeof value === "number" && Number.isFinite(value) && value >= 0);
     return {
-      duration: DURATIONS.some((d) => d === saved.duration) ? saved.duration! : defaults.duration,
+      duration: isValidDuration(saved.duration) ? saved.duration : defaults.duration,
       selectedRate: RATES.some((r) => r === saved.selectedRate) ? saved.selectedRate! : defaults.selectedRate,
       minimumSuccessRate: SUCCESS_THRESHOLDS.some((t) => t === saved.minimumSuccessRate) ? saved.minimumSuccessRate! : defaults.minimumSuccessRate,
       startingAmount: validInput(saved.startingAmount) ? saved.startingAmount : defaults.startingAmount,
@@ -133,36 +135,42 @@ export default function SafeWithdrawalRate() {
   // Restore before the first render so the persistence effect never saves
   // default values over existing inputs during Strict Mode initialization.
   const [initialInputs] = useState(loadInputs);
-  const [duration, setDuration] = useState(initialInputs.duration);
-  const [selectedRate, setSelectedRate] = useState(initialInputs.selectedRate);
-  const [minimumSuccessRate, setMinimumSuccessRate] = useState(initialInputs.minimumSuccessRate);
+  const [draftDuration, setDuration] = useState<number | "">(initialInputs.duration);
+  const [draftSelectedRate, setSelectedRate] = useState(initialInputs.selectedRate);
+  const [draftMinimumSuccessRate, setMinimumSuccessRate] = useState(initialInputs.minimumSuccessRate);
   const [startingAmount, setStartingAmount] = useState(initialInputs.startingAmount);
   const [startingAmountGHS, setStartingAmountGHS] = useState(initialInputs.startingAmountGHS);
   const [exchangeRate, setExchangeRate] = useState(initialInputs.exchangeRate);
   const [lastEdited, setLastEdited] = useState(initialInputs.lastEdited);
 
-  // Persist inputs automatically whenever a control changes.
+  // Keep results tied to the last explicit calculation, like the other planners.
+  const [applied, setApplied] = useState<SavedInputs>(initialInputs);
+  const { duration, selectedRate, minimumSuccessRate } = applied;
+  const validDuration = isValidDuration(draftDuration);
+  const draftEr = typeof exchangeRate === "number" && exchangeRate > 0 ? exchangeRate : null;
+  const isDirty = draftDuration !== duration || draftSelectedRate !== selectedRate ||
+    draftMinimumSuccessRate !== minimumSuccessRate || startingAmount !== applied.startingAmount ||
+    startingAmountGHS !== applied.startingAmountGHS || exchangeRate !== applied.exchangeRate ||
+    lastEdited !== applied.lastEdited;
+
+  const handleCalculate = () => {
+    if (!isValidDuration(draftDuration)) return;
+    setApplied({ duration: draftDuration, selectedRate: draftSelectedRate,
+      minimumSuccessRate: draftMinimumSuccessRate, startingAmount, startingAmountGHS,
+      exchangeRate, lastEdited });
+  };
+
+  // Save only applied inputs so restored results match the last calculation.
   useEffect(() => {
     try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          duration,
-          selectedRate,
-          minimumSuccessRate,
-          startingAmount,
-          startingAmountGHS,
-          exchangeRate,
-          lastEdited,
-        }),
-      );
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(applied));
     } catch {
       /* ignore */
     }
-  }, [duration, selectedRate, minimumSuccessRate, startingAmount, startingAmountGHS, exchangeRate, lastEdited]);
+  }, [applied]);
 
-  const startValue = typeof startingAmount === "number" && startingAmount > 0 ? startingAmount : 0;
-  const er = typeof exchangeRate === "number" && exchangeRate > 0 ? exchangeRate : null;
+  const startValue = typeof applied.startingAmount === "number" && applied.startingAmount > 0 ? applied.startingAmount : 0;
+  const er = typeof applied.exchangeRate === "number" && applied.exchangeRate > 0 ? applied.exchangeRate : null;
 
   const summary = useMemo(
     () => RATES.map((r) => computeSuccessRate(duration, r)),
@@ -223,8 +231,8 @@ export default function SafeWithdrawalRate() {
               const v = e.target.value === "" ? "" : Number(e.target.value);
               setStartingAmount(v);
               setLastEdited("usd");
-              if (typeof v === "number" && er) {
-                setStartingAmountGHS(Math.round(v * er * 100) / 100);
+              if (typeof v === "number" && draftEr) {
+                setStartingAmountGHS(Math.round(v * draftEr * 100) / 100);
               }
             }}
             style={{
@@ -259,8 +267,8 @@ export default function SafeWithdrawalRate() {
               const v = e.target.value === "" ? "" : Number(e.target.value);
               setStartingAmountGHS(v);
               setLastEdited("ghs");
-              if (typeof v === "number" && er && er > 0) {
-                setStartingAmount(Math.round((v / er) * 100) / 100);
+              if (typeof v === "number" && draftEr) {
+                setStartingAmount(Math.round((v / draftEr) * 100) / 100);
               }
             }}
             style={{
@@ -313,30 +321,24 @@ export default function SafeWithdrawalRate() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
+          <label htmlFor="swr-duration" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
             RETIREMENT DURATION (YEARS)
           </label>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {DURATIONS.map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDuration(d)}
-                style={{
-                  background: duration === d ? "#00ff87" : "#1a1a28",
-                  color: duration === d ? "#050510" : "#aaa",
-                  border: "none",
-                  padding: "8px 14px",
-                  borderRadius: 6,
-                  fontFamily: "'DM Mono', monospace",
-                  fontSize: 13,
-                  cursor: "pointer",
-                }}
-              >
-                {d}
-              </button>
-            ))}
-          </div>
+          <input
+            id="swr-duration"
+            type="number"
+            min={1}
+            max={MAX_DURATION}
+            step={1}
+            value={draftDuration}
+            aria-invalid={!validDuration}
+            aria-describedby="swr-duration-help"
+            onChange={(e) => setDuration(e.target.value === "" ? "" : Number(e.target.value))}
+            style={{ width: 130, background: "#07070d", border: `1px solid ${validDuration ? "#1a1a28" : "#ff6b6b"}`, color: "#fff", fontFamily: "'DM Mono', monospace", fontSize: 15, padding: "8px 10px", borderRadius: 6, outline: "none" }}
+          />
+          <span id="swr-duration-help" style={{ fontSize: 11, color: validDuration ? "#888" : "#ff6b6b" }}>
+            Enter a whole number from 1 to {MAX_DURATION}.
+          </span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -350,8 +352,8 @@ export default function SafeWithdrawalRate() {
                 type="button"
                 onClick={() => setSelectedRate(r)}
                 style={{
-                  background: selectedRate === r ? "#00d4ff" : "#1a1a28",
-                  color: selectedRate === r ? "#050510" : "#aaa",
+                  background: draftSelectedRate === r ? "#00d4ff" : "#1a1a28",
+                  color: draftSelectedRate === r ? "#050510" : "#aaa",
                   border: "none",
                   padding: "8px 12px",
                   borderRadius: 6,
@@ -365,6 +367,40 @@ export default function SafeWithdrawalRate() {
             ))}
           </div>
         </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <span style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
+              MINIMUM ACCEPTABLE SUCCESS RATE
+            </span>
+            <div role="group" aria-label="Minimum acceptable success rate" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {SUCCESS_THRESHOLDS.map((threshold) => (
+                <button
+                  key={threshold}
+                  type="button"
+                  aria-pressed={draftMinimumSuccessRate === threshold}
+                  onClick={() => setMinimumSuccessRate(threshold)}
+                  style={{
+                    background: draftMinimumSuccessRate === threshold ? "#00ff87" : "#1a1a28",
+                    color: draftMinimumSuccessRate === threshold ? "#050510" : "#aaa",
+                    border: "none",
+                    padding: "8px 12px",
+                    borderRadius: 6,
+                    fontFamily: "'DM Mono', monospace",
+                    fontSize: 13,
+                    cursor: "pointer",
+                  }}
+                >
+                  {threshold}%
+                </button>
+              ))}
+            </div>
+          </div>
+      </div>
+
+      <div style={{ marginBottom: 22 }}>
+        <button type="button" className="calc-btn" onClick={handleCalculate} disabled={!validDuration || !isDirty}>
+          Calculate
+        </button>
+        {isDirty && <p role="status" style={{ fontSize: 12, color: "#ffbe0b", marginTop: 8 }}>Inputs changed. Results below show the last calculation.</p>}
       </div>
 
       {/* Success rate overview */}
@@ -395,33 +431,6 @@ export default function SafeWithdrawalRate() {
           Capital preservation is nominal (not inflation-adjusted).
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", marginBottom: 18, padding: 14, border: "1px solid #1a1a28", borderRadius: 8 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <span style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
-              MINIMUM ACCEPTABLE SUCCESS RATE
-            </span>
-            <div role="group" aria-label="Minimum acceptable success rate" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {SUCCESS_THRESHOLDS.map((threshold) => (
-                <button
-                  key={threshold}
-                  type="button"
-                  aria-pressed={minimumSuccessRate === threshold}
-                  onClick={() => setMinimumSuccessRate(threshold)}
-                  style={{
-                    background: minimumSuccessRate === threshold ? "#00ff87" : "#1a1a28",
-                    color: minimumSuccessRate === threshold ? "#050510" : "#aaa",
-                    border: "none",
-                    padding: "8px 12px",
-                    borderRadius: 6,
-                    fontFamily: "'DM Mono', monospace",
-                    fontSize: 13,
-                    cursor: "pointer",
-                  }}
-                >
-                  {threshold}%
-                </button>
-              ))}
-            </div>
-          </div>
           <div aria-live="polite" style={{ flex: "1 1 200px" }}>
             <div style={{ fontSize: 12, color: "#888", marginBottom: 5 }}>HIGHEST QUALIFYING WITHDRAWAL RATE</div>
             {recommended ? (
