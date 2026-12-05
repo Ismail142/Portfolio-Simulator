@@ -365,7 +365,7 @@ export default function RequiredCapital() {
                 tickFormatter={(v) => fmt(v)}
                 width={64}
               />
-              <Tooltip content={<ChartTooltip />} />
+              <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
               <Area
                 type="monotone"
                 dataKey="value"

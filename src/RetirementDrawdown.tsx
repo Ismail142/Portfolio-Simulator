@@ -479,6 +479,7 @@ export default function RetirementDrawdown() {
                     tickFormatter={(v) => fmt(Number(v))}
                   />
                   <Tooltip
+                    position={{ y: 10 }}
                     content={
                       <CustomTooltip currentAge={age} />
                     }

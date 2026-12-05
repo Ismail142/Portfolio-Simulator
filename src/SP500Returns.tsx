@@ -784,9 +784,10 @@ export default function SP500Returns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year S&P 500 total return for the entire available history
           </p>
-          <div style={{ width: "100%", height: 280 }}>
-            <ResponsiveContainer>
-              <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
+                <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="year"
@@ -807,11 +808,12 @@ export default function SP500Returns() {
                   ))}
                 </Bar>
               </BarChart>
-            </ResponsiveContainer>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
 
-                <div
+        <div
           style={{
             background: "#0a0a14",
             border: "1px solid #15151f",
@@ -833,8 +835,9 @@ export default function SP500Returns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year S&P 500 return across the entire available history
           </p>
-          <div style={{ width: "100%", height: 280 }}>
-            <ResponsiveContainer>
+          <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
               <LineChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
                 <XAxis
@@ -861,6 +864,7 @@ export default function SP500Returns() {
                 />
               </LineChart>
             </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>

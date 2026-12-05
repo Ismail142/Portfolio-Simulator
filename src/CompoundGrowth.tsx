@@ -490,6 +490,7 @@ export default function CompoundGrowth() {
                     tickFormatter={(v) => fmt(Number(v))}
                   />
                   <Tooltip
+                    position={{ y: 10 }}
                     content={
                       <CustomTooltip currentAge={age} withdrawalRate={withdrawalRate} />
                     }

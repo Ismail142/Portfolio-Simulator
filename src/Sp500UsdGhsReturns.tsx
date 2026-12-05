@@ -773,9 +773,10 @@ export default function Sp500UsdGhsReturns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year GHS-adjusted return for the entire overlapping history
           </p>
-          <div style={{ width: "100%", height: 280 }}>
-            <ResponsiveContainer>
-              <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, OVERLAP_YEARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
+                <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="year"
@@ -796,7 +797,8 @@ export default function Sp500UsdGhsReturns() {
                   ))}
                 </Bar>
               </BarChart>
-            </ResponsiveContainer>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
 
@@ -822,8 +824,9 @@ export default function Sp500UsdGhsReturns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year returns. GHS-adjusted ≈ local-currency return of holding S&P 500.
           </p>
-          <div style={{ width: "100%", height: 280 }}>
-            <ResponsiveContainer>
+          <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, OVERLAP_YEARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
               <LineChart data={fullLine} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
                 <XAxis dataKey="year" stroke="#555" tick={{ fill: "#666", fontSize: 11 }} />
@@ -835,6 +838,7 @@ export default function Sp500UsdGhsReturns() {
                 <Line type="monotone" dataKey="combined" name="GHS-adjusted" stroke="#ffbe0b" strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>

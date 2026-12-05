@@ -790,6 +790,7 @@ export default function DynamicWithdrawal() {
                         tickFormatter={(v) => fmt(Number(v))}
                       />
                       <Tooltip
+                        position={{ y: 10 }}
                         content={<MultiTooltip exchangeRate={exchangeRate} allSims={allSims} />}
                       />
                       <Legend
@@ -873,6 +874,7 @@ export default function DynamicWithdrawal() {
                         width={52}
                       />
                       <Tooltip
+                        position={{ y: 10 }}
                         cursor={{ stroke: "#2a2a3a", strokeWidth: 1 }}
                         content={({ active, payload, label }) => {
                           if (!active || !payload?.length) return null;
