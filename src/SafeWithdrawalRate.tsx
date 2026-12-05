@@ -10,6 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import { RETURNS } from "./data/historicalReturns";
+import { WITHDRAWAL_RATES as RATES } from "./data/rates";
 
 const YEARS = Object.keys(RETURNS)
   .map(Number)
@@ -18,13 +19,19 @@ const YEARS = Object.keys(RETURNS)
 const MIN_YEAR = YEARS[0];
 const MAX_YEAR = YEARS[YEARS.length - 1];
 
-const RATES = [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0];
 const DURATIONS = [20, 25, 30, 35, 40];
+
+const fmt = (n: number) =>
+  n >= 1_000_000
+    ? `$${(n / 1_000_000).toFixed(2)}M`
+    : n >= 1000
+      ? `$${(n / 1000).toFixed(2)}K`
+      : `$${n.toFixed(2)}`;
 
 type PeriodResult = {
   startYear: number;
   success: boolean;
-  endBalance: number;
+  endBalance: number; // normalized multiple (starting = 1)
   failedYear: number | null;
 };
 
@@ -34,13 +41,14 @@ function simulatePeriod(
   withdrawalRate: number,
 ): PeriodResult {
   let portfolio = 1; // normalized starting value
-  const annualWithdrawal = withdrawalRate / 100;
+  const rate = withdrawalRate / 100;
 
   for (let y = 0; y < duration; y++) {
     const calYear = startYear + y;
     const ret = RETURNS[calYear] ?? 0;
-    // Classic Trinity-style: withdraw at start of year, then apply market return
-    portfolio = (portfolio - portfolio * annualWithdrawal) * (1 + ret / 100);
+    // Dynamic: withdraw % of current value, then apply market return
+    const withdrawal = portfolio * rate;
+    portfolio = (portfolio - withdrawal) * (1 + ret / 100);
     if (portfolio <= 0) {
       return { startYear, success: false, endBalance: 0, failedYear: calYear };
     }
@@ -67,7 +75,10 @@ function computeSuccessRate(duration: number, withdrawalRate: number) {
 
 export default function SafeWithdrawalRate() {
   const [duration, setDuration] = useState(30);
-  const [selectedRate, setSelectedRate] = useState(4.0);
+  const [selectedRate, setSelectedRate] = useState(4);
+  const [startingAmount, setStartingAmount] = useState<number | "">(500000);
+
+  const startValue = typeof startingAmount === "number" && startingAmount > 0 ? startingAmount : 0;
 
   const summary = useMemo(
     () => RATES.map((r) => computeSuccessRate(duration, r)),
@@ -107,6 +118,32 @@ export default function SafeWithdrawalRate() {
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
+            STARTING PORTFOLIO (USD)
+          </label>
+          <input
+            type="number"
+            min={0}
+            step={10000}
+            value={startingAmount === "" ? "" : startingAmount}
+            onChange={(e) =>
+              setStartingAmount(e.target.value === "" ? "" : Number(e.target.value))
+            }
+            style={{
+              width: 160,
+              background: "#07070d",
+              border: "1px solid #1a1a28",
+              color: "#00ff87",
+              fontFamily: "'DM Mono', monospace",
+              fontSize: 15,
+              padding: "8px 10px",
+              borderRadius: 6,
+              outline: "none",
+            }}
+          />
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
             RETIREMENT DURATION (YEARS)
           </label>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -134,7 +171,7 @@ export default function SafeWithdrawalRate() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <label style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
-            WITHDRAWAL RATE
+            WITHDRAWAL RATE (of current value)
           </label>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {RATES.map((r) => (
@@ -183,8 +220,8 @@ export default function SafeWithdrawalRate() {
         </h2>
         <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
           Percentage of all historical starting years ({MIN_YEAR}–{MAX_YEAR - duration + 1}) where a
-          fixed {selectedRate}% withdrawal survived the full {duration} years. Uses S&P 500 total
-          returns. Withdrawal taken at the start of each year, then market return applied.
+          dynamic {selectedRate}% withdrawal (of the current portfolio value each year) survived the
+          full {duration} years. Uses S&P 500 total returns.
         </p>
         <div style={{ width: "100%", height: 280 }}>
           <ResponsiveContainer>
@@ -212,7 +249,7 @@ export default function SafeWithdrawalRate() {
                         fontSize: 12,
                       }}
                     >
-                      <div style={{ color: "#888", marginBottom: 4 }}>{d.rate} withdrawal</div>
+                      <div style={{ color: "#888", marginBottom: 4 }}>{d.rate} dynamic withdrawal</div>
                       <div style={{ color: "#00ff87" }}>{d.success}% success</div>
                       <div style={{ color: "#666", fontSize: 11 }}>
                         {d.total - d.failures} / {d.total} periods
@@ -250,54 +287,66 @@ export default function SafeWithdrawalRate() {
             margin: "0 0 6px",
           }}
         >
-          {selectedRate}% WITHDRAWAL · {duration} YEARS ·{" "}
+          {selectedRate}% DYNAMIC WITHDRAWAL · {duration} YEARS ·{" "}
           {detail.successPct.toFixed(1)}% SUCCESS
         </h2>
         <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
           {detail.successes} successes · {detail.failures} failures out of {detail.total} historical
           periods
+          {startValue > 0 && ` · Starting amount: ${fmt(startValue)}`}
         </p>
 
         <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 480 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 560 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid #1a1a28" }}>
                 <th style={{ textAlign: "left", padding: "8px 10px", color: "#666" }}>Start Year</th>
                 <th style={{ textAlign: "left", padding: "8px 10px", color: "#666" }}>End Year</th>
                 <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>Result</th>
                 <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>
-                  Ending Multiple
+                  Ending Value
+                </th>
+                <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>
+                  Multiple
                 </th>
               </tr>
             </thead>
             <tbody>
-              {detail.results.map((r) => (
-                <tr key={r.startYear} style={{ borderBottom: "1px solid #111" }}>
-                  <td style={{ padding: "7px 10px", color: "#aaa" }}>{r.startYear}</td>
-                  <td style={{ padding: "7px 10px", color: "#666" }}>{r.startYear + duration - 1}</td>
-                  <td
-                    style={{
-                      padding: "7px 10px",
-                      textAlign: "right",
-                      color: r.success ? "#00ff87" : "#ff6b6b",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {r.success ? "SUCCESS" : `FAILED ${r.failedYear}`}
-                  </td>
-                  <td style={{ padding: "7px 10px", textAlign: "right", color: "#ccc" }}>
-                    {r.success ? `${r.endBalance.toFixed(2)}×` : "—"}
-                  </td>
-                </tr>
-              ))}
+              {detail.results.map((r) => {
+                const ending = startValue > 0 ? r.endBalance * startValue : 0;
+                return (
+                  <tr key={r.startYear} style={{ borderBottom: "1px solid #111" }}>
+                    <td style={{ padding: "7px 10px", color: "#aaa" }}>{r.startYear}</td>
+                    <td style={{ padding: "7px 10px", color: "#666" }}>
+                      {r.startYear + duration - 1}
+                    </td>
+                    <td
+                      style={{
+                        padding: "7px 10px",
+                        textAlign: "right",
+                        color: r.success ? "#00ff87" : "#ff6b6b",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {r.success ? "SUCCESS" : `FAILED ${r.failedYear}`}
+                    </td>
+                    <td style={{ padding: "7px 10px", textAlign: "right", color: "#ccc" }}>
+                      {r.success && startValue > 0 ? fmt(ending) : "—"}
+                    </td>
+                    <td style={{ padding: "7px 10px", textAlign: "right", color: "#888" }}>
+                      {r.success ? `${r.endBalance.toFixed(2)}×` : "—"}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </div>
 
       <p style={{ textAlign: "center", color: "#444", fontSize: 11, marginTop: 12, letterSpacing: 1 }}>
-        S&P 500 total returns {MIN_YEAR}–{MAX_YEAR} · Fixed percentage of current portfolio each year
-        · Illustrative only · Not financial advice
+        S&P 500 total returns {MIN_YEAR}–{MAX_YEAR} · Dynamic % of current portfolio each year ·
+        Illustrative only · Not financial advice
       </p>
     </div>
   );
