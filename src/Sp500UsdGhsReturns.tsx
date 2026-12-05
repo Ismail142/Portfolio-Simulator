@@ -3,6 +3,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Line,
   LineChart,
   ReferenceLine,
@@ -89,6 +90,21 @@ function buildPeriods(window: number): PeriodStat[] {
 
 const fmtPct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
 const fmtMult = (n: number) => `${n.toFixed(2)}×`;
+
+function buildBins(returns: number[]) {
+  const edges = [-40, -20, -10, 0, 10, 20, 30, 50, 80];
+  const bins = edges.slice(0, -1).map((lo, i) => {
+    const hi = edges[i + 1];
+    const count = returns.filter((r) => r >= lo && r < hi).length;
+    const label =
+      i === 0 ? `<${hi}%` : i === edges.length - 2 ? `≥${lo}%` : `${lo} to ${hi}`;
+    return { label, count, lo, hi };
+  });
+  const lastHi = edges[edges.length - 1];
+  const overflow = returns.filter((r) => r >= lastHi).length;
+  if (overflow > 0) bins[bins.length - 1].count += overflow;
+  return bins;
+}
 
 type TipPayload = { name?: string; value?: number; color?: string; payload?: Record<string, unknown> };
 
@@ -196,6 +212,31 @@ export default function Sp500UsdGhsReturns() {
         combined: ghsAdjustedReturn(SP500[y] ?? 0, USDGHS_RETURNS[y] ?? 0),
       })),
     [],
+  );
+
+  const fullAnnualBars = useMemo(
+    () =>
+      OVERLAP_YEARS.map((y) => ({
+        year: y,
+        return: ghsAdjustedReturn(SP500[y] ?? 0, USDGHS_RETURNS[y] ?? 0),
+      })),
+    [],
+  );
+
+  const selectedAnnualBars = useMemo(
+    () =>
+      selected
+        ? selected.combinedReturns.map((r, i) => ({
+            year: selected.start + i,
+            return: r,
+          }))
+        : [],
+    [selected],
+  );
+
+  const selectedBins = useMemo(
+    () => (selected ? buildBins(selected.combinedReturns) : []),
+    [selected],
   );
 
   const cagrSeries = useMemo(
@@ -565,43 +606,236 @@ export default function Sp500UsdGhsReturns() {
         ))}
       </div>
 
-      {/* Full history line chart */}
+      {/* Selected window charts */}
       <div
         style={{
-          background: "#0a0a14",
-          border: "1px solid #15151f",
-          borderRadius: 14,
-          padding: 22,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: 18,
           marginBottom: 22,
         }}
       >
-        <h2
+        <div
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
-            fontSize: 14,
-            letterSpacing: 3,
-            color: "#888",
-            margin: "0 0 6px",
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
           }}
         >
-          FULL HISTORY LINE · {MIN_YEAR}–{MAX_YEAR}
-        </h2>
-        <p style={{ color: "#666", fontSize: 12, margin: "0 0 16px" }}>
-          Year-by-year returns across the overlapping period. GHS-adjusted ≈ local-currency return of holding S&P 500.
-        </p>
-        <div style={{ width: "100%", height: 300 }}>
-          <ResponsiveContainer>
-            <LineChart data={fullLine} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
-              <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
-              <XAxis dataKey="year" stroke="#555" tick={{ fill: "#666", fontSize: 11 }} />
-              <YAxis stroke="#555" tick={{ fill: "#666", fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
-              <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-              <ReferenceLine y={0} stroke="#444" />
-              <Line type="monotone" dataKey="sp" name="S&P 500" stroke="#00ff87" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="ghs" name="USD/GHS" stroke="#00d4ff" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="combined" name="GHS-adjusted" stroke="#ffbe0b" strokeWidth={2} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            ANNUAL RETURNS · {selected.start}–{selected.end}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            Year-by-year GHS-adjusted return in this window
+          </p>
+          <div style={{ width: "100%", height: 260 }}>
+            <ResponsiveContainer>
+              <BarChart data={selectedAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="year"
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 10 }}
+                  interval={Math.max(0, Math.floor(duration / 8) - 1)}
+                />
+                <YAxis
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 11 }}
+                  tickFormatter={(v) => `${v}%`}
+                />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+                <ReferenceLine y={0} stroke="#444" />
+                <Bar dataKey="return" name="GHS-adjusted" radius={[2, 2, 0, 0]}>
+                  {selectedAnnualBars.map((d, i) => (
+                    <Cell key={i} fill={d.return >= 0 ? "#ffbe0b" : "#ff6b6b"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            RETURN DISTRIBUTION · {selected.start}–{selected.end}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            How many years fell into each GHS-adjusted return bucket
+          </p>
+          <div style={{ width: "100%", height: 260 }}>
+            <ResponsiveContainer>
+              <BarChart data={selectedBins} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="label"
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 10 }}
+                  interval={0}
+                  angle={-25}
+                  textAnchor="end"
+                  height={50}
+                />
+                <YAxis
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 11 }}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  position={{ y: 10 }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const d = payload[0].payload as { label: string; count: number };
+                    return (
+                      <div
+                        style={{
+                          background: "#0a0a12",
+                          border: "1px solid #1a1a28",
+                          borderRadius: 8,
+                          padding: "10px 14px",
+                          fontFamily: "'DM Mono', monospace",
+                          fontSize: 12,
+                        }}
+                      >
+                        <div style={{ color: "#888", marginBottom: 4 }}>{d.label}</div>
+                        <div style={{ color: "#ffbe0b" }}>
+                          {d.count} year{d.count !== 1 ? "s" : ""}
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+                <Bar dataKey="count" name="Years" radius={[3, 3, 0, 0]}>
+                  {selectedBins.map((b, i) => (
+                    <Cell
+                      key={i}
+                      fill={b.hi <= 0 ? "#ff6b6b" : b.lo >= 20 ? "#00ff87" : "#ffbe0b"}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Full history charts */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: 18,
+          marginBottom: 22,
+        }}
+      >
+        <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            FULL HISTORY ANNUAL RETURNS · {MIN_YEAR}–{MAX_YEAR}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            Year-by-year GHS-adjusted return for the entire overlapping history
+          </p>
+          <div style={{ width: "100%", height: 280 }}>
+            <ResponsiveContainer>
+              <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="year"
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 10 }}
+                  interval={Math.max(0, Math.floor(OVERLAP_YEARS.length / 8) - 1)}
+                />
+                <YAxis
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 11 }}
+                  tickFormatter={(v) => `${v}%`}
+                />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+                <ReferenceLine y={0} stroke="#444" />
+                <Bar dataKey="return" name="GHS-adjusted" radius={[2, 2, 0, 0]}>
+                  {fullAnnualBars.map((d, i) => (
+                    <Cell key={i} fill={d.return >= 0 ? "#ffbe0b" : "#ff6b6b"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            FULL HISTORY LINE · {MIN_YEAR}–{MAX_YEAR}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            Year-by-year returns. GHS-adjusted ≈ local-currency return of holding S&P 500.
+          </p>
+          <div style={{ width: "100%", height: 280 }}>
+            <ResponsiveContainer>
+              <LineChart data={fullLine} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis dataKey="year" stroke="#555" tick={{ fill: "#666", fontSize: 11 }} />
+                <YAxis stroke="#555" tick={{ fill: "#666", fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+                <ReferenceLine y={0} stroke="#444" />
+                <Line type="monotone" dataKey="sp" name="S&P 500" stroke="#00ff87" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="ghs" name="USD/GHS" stroke="#00d4ff" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="combined" name="GHS-adjusted" stroke="#ffbe0b" strokeWidth={2} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
 
