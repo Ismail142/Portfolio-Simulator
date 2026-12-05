@@ -143,7 +143,7 @@ function ChartTooltip({ active, payload, label }: any) {
       }}
     >
       <div style={{ color: "rgba(255,255,255,0.5)", marginBottom: 4 }}>
-        Year {Number(label).toFixed(1)}
+        Age {Number(label).toFixed(0)}
       </div>
       <div style={{ color: "#00ff87" }}>
         Portfolio: {fmtFull(Number(payload[0].value))}
@@ -224,6 +224,15 @@ export default function PortfolioLongevity() {
   const result = useMemo(
     () => simulateLongevity(portfolio, annualReturn, monthlyWithdrawal),
     [portfolio, annualReturn, monthlyWithdrawal],
+  );
+
+  const chartData = useMemo(
+    () =>
+      result.data.map((d) => ({
+        ...d,
+        age: Math.round((currentAge + d.year) * 10) / 10,
+      })),
+    [result.data, currentAge],
   );
 
   // Max monthly withdrawal that preserves principal forever (grow-then-withdraw)
@@ -519,9 +528,9 @@ export default function PortfolioLongevity() {
       {/* Chart */}
       {result.data.length > 1 && (
         <div className="longevity-chart-wrap">
-          <div className="longevity-chart-title">Portfolio Value Over Time</div>
+          <div className="longevity-chart-title">Portfolio Value Over Time (by Age)</div>
           <ResponsiveContainer width="100%" height="90%">
-            <AreaChart data={result.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+            <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="longevityGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#00ff87" stopOpacity={0.35} />
@@ -530,11 +539,11 @@ export default function PortfolioLongevity() {
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
               <XAxis
-                dataKey="year"
+                dataKey="age"
                 tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11, fontFamily: "DM Mono" }}
                 axisLine={{ stroke: "rgba(255,255,255,0.1)" }}
                 tickLine={false}
-                tickFormatter={(v) => `${v}y`}
+                tickFormatter={(v) => `${Math.round(v)}`}
               />
               <YAxis
                 tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11, fontFamily: "DM Mono" }}
@@ -543,7 +552,7 @@ export default function PortfolioLongevity() {
                 tickFormatter={(v) => fmt(v)}
                 width={64}
               />
-              <Tooltip content={<ChartTooltip />} />
+              <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
               <Area
                 type="monotone"
                 dataKey="value"

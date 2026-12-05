@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -127,6 +127,23 @@ function buildBins(returns: number[]) {
 }
 
 export default function SP500Returns() {
+
+  // Scroll full-history charts to the current (most recent) year on mount
+  useEffect(() => {
+    const scrollToEnd = () => {
+      const scrollers = document.querySelectorAll('[data-full-history-scroll]');
+      scrollers.forEach((el) => {
+        (el as HTMLElement).scrollLeft = (el as HTMLElement).scrollWidth;
+      });
+    };
+    // Run after layout so scrollWidth is accurate
+    const id = requestAnimationFrame(scrollToEnd);
+    const t = setTimeout(scrollToEnd, 100);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(t);
+    };
+  }, []);
   const [draftDuration, setDraftDuration] = useState<number | "">(30);
   const [duration, setDuration] = useState(30);
   const [selectedStart, setSelectedStart] = useState(1950);
@@ -784,9 +801,10 @@ export default function SP500Returns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year S&P 500 total return for the entire available history
           </p>
-          <div style={{ width: "100%", height: 280 }}>
-            <ResponsiveContainer>
-              <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
+                <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="year"
@@ -807,11 +825,12 @@ export default function SP500Returns() {
                   ))}
                 </Bar>
               </BarChart>
-            </ResponsiveContainer>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
 
-                <div
+        <div
           style={{
             background: "#0a0a14",
             border: "1px solid #15151f",
@@ -833,8 +852,9 @@ export default function SP500Returns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year S&P 500 return across the entire available history
           </p>
-          <div style={{ width: "100%", height: 280 }}>
-            <ResponsiveContainer>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
               <LineChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
                 <XAxis
@@ -861,6 +881,7 @@ export default function SP500Returns() {
                 />
               </LineChart>
             </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>

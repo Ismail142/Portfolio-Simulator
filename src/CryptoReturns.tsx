@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -128,6 +128,23 @@ function buildBins(returns: number[]) {
 }
 
 export default function CryptoReturns() {
+
+  // Scroll full-history charts to the current (most recent) year on mount
+  useEffect(() => {
+    const scrollToEnd = () => {
+      const scrollers = document.querySelectorAll('[data-full-history-scroll]');
+      scrollers.forEach((el) => {
+        (el as HTMLElement).scrollLeft = (el as HTMLElement).scrollWidth;
+      });
+    };
+    // Run after layout so scrollWidth is accurate
+    const id = requestAnimationFrame(scrollToEnd);
+    const t = setTimeout(scrollToEnd, 100);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(t);
+    };
+  }, []);
   const defaultDuration = Math.min(5, MAX_DURATION);
   const [draftDuration, setDraftDuration] = useState<number | "">(defaultDuration);
   const [duration, setDuration] = useState(defaultDuration);
@@ -782,9 +799,10 @@ export default function CryptoReturns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year Bitcoin return for the entire available history
           </p>
-          <div style={{ width: "100%", height: 280 }}>
-            <ResponsiveContainer>
-              <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
+                <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="year"
@@ -805,7 +823,8 @@ export default function CryptoReturns() {
                   ))}
                 </Bar>
               </BarChart>
-            </ResponsiveContainer>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
 
@@ -831,8 +850,9 @@ export default function CryptoReturns() {
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year Bitcoin return across the entire available history
           </p>
-          <div style={{ width: "100%", height: 280 }}>
-            <ResponsiveContainer>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
               <LineChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
                 <XAxis
@@ -859,6 +879,7 @@ export default function CryptoReturns() {
                 />
               </LineChart>
             </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>
