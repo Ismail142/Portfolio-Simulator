@@ -204,6 +204,16 @@ export default function UsdGhsReturns() {
     [selected],
   );
 
+  const fullAnnualBars = useMemo(
+    () => YEARS.map((y) => ({ year: y, return: RETURNS[y] ?? 0 })),
+    [],
+  );
+
+  const fullBins = useMemo(
+    () => buildBins(YEARS.map((y) => RETURNS[y] ?? 0)),
+    [],
+  );
+
   const cagrSeries = useMemo(
     () =>
       allPeriods.map((p) => ({
@@ -491,7 +501,7 @@ export default function UsdGhsReturns() {
                 tickFormatter={(v) => `${v}%`}
                 domain={["auto", "auto"]}
               />
-              <Tooltip content={<ChartTooltip />} />
+              <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
               <ReferenceLine y={median.cagr} stroke="#00d4ff44" strokeDasharray="4 4" />
               <Line
                 type="monotone"
@@ -650,7 +660,7 @@ export default function UsdGhsReturns() {
                   tick={{ fill: "#666", fontSize: 11 }}
                   tickFormatter={(v) => `${v}%`}
                 />
-                <Tooltip content={<ChartTooltip />} />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
                 <ReferenceLine y={0} stroke="#444" />
                 <Bar dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
                   {annualBars.map((d, i) => (
@@ -728,6 +738,142 @@ export default function UsdGhsReturns() {
                 />
                 <Bar dataKey="count" name="Years" radius={[3, 3, 0, 0]}>
                   {bins.map((b, i) => (
+                    <Cell
+                      key={i}
+                      fill={b.hi <= 0 ? "#ff6b6b" : b.lo >= 20 ? "#00ff87" : "#00d4ff"}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Full history charts */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: 18,
+          marginTop: 22,
+        }}
+      >
+        <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            FULL HISTORY ANNUAL RETURNS · {MIN_YEAR}–{MAX_YEAR}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            Year-by-year USD/GHS return for the entire available history
+          </p>
+          <div style={{ width: "100%", height: 280 }}>
+            <ResponsiveContainer>
+              <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="year"
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 10 }}
+                  interval={Math.max(0, Math.floor(YEARS.length / 10) - 1)}
+                />
+                <YAxis
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 11 }}
+                  tickFormatter={(v) => `${v}%`}
+                />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+                <ReferenceLine y={0} stroke="#444" />
+                <Bar dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
+                  {fullAnnualBars.map((d, i) => (
+                    <Cell key={i} fill={d.return >= 0 ? "#00ff87" : "#ff6b6b"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            FULL HISTORY RETURN DISTRIBUTION · {MIN_YEAR}–{MAX_YEAR}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            How many years fell into each return bucket across the entire history
+          </p>
+          <div style={{ width: "100%", height: 280 }}>
+            <ResponsiveContainer>
+              <BarChart data={fullBins} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="label"
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 10 }}
+                  interval={0}
+                  angle={-25}
+                  textAnchor="end"
+                  height={50}
+                />
+                <YAxis
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 11 }}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  position={{ y: 10 }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const d = payload[0].payload as { label: string; count: number };
+                    return (
+                      <div
+                        style={{
+                          background: "#0a0a12",
+                          border: "1px solid #1a1a28",
+                          borderRadius: 8,
+                          padding: "10px 14px",
+                          fontFamily: "'DM Mono', monospace",
+                          fontSize: 12,
+                        }}
+                      >
+                        <div style={{ color: "#888", marginBottom: 4 }}>{d.label}</div>
+                        <div style={{ color: "#00ff87" }}>
+                          {d.count} year{d.count !== 1 ? "s" : ""}
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+                <Bar dataKey="count" name="Years" radius={[3, 3, 0, 0]}>
+                  {fullBins.map((b, i) => (
                     <Cell
                       key={i}
                       fill={b.hi <= 0 ? "#ff6b6b" : b.lo >= 20 ? "#00ff87" : "#00d4ff"}
