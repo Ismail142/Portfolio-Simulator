@@ -4,10 +4,12 @@ import CompoundGrowth from "./CompoundGrowth";
 import RetirementDrawdown from "./RetirementDrawdown";
 import PortfolioYield from "./PortfolioYield";
 import DynamicWithdrawal from "./DynamicWithdrawal";
+import SafeWithdrawalRate from "./SafeWithdrawalRate";
 import SP500Returns from "./SP500Returns";
 import CryptoReturns from "./CryptoReturns";
 import UsdGhsReturns from "./UsdGhsReturns";
 import RequiredCapital from "./RequiredCapital";
+import { freshnessSummary, DATA_FRESHNESS } from "./data/freshness";
 
 type PageId =
   | "portfolio-longevity"
@@ -15,6 +17,7 @@ type PageId =
   | "retirement-planner"
   | "yield-calculator"
   | "dynamic-withdrawal"
+  | "safe-withdrawal-rate"
   | "required-capital"
   | "sp500-returns"
   | "crypto-returns"
@@ -35,6 +38,7 @@ const NAV_GROUPS: {
       { id: "retirement-planner", label: "Retirement Planner", short: "Retirement" },
       { id: "yield-calculator", label: "Yield Calculator", short: "Yield" },
       { id: "dynamic-withdrawal", label: "Dynamic Withdrawal", short: "Dynamic" },
+      { id: "safe-withdrawal-rate", label: "Safe Withdrawal Rate", short: "SWR" },
       { id: "required-capital", label: "Required Capital", short: "Capital" },
     ],
   },
@@ -76,6 +80,11 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
     subtitle: `Backtest withdrawal rates against S&P 500 returns · 1926–${new Date().getFullYear()}`,
     group: "Planners",
   },
+  "safe-withdrawal-rate": {
+    title: "Safe Withdrawal Rate",
+    subtitle: "Historical success rates of different withdrawal rates across every starting year",
+    group: "Planners",
+  },
   "required-capital": {
     title: "Required Capital",
     subtitle: "How much to invest to support a fixed monthly withdrawal (forever or for N years)",
@@ -104,6 +113,7 @@ const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
   "retirement-planner": RetirementDrawdown,
   "yield-calculator": PortfolioYield,
   "dynamic-withdrawal": DynamicWithdrawal,
+  "safe-withdrawal-rate": SafeWithdrawalRate,
   "required-capital": RequiredCapital,
   "sp500-returns": SP500Returns,
   "crypto-returns": CryptoReturns,
@@ -598,6 +608,35 @@ export default function App() {
           </div>
           <h1 className="page-title">{meta.title}</h1>
           <p className="page-subtitle">{meta.subtitle}</p>
+          <div
+            style={{
+              marginTop: 14,
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 8,
+              alignItems: "center",
+            }}
+          >
+            <span
+              style={{
+                fontSize: 11,
+                letterSpacing: 0.8,
+                color: "#888",
+                background: "rgba(0,255,135,0.08)",
+                border: "1px solid rgba(0,255,135,0.25)",
+                borderRadius: 20,
+                padding: "4px 10px",
+                fontFamily: "'DM Mono', monospace",
+              }}
+              title="Latest year present in the embedded historical datasets"
+            >
+              {freshnessSummary()}
+            </span>
+            <span style={{ fontSize: 11, color: "#555", fontFamily: "'DM Mono', monospace" }}>
+              S&P {DATA_FRESHNESS.sp500.through} · BTC {DATA_FRESHNESS.bitcoin.through} · GHS{" "}
+              {DATA_FRESHNESS.usdghs.through}
+            </span>
+          </div>
         </header>
 
         <div className="page-content page-enter" key={contentKey}>

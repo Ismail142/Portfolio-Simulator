@@ -17,6 +17,7 @@ A collection of client-side portfolio and retirement planning tools. Model how l
 | **Retirement Drawdown** | Solve for the monthly withdrawal that depletes the portfolio at a chosen life expectancy. |
 | **Yield Calculator** | Estimate monthly and annual income at 4–8% yields. Dual currency (USD & GHS). |
 | **Dynamic Withdrawal** | Backtest fixed withdrawal rates against real S&P 500 returns (1926–present). |
+| **Safe Withdrawal Rate** | Historical success rates of different withdrawal rates (Trinity Study style) across every starting year. |
 | **Required Capital** | Calculate the starting amount needed to support a fixed monthly withdrawal forever or for a set number of years. |
 
 ### Markets
@@ -65,6 +66,7 @@ src/
 ├── RetirementDrawdown.tsx
 ├── PortfolioYield.tsx
 ├── DynamicWithdrawal.tsx
+├── SafeWithdrawalRate.tsx
 ├── RequiredCapital.tsx
 ├── SP500Returns.tsx
 ├── CryptoReturns.tsx
