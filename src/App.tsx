@@ -150,6 +150,7 @@ function loadScrollPositions(): Record<string, number> {
 export default function App() {
   const [page, setPage] = useState<PageId>(loadInitialPage);
   const [menuOpen, setMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
   const [contentKey, setContentKey] = useState(0);
   const scrollPositions = useRef<Record<string, number>>(loadScrollPositions());
   const prevPageRef = useRef<PageId>(page);
@@ -230,6 +231,17 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
+
+  // Keep the selected page visible inside the menu without scrolling the document.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const menu = mobileMenuRef.current;
+    const active = menu?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!menu || !active) return;
+    const menuRect = menu.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    menu.scrollTop += activeRect.top - menuRect.top - (menu.clientHeight - activeRect.height) / 2;
+  }, [menuOpen, page]);
 
   // Lock body scroll when mobile menu open
   useEffect(() => {
@@ -576,7 +588,7 @@ export default function App() {
               onClick={() => setMenuOpen(false)}
               aria-hidden
             />
-            <div className="mobile-menu" role="menu" aria-label="Tools">
+            <div ref={mobileMenuRef} className="mobile-menu" role="menu" aria-label="Tools">
               {NAV_GROUPS.map((group) => (
                 <div key={group.label}>
                   <div className="mobile-group-label">{group.label}</div>

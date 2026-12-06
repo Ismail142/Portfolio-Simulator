@@ -538,3 +538,16 @@ tbody tr:last-child td {
     font-size: 16px; /* prevent iOS zoom */
   }
 }
+
+/* Anchor chart previews away from the touch point on small touch screens. */
+@media (max-width: 767px) and (pointer: coarse) {
+  .recharts-tooltip-wrapper {
+    top: 0 !important;
+    left: auto !important;
+    right: 0 !important;
+    transform: none !important;
+    transition: none !important;
+    pointer-events: none !important;
+    max-width: 100%;
+  }
+}

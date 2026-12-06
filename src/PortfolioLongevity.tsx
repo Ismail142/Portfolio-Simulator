@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -14,28 +14,16 @@ const MAX_MONTHS = 1200; // 100 years safety cap
 
 const fmt = (n: number) =>
   n >= 1_000_000
-    ? `$${(n / 1_000_000).toFixed(2)}M`
+    ? `${(n / 1_000_000).toFixed(2)}M`
     : n >= 1000
-      ? `$${(n / 1000).toFixed(2)}K`
-      : `$${n.toFixed(2)}`;
+      ? `${(n / 1000).toFixed(2)}K`
+      : `${n.toFixed(2)}`;
 
 const fmtFull = (n: number) =>
   n.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-
-const fmtGHS = (n: number, er: number | null): string | null => {
-  if (!er || er <= 0) return null;
-  const v = n * er;
-  return v >= 1_000_000
-    ? `₵${(v / 1_000_000).toFixed(2)}M`
-    : v >= 1000
-      ? `₵${(v / 1000).toFixed(2)}K`
-      : `₵${v.toFixed(2)}`;
-};
 
 type SimPoint = { year: number; value: number };
 
@@ -139,10 +127,9 @@ function simulateLongevity(
   };
 }
 
-function ChartTooltip({ active, payload, label, exchangeRate }: any) {
+function ChartTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
-  const usd = Number(payload[0].value);
-  const ghs = fmtGHS(usd, exchangeRate);
+  const value = Number(payload[0].value);
   return (
     <div
       style={{
@@ -158,8 +145,7 @@ function ChartTooltip({ active, payload, label, exchangeRate }: any) {
         Age {Number(label).toFixed(0)}
       </div>
       <div style={{ color: "#00ff87" }}>
-        Portfolio: {fmtFull(usd)}
-        {ghs && <span style={{ color: "#888", marginLeft: 6 }}>{ghs}</span>}
+        Portfolio: {fmtFull(value)}
       </div>
     </div>
   );
@@ -167,17 +153,11 @@ function ChartTooltip({ active, payload, label, exchangeRate }: any) {
 
 export default function PortfolioLongevity() {
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
-  const [draftPortfolioGHS, setDraftPortfolioGHS] = useState<number | "">("");
-  const [draftExchangeRate, setDraftExchangeRate] = useState<number | "">(15);
   const [draftReturn, setDraftReturn] = useState<number | "">(7);
   const [draftWithdrawal, setDraftWithdrawal] = useState<number | "">(2500);
-  const [draftWithdrawalGHS, setDraftWithdrawalGHS] = useState<number | "">("");
   const [draftAge, setDraftAge] = useState<number | "">(40);
-  const lastEditedPortfolio = useRef<"usd" | "ghs">("usd");
-  const lastEditedWithdrawal = useRef<"usd" | "ghs">("usd");
 
   const [portfolio, setPortfolio] = useState(500000);
-  const [exchangeRate, setExchangeRate] = useState<number | null>(15);
   const [annualReturn, setAnnualReturn] = useState(7);
   const [monthlyWithdrawal, setMonthlyWithdrawal] = useState(2500);
   const [currentAge, setCurrentAge] = useState(40);
@@ -190,57 +170,33 @@ export default function PortfolioLongevity() {
       if (!raw) return;
       const saved = JSON.parse(raw) as {
         portfolio?: number;
-        portfolioGHS?: number | "";
-        exchangeRate?: number | "";
         annualReturn?: number;
         monthlyWithdrawal?: number;
-        monthlyWithdrawalGHS?: number | "";
         currentAge?: number;
       };
       const p = Math.max(0, Number(saved.portfolio) || 0);
       const r = Number(saved.annualReturn) ?? 7;
       const w = Math.max(0, Number(saved.monthlyWithdrawal) || 0);
       const a = Math.max(0, Math.min(120, Number(saved.currentAge) || 40));
-      const er = typeof saved.exchangeRate === "number" && saved.exchangeRate > 0 ? saved.exchangeRate : 15;
 
       setDraftPortfolio(p);
       setDraftReturn(r);
       setDraftWithdrawal(w);
       setDraftAge(a);
-      setDraftExchangeRate(er);
       setPortfolio(p);
       setAnnualReturn(r);
       setMonthlyWithdrawal(w);
       setCurrentAge(a);
-      setExchangeRate(er);
-
-      if (typeof saved.portfolioGHS === "number") setDraftPortfolioGHS(saved.portfolioGHS);
-      if (typeof saved.monthlyWithdrawalGHS === "number") setDraftWithdrawalGHS(saved.monthlyWithdrawalGHS);
     } catch {
       /* ignore */
     }
   }, []);
-
-  const syncPortfolioGHS = (usd: number | "", er: number | "") => {
-    const rate = typeof er === "number" && er > 0 ? er : null;
-    if (typeof usd === "number" && rate) {
-      setDraftPortfolioGHS(Math.round(usd * rate * 100) / 100);
-    }
-  };
-
-  const syncWithdrawalGHS = (usd: number | "", er: number | "") => {
-    const rate = typeof er === "number" && er > 0 ? er : null;
-    if (typeof usd === "number" && rate) {
-      setDraftWithdrawalGHS(Math.round(usd * rate * 100) / 100);
-    }
-  };
 
   const handleCalculate = () => {
     const p = Math.max(0, Number(draftPortfolio) || 0);
     const r = Number(draftReturn) || 0;
     const w = Math.max(0, Number(draftWithdrawal) || 0);
     const a = Math.max(0, Math.min(120, Number(draftAge) || 0));
-    const er = typeof draftExchangeRate === "number" && draftExchangeRate > 0 ? draftExchangeRate : null;
 
     setDraftPortfolio(p);
     setDraftReturn(r);
@@ -250,23 +206,14 @@ export default function PortfolioLongevity() {
     setAnnualReturn(r);
     setMonthlyWithdrawal(w);
     setCurrentAge(a);
-    setExchangeRate(er);
-
-    if (er) {
-      syncPortfolioGHS(p, er);
-      syncWithdrawalGHS(w, er);
-    }
 
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
           portfolio: p,
-          portfolioGHS: draftPortfolioGHS,
-          exchangeRate: er ?? draftExchangeRate,
           annualReturn: r,
           monthlyWithdrawal: w,
-          monthlyWithdrawalGHS: draftWithdrawalGHS,
           currentAge: a,
         }),
       );
@@ -322,8 +269,7 @@ export default function PortfolioLongevity() {
     Number(draftPortfolio) !== portfolio ||
     Number(draftReturn) !== annualReturn ||
     Number(draftWithdrawal) !== monthlyWithdrawal ||
-    Number(draftAge) !== currentAge ||
-    (typeof draftExchangeRate === "number" ? draftExchangeRate : null) !== exchangeRate;
+    Number(draftAge) !== currentAge;
 
   return (
     <>
@@ -493,10 +439,11 @@ export default function PortfolioLongevity() {
         }
       `}</style>
 
+      <p style={{ color: "#888", fontSize: 12, marginBottom: 12 }}>Use the same currency for the starting portfolio and monthly withdrawal.</p>
       <div className="longevity-grid">
         <div className="stat-card slider-wrap">
           <div className="slider-label">
-            <span>Starting Portfolio (USD)</span>
+            <span>Starting Portfolio</span>
             <span className="slider-val">
               {typeof draftPortfolio === "number" ? fmt(draftPortfolio) : "—"}
             </span>
@@ -511,68 +458,6 @@ export default function PortfolioLongevity() {
             onChange={(e) => {
               const v = e.target.value === "" ? "" : Number(e.target.value);
               setDraftPortfolio(v);
-              lastEditedPortfolio.current = "usd";
-              if (typeof v === "number" && typeof draftExchangeRate === "number") {
-                setDraftPortfolioGHS(Math.round(v * draftExchangeRate * 100) / 100);
-              }
-            }}
-          />
-        </div>
-
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Starting Portfolio (GHS)</span>
-            <span className="slider-val">
-              {typeof draftPortfolioGHS === "number" ? `₵${draftPortfolioGHS.toLocaleString()}` : "—"}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={1000}
-            placeholder="7500000"
-            value={draftPortfolioGHS === "" ? "" : draftPortfolioGHS}
-            onChange={(e) => {
-              const v = e.target.value === "" ? "" : Number(e.target.value);
-              setDraftPortfolioGHS(v);
-              lastEditedPortfolio.current = "ghs";
-              if (typeof v === "number" && typeof draftExchangeRate === "number" && draftExchangeRate > 0) {
-                setDraftPortfolio(Math.round((v / draftExchangeRate) * 100) / 100);
-              }
-            }}
-          />
-        </div>
-
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>USD/GHS Rate</span>
-            <span className="slider-val">
-              {typeof draftExchangeRate === "number" ? draftExchangeRate : "—"}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={0.1}
-            placeholder="15"
-            value={draftExchangeRate === "" ? "" : draftExchangeRate}
-            onChange={(e) => {
-              const v = e.target.value === "" ? "" : Number(e.target.value);
-              setDraftExchangeRate(v);
-              if (typeof v === "number" && v > 0) {
-                if (lastEditedPortfolio.current === "usd" && typeof draftPortfolio === "number") {
-                  setDraftPortfolioGHS(Math.round(draftPortfolio * v * 100) / 100);
-                } else if (lastEditedPortfolio.current === "ghs" && typeof draftPortfolioGHS === "number") {
-                  setDraftPortfolio(Math.round((draftPortfolioGHS / v) * 100) / 100);
-                }
-                if (lastEditedWithdrawal.current === "usd" && typeof draftWithdrawal === "number") {
-                  setDraftWithdrawalGHS(Math.round(draftWithdrawal * v * 100) / 100);
-                } else if (lastEditedWithdrawal.current === "ghs" && typeof draftWithdrawalGHS === "number") {
-                  setDraftWithdrawal(Math.round((draftWithdrawalGHS / v) * 100) / 100);
-                }
-              }
             }}
           />
         </div>
@@ -598,7 +483,7 @@ export default function PortfolioLongevity() {
 
         <div className="stat-card slider-wrap">
           <div className="slider-label">
-            <span>Monthly Withdrawal (USD)</span>
+            <span>Monthly Withdrawal</span>
             <span className="slider-val">
               {typeof draftWithdrawal === "number" && draftWithdrawal >= 0
                 ? fmt(draftWithdrawal)
@@ -615,35 +500,6 @@ export default function PortfolioLongevity() {
             onChange={(e) => {
               const v = e.target.value === "" ? "" : Number(e.target.value);
               setDraftWithdrawal(v);
-              lastEditedWithdrawal.current = "usd";
-              if (typeof v === "number" && typeof draftExchangeRate === "number") {
-                setDraftWithdrawalGHS(Math.round(v * draftExchangeRate * 100) / 100);
-              }
-            }}
-          />
-        </div>
-
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Monthly Withdrawal (GHS)</span>
-            <span className="slider-val">
-              {typeof draftWithdrawalGHS === "number" ? `₵${draftWithdrawalGHS.toLocaleString()}` : "—"}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={100}
-            placeholder="37500"
-            value={draftWithdrawalGHS === "" ? "" : draftWithdrawalGHS}
-            onChange={(e) => {
-              const v = e.target.value === "" ? "" : Number(e.target.value);
-              setDraftWithdrawalGHS(v);
-              lastEditedWithdrawal.current = "ghs";
-              if (typeof v === "number" && typeof draftExchangeRate === "number" && draftExchangeRate > 0) {
-                setDraftWithdrawal(Math.round((v / draftExchangeRate) * 100) / 100);
-              }
             }}
           />
         </div>
@@ -699,11 +555,6 @@ export default function PortfolioLongevity() {
           <div className="longevity-forever-label">Survives forever at</div>
           <div className="longevity-forever-value">
             {sustainableMonthly > 0 ? `${fmtFull(sustainableMonthly)} / mo` : "—"}
-            {sustainableMonthly > 0 && exchangeRate && (
-              <span style={{ color: "#888", fontSize: "0.85em", marginLeft: 8 }}>
-                ({fmtGHS(sustainableMonthly, exchangeRate)} / mo)
-              </span>
-            )}
           </div>
         </div>
         <div className="longevity-forever-hint">
@@ -719,22 +570,12 @@ export default function PortfolioLongevity() {
           <div className="longevity-stat-label">Starting Value</div>
           <div className="longevity-stat-value">
             {fmtFull(portfolio)}
-            {exchangeRate && (
-              <div style={{ fontSize: "0.75em", color: "#888", marginTop: 2 }}>
-                {fmtGHS(portfolio, exchangeRate)}
-              </div>
-            )}
           </div>
         </div>
         <div className="longevity-stat">
           <div className="longevity-stat-label">Monthly Withdrawal</div>
           <div className="longevity-stat-value">
             {fmtFull(monthlyWithdrawal)}
-            {exchangeRate && (
-              <div style={{ fontSize: "0.75em", color: "#888", marginTop: 2 }}>
-                {fmtGHS(monthlyWithdrawal, exchangeRate)}
-              </div>
-            )}
           </div>
         </div>
         <div className="longevity-stat">
@@ -745,11 +586,6 @@ export default function PortfolioLongevity() {
           <div className="longevity-stat-label">Total Withdrawn</div>
           <div className="longevity-stat-value">
             {result.sustainable ? "—" : fmtFull(result.totalWithdrawn)}
-            {!result.sustainable && exchangeRate && (
-              <div style={{ fontSize: "0.75em", color: "#888", marginTop: 2 }}>
-                {fmtGHS(result.totalWithdrawn, exchangeRate)}
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -779,7 +615,7 @@ export default function PortfolioLongevity() {
                 tickFormatter={(v) => fmt(v)}
                 width={72}
               />
-              <Tooltip content={<ChartTooltip exchangeRate={exchangeRate} />} />
+              <Tooltip content={<ChartTooltip />} />
               <Area
                 type="monotone"
                 dataKey="value"

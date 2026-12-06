@@ -522,7 +522,7 @@ export default function SafeWithdrawalRate() {
         </p>
 
         <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 720 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 640 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid #1a1a28" }}>
                 <th style={{ textAlign: "left", padding: "8px 10px", color: "#666" }}>Start Year</th>
@@ -531,8 +531,8 @@ export default function SafeWithdrawalRate() {
                 <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>
                   Ending Value
                 </th>
-                <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>
-                  Avg Monthly Withdrawal
+                <th title="Average monthly withdrawal" style={{ textAlign: "right", padding: "8px 6px", color: "#666", width: 100 }}>
+                  Avg. Monthly W/D
                 </th>
                 <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>
                   Multiple
@@ -589,7 +589,7 @@ export default function SafeWithdrawalRate() {
                         "—"
                       )}
                     </td>
-                    <td style={{ padding: "7px 10px", textAlign: "right", color: "#aaa" }}>
+                    <td style={{ padding: "7px 6px", textAlign: "right", color: "#aaa", whiteSpace: "nowrap" }}>
                       {startValue > 0 ? (
                         <>
                           {fmt(avgMonthly)}/mo
