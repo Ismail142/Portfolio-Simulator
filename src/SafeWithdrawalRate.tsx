@@ -491,6 +491,51 @@ export default function SafeWithdrawalRate() {
         </div>
       </div>
 
+      {/* All-rate withdrawal comparison */}
+      <section
+        aria-labelledby="swr-comparison-heading"
+        style={{ background: "#0a0a14", border: "1px solid #15151f", borderRadius: 14, padding: 20, marginBottom: 22 }}
+      >
+        <h2 id="swr-comparison-heading" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 14, letterSpacing: 3, color: "#888", margin: "0 0 6px" }}>
+          WITHDRAWAL RATE COMPARISON
+        </h2>
+        <p className="swr-help" style={{ margin: "0 0 14px" }}>
+          {duration}-year periods{startValue > 0 && ` · Starting portfolio: ${fmt(startValue)}`}.
+          Average monthly withdrawal across all historical periods (including unsuccessful periods).
+          Annual withdrawals are expressed as a monthly equivalent.
+        </p>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, tableLayout: "fixed" }}>
+          <thead>
+            <tr style={{ borderBottom: "1px solid #1a1a28" }}>
+              <th scope="col" style={{ textAlign: "left", padding: "8px 4px", color: "#888", width: "20%" }}>Rate</th>
+              <th scope="col" title="Average monthly withdrawal" style={{ textAlign: "right", padding: "8px 4px", color: "#888", width: "45%" }}>Avg. Monthly W/D</th>
+              <th scope="col" style={{ textAlign: "right", padding: "8px 4px", color: "#888", width: "35%" }}>Success Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {summary.map((s) => {
+              const avgMonthly = s.total > 0
+                ? s.results.reduce((sum, r) => sum + r.totalWithdrawn, 0) * startValue / (s.total * duration * 12)
+                : 0;
+              return (
+                <tr key={s.rate} style={{ borderBottom: "1px solid #111" }}>
+                  <th scope="row" style={{ textAlign: "left", padding: "10px 4px", color: "#aaa", fontWeight: 500 }}>{s.rate}%</th>
+                  <td style={{ textAlign: "right", padding: "10px 4px", color: "#ccc", overflowWrap: "anywhere" }}>
+                    {startValue > 0 ? (
+                      <>
+                        {fmt(avgMonthly)}
+                        {er && <div style={{ fontSize: 10, color: "#888" }}>{fmtGHS(avgMonthly, er)}</div>}
+                      </>
+                    ) : "—"}
+                  </td>
+                  <td style={{ textAlign: "right", padding: "10px 4px", color: colorFor(s.successPct) }}>{s.successPct.toFixed(1)}%</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
+
       {/* Selected rate detail */}
       <div
         style={{
