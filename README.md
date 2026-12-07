@@ -17,7 +17,8 @@ A collection of client-side portfolio and retirement planning tools. Model how l
 | **Retirement Drawdown** | Solve for the monthly withdrawal that depletes the portfolio at a chosen life expectancy. |
 | **Yield Calculator** | Estimate monthly and annual income at 4–8% yields. Dual currency (USD & GHS). |
 | **Dynamic Withdrawal** | Backtest fixed withdrawal rates against real S&P 500 returns (1926–present). |
-| **Monte Carlo Withdrawal** | Find the highest safe monthly withdrawal or evaluate a specific amount via historical bootstrap Monte Carlo. |
+| **Safe Withdrawal Rate** | Historical capital-preservation success rates of dynamic annual withdrawals across every eligible starting year (ending value ≥ starting value). |
+| **Required Capital** | Calculate the starting amount needed to support a fixed monthly withdrawal forever or for a set number of years. |
 
 ### Markets
 
@@ -26,6 +27,7 @@ A collection of client-side portfolio and retirement planning tools. Model how l
 | **S&P 500 Returns** | Rolling CAGRs, return distributions, and best / median / worst windows. |
 | **Crypto Returns** | Bitcoin annual returns — rolling windows and extreme periods. |
 | **USD/GHS Returns** | Exchange-rate annual returns — rolling windows and extremes. |
+| **S&P 500 + USD/GHS Returns** | S&P 500 total returns in GHS using matching annual stock and exchange-rate data. |
 
 ---
 
@@ -65,14 +67,17 @@ src/
 ├── RetirementDrawdown.tsx
 ├── PortfolioYield.tsx
 ├── DynamicWithdrawal.tsx
-├── MonteCarloWithdrawal.tsx
+├── SafeWithdrawalRate.tsx
+├── RequiredCapital.tsx
 ├── SP500Returns.tsx
 ├── CryptoReturns.tsx
 ├── UsdGhsReturns.tsx
+├── SP500GhsReturns.tsx
 ├── data/
 │   ├── historicalReturns.ts  # S&P 500 annual total returns
 │   ├── bitcoinReturns.ts
-│   └── usdghsReturns.ts
+│   ├── usdghsReturns.ts
+│   └── sp500GhsReturns.ts
 ├── components/ui/            # shadcn-style Radix primitives
 └── styles.css
 ```

@@ -4,10 +4,13 @@ import CompoundGrowth from "./CompoundGrowth";
 import RetirementDrawdown from "./RetirementDrawdown";
 import PortfolioYield from "./PortfolioYield";
 import DynamicWithdrawal from "./DynamicWithdrawal";
+import SafeWithdrawalRate from "./SafeWithdrawalRate";
 import SP500Returns from "./SP500Returns";
 import CryptoReturns from "./CryptoReturns";
 import UsdGhsReturns from "./UsdGhsReturns";
-import MonteCarloWithdrawal from "./MonteCarloWithdrawal";
+import SP500GhsReturns from "./SP500GhsReturns";
+import RequiredCapital from "./RequiredCapital";
+import { freshnessSummary, DATA_FRESHNESS } from "./data/freshness";
 
 type PageId =
   | "portfolio-longevity"
@@ -15,10 +18,12 @@ type PageId =
   | "retirement-planner"
   | "yield-calculator"
   | "dynamic-withdrawal"
-  | "monte-carlo-withdrawal"
+  | "safe-withdrawal-rate"
+  | "required-capital"
   | "sp500-returns"
   | "crypto-returns"
-  | "usdghs-returns";
+  | "usdghs-returns"
+  | "sp500-ghs-returns";
 
 const PAGE_STORAGE_KEY = "finance-tools-active-page";
 const SCROLL_STORAGE_KEY = "finance-tools-scroll-positions";
@@ -35,7 +40,8 @@ const NAV_GROUPS: {
       { id: "retirement-planner", label: "Retirement Planner", short: "Retirement" },
       { id: "yield-calculator", label: "Yield Calculator", short: "Yield" },
       { id: "dynamic-withdrawal", label: "Dynamic Withdrawal", short: "Dynamic" },
-      { id: "monte-carlo-withdrawal", label: "Monte Carlo Withdrawal", short: "Monte Carlo" },
+      { id: "safe-withdrawal-rate", label: "Safe Withdrawal Rate", short: "SWR" },
+      { id: "required-capital", label: "Required Capital", short: "Capital" },
     ],
   },
   {
@@ -44,6 +50,7 @@ const NAV_GROUPS: {
       { id: "sp500-returns", label: "S&P 500 Returns", short: "S&P 500" },
       { id: "crypto-returns", label: "Crypto Returns", short: "Crypto" },
       { id: "usdghs-returns", label: "USD/GHS Returns", short: "USD/GHS" },
+      { id: "sp500-ghs-returns", label: "S&P 500 + USD/GHS Returns", short: "S&P 500 GHS" },
     ],
   },
 ];
@@ -76,9 +83,14 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
     subtitle: `Backtest withdrawal rates against S&P 500 returns · 1926–${new Date().getFullYear()}`,
     group: "Planners",
   },
-  "monte-carlo-withdrawal": {
-    title: "Monte Carlo Withdrawal",
-    subtitle: "Highest safe monthly withdrawal or success probability via historical bootstrap",
+  "safe-withdrawal-rate": {
+    title: "Safe Withdrawal Rate",
+    subtitle: "Historical success rates of dynamic annual withdrawals · success = ending value ≥ starting value",
+    group: "Planners",
+  },
+  "required-capital": {
+    title: "Required Capital",
+    subtitle: "How much to invest to support a fixed monthly withdrawal (forever or for N years)",
     group: "Planners",
   },
   "sp500-returns": {
@@ -96,6 +108,11 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
     subtitle: "Exchange-rate annual returns · rolling windows and extremes",
     group: "Markets",
   },
+  "sp500-ghs-returns": {
+    title: "S&P 500 + USD/GHS Returns",
+    subtitle: "S&P 500 total returns in Ghana cedis · rolling windows and extremes",
+    group: "Markets",
+  },
 };
 
 const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
@@ -104,10 +121,12 @@ const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
   "retirement-planner": RetirementDrawdown,
   "yield-calculator": PortfolioYield,
   "dynamic-withdrawal": DynamicWithdrawal,
-  "monte-carlo-withdrawal": MonteCarloWithdrawal,
+  "safe-withdrawal-rate": SafeWithdrawalRate,
+  "required-capital": RequiredCapital,
   "sp500-returns": SP500Returns,
   "crypto-returns": CryptoReturns,
   "usdghs-returns": UsdGhsReturns,
+  "sp500-ghs-returns": SP500GhsReturns,
 };
 
 function isPageId(value: unknown): value is PageId {
@@ -140,6 +159,7 @@ function loadScrollPositions(): Record<string, number> {
 export default function App() {
   const [page, setPage] = useState<PageId>(loadInitialPage);
   const [menuOpen, setMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
   const [contentKey, setContentKey] = useState(0);
   const scrollPositions = useRef<Record<string, number>>(loadScrollPositions());
   const prevPageRef = useRef<PageId>(page);
@@ -211,6 +231,16 @@ export default function App() {
     };
   }, []);
 
+  // Reset the mobile menu when resizing into desktop navigation.
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 960px)");
+    const onChange = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, []);
+
   // Close mobile menu on Escape
   useEffect(() => {
     if (!menuOpen) return;
@@ -220,6 +250,17 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
+
+  // Keep the selected page visible inside the menu without scrolling the document.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const menu = mobileMenuRef.current;
+    const active = menu?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!menu || !active) return;
+    const menuRect = menu.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    menu.scrollTop += activeRect.top - menuRect.top - (menu.clientHeight - activeRect.height) / 2;
+  }, [menuOpen, page]);
 
   // Lock body scroll when mobile menu open
   useEffect(() => {
@@ -300,12 +341,10 @@ export default function App() {
           gap: 2px;
           flex: 1;
           justify-content: flex-end;
-          overflow-x: auto;
-          scrollbar-width: none;
-          -ms-overflow-style: none;
-          mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+          min-width: 0;
+          flex-wrap: wrap;
+          row-gap: 4px;
         }
-        .nav-pills::-webkit-scrollbar { display: none; }
         .nav-group {
           display: flex;
           align-items: center;
@@ -503,14 +542,34 @@ export default function App() {
         }
 
         @media (min-width: 960px) {
-          .nav-pills { display: flex; }
+          .topbar { height: auto; min-height: var(--app-topbar-h); }
+          .topbar-inner {
+            max-width: 1600px;
+            min-height: var(--app-topbar-h);
+            height: auto;
+            padding: 8px 24px;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+          }
+          .nav-pills {
+            display: flex;
+            flex: 1 1 100%;
+            justify-content: center;
+          }
+          .nav-group { flex-wrap: wrap; justify-content: center; min-width: 0; }
+          .nav-divider { display: none; }
+          .nav-group + .nav-group { border-left: 1px solid var(--app-border); padding-left: 6px; }
+          .nav-pill { padding: 6px 8px; letter-spacing: 0.2px; }
           .hamburger { display: none; }
           .mobile-menu, .menu-backdrop { display: none !important; }
-          .topbar-inner { padding: 0 24px; }
           .page-wrap { padding: 36px 24px 96px; }
         }
-        @media (min-width: 1100px) {
-          .nav-pill { font-size: 12px; padding: 8px 13px; }
+        @media (min-width: 1200px) {
+          .nav-pills { flex: 1 1 0; justify-content: flex-end; }
+          .nav-pill { padding: 7px 9px; }
+        }
+        @media (min-width: 1440px) {
+          .nav-pill { font-size: 12px; padding: 8px 11px; }
         }
       `}</style>
 
@@ -566,7 +625,7 @@ export default function App() {
               onClick={() => setMenuOpen(false)}
               aria-hidden
             />
-            <div className="mobile-menu" role="menu" aria-label="Tools">
+            <div ref={mobileMenuRef} className="mobile-menu" role="menu" aria-label="Tools">
               {NAV_GROUPS.map((group) => (
                 <div key={group.label}>
                   <div className="mobile-group-label">{group.label}</div>
@@ -598,6 +657,35 @@ export default function App() {
           </div>
           <h1 className="page-title">{meta.title}</h1>
           <p className="page-subtitle">{meta.subtitle}</p>
+          <div
+            style={{
+              marginTop: 14,
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 8,
+              alignItems: "center",
+            }}
+          >
+            <span
+              style={{
+                fontSize: 11,
+                letterSpacing: 0.8,
+                color: "#888",
+                background: "rgba(0,255,135,0.08)",
+                border: "1px solid rgba(0,255,135,0.25)",
+                borderRadius: 20,
+                padding: "4px 10px",
+                fontFamily: "'DM Mono', monospace",
+              }}
+              title="Latest year present in the embedded historical datasets"
+            >
+              {freshnessSummary()}
+            </span>
+            <span style={{ fontSize: 11, color: "#555", fontFamily: "'DM Mono', monospace" }}>
+              S&P {DATA_FRESHNESS.sp500.through} · BTC {DATA_FRESHNESS.bitcoin.through} · GHS{" "}
+              {DATA_FRESHNESS.usdghs.through}
+            </span>
+          </div>
         </header>
 
         <div className="page-content page-enter" key={contentKey}>

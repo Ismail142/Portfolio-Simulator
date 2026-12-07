@@ -14,16 +14,6 @@ import {
 } from "recharts";
 import { USDGHS_RETURNS as RETURNS } from "./data/usdghsReturns";
 
-const YEARS = Object.keys(RETURNS)
-  .map(Number)
-  .sort((a, b) => a - b);
-
-const MIN_YEAR = YEARS[0];
-const MAX_YEAR = YEARS[YEARS.length - 1];
-const MAX_DURATION = MAX_YEAR - MIN_YEAR + 1; // full data span
-
-const STORAGE_KEY = "usdghs-returns-duration";
-
 type PeriodStat = {
   start: number;
   end: number;
@@ -50,14 +40,15 @@ function computeCumulative(returns: number[]): number {
   return wealth; // multiple of starting capital
 }
 
-function buildPeriods(window: number): PeriodStat[] {
-  const maxStart = MAX_YEAR - window + 1;
+function buildPeriods(window: number, years: number[], returnsByYear: Record<number, number>): PeriodStat[] {
   const out: PeriodStat[] = [];
-  for (let start = MIN_YEAR; start <= maxStart; start++) {
+  for (const start of years) {
     const returns: number[] = [];
     for (let y = start; y < start + window; y++) {
-      returns.push(RETURNS[y] ?? 0);
+      if (!Number.isFinite(returnsByYear[y])) break;
+      returns.push(returnsByYear[y]);
     }
+    if (returns.length !== window) continue;
     const cagr = computeCAGR(returns);
     const cumulative = computeCumulative(returns);
     const avgAnnual = returns.reduce((s, r) => s + r, 0) / returns.length;
@@ -117,6 +108,7 @@ function buildBins(returns: number[]) {
           : `${lo} to ${hi}`;
     return { label, count, lo, hi };
   });
+  bins[0].count += returns.filter((r) => r < edges[0]).length;
   // catch anything above last edge
   const lastHi = edges[edges.length - 1];
   const overflow = returns.filter((r) => r >= lastHi).length;
@@ -126,9 +118,51 @@ function buildBins(returns: number[]) {
   return bins;
 }
 
-export default function UsdGhsReturns() {
-  // Cap default to available history (USDGHS series is short vs S&P 500)
-  const defaultDuration = Math.min(5, MAX_DURATION);
+type MarketReturnsProps = {
+  returnsByYear?: Record<number, number>;
+  storageKey?: string;
+  marketLabel?: string;
+  description?: string;
+};
+
+export default function UsdGhsReturns({
+  returnsByYear = RETURNS,
+  storageKey = "usdghs-returns-duration",
+  marketLabel = "USD/GHS",
+  description,
+}: MarketReturnsProps = {}) {
+  const YEARS = useMemo(() => Object.keys(returnsByYear).map(Number).sort((a, b) => a - b), [returnsByYear]);
+  const MIN_YEAR = YEARS[0];
+  const MAX_YEAR = YEARS[YEARS.length - 1];
+  // A rolling window cannot cross a missing calendar year.
+  const MAX_DURATION = useMemo(() => {
+    let longest = 0;
+    let run = 0;
+    YEARS.forEach((year, index) => {
+      run = index > 0 && year === YEARS[index - 1] + 1 ? run + 1 : 1;
+      longest = Math.max(longest, run);
+    });
+    return longest;
+  }, [YEARS]);
+
+  // Scroll full-history charts to the current (most recent) year on mount
+  useEffect(() => {
+    const scrollToEnd = () => {
+      const scrollers = document.querySelectorAll('[data-full-history-scroll]');
+      scrollers.forEach((el) => {
+        (el as HTMLElement).scrollLeft = (el as HTMLElement).scrollWidth;
+      });
+    };
+    // Run after layout so scrollWidth is accurate
+    const id = requestAnimationFrame(scrollToEnd);
+    const t = setTimeout(scrollToEnd, 100);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(t);
+    };
+  }, []);
+  // Cap default to available history
+  const defaultDuration = Math.max(1, Math.min(5, MAX_DURATION));
   const [draftDuration, setDraftDuration] = useState<number | "">(defaultDuration);
   const [duration, setDuration] = useState(defaultDuration);
   const [selectedStart, setSelectedStart] = useState(MIN_YEAR);
@@ -137,7 +171,7 @@ export default function UsdGhsReturns() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(storageKey);
       if (!raw) return;
       const n = Math.floor(Number(raw));
       if (!Number.isFinite(n) || n < 1 || n > MAX_DURATION) return;
@@ -146,9 +180,9 @@ export default function UsdGhsReturns() {
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [storageKey, MAX_DURATION]);
 
-  const allPeriods = useMemo(() => buildPeriods(duration), [duration]);
+  const allPeriods = useMemo(() => buildPeriods(duration, YEARS, returnsByYear), [duration, YEARS, returnsByYear]);
 
   const maxStart = MAX_YEAR - duration + 1;
 
@@ -168,11 +202,17 @@ export default function UsdGhsReturns() {
   );
   const worst = sortedByCagr[0];
   const best = sortedByCagr[sortedByCagr.length - 1];
-  const median = sortedByCagr[Math.floor(sortedByCagr.length / 2)];
+  const average = useMemo(() => {
+    if (allPeriods.length === 0) return null;
+    const mean = allPeriods.reduce((s, p) => s + p.cagr, 0) / allPeriods.length;
+    return allPeriods.reduce((closest, p) =>
+      Math.abs(p.cagr - mean) < Math.abs(closest.cagr - mean) ? p : closest
+    );
+  }, [allPeriods]);
 
   // Full-history (all-time) stats — independent of the selected window duration
   const allTime = useMemo(() => {
-    const returns = YEARS.map((y) => RETURNS[y] ?? 0);
+    const returns = YEARS.map((y) => returnsByYear[y]);
     return {
       start: MIN_YEAR,
       end: MAX_YEAR,
@@ -181,7 +221,7 @@ export default function UsdGhsReturns() {
       cumulative: computeCumulative(returns),
       avgAnnual: returns.reduce((s, r) => s + r, 0) / returns.length,
     };
-  }, []);
+  }, [YEARS, MIN_YEAR, MAX_YEAR, returnsByYear]);
 
   const selected = useMemo(
     () => allPeriods.find((p) => p.start === selectedStart) ?? allPeriods[0],
@@ -202,6 +242,11 @@ export default function UsdGhsReturns() {
   const bins = useMemo(
     () => (selected ? buildBins(selected.returns) : []),
     [selected],
+  );
+
+  const fullAnnualBars = useMemo(
+    () => YEARS.map((y) => ({ year: y, return: returnsByYear[y] })),
+    [YEARS, returnsByYear],
   );
 
   const cagrSeries = useMemo(
@@ -227,7 +272,7 @@ export default function UsdGhsReturns() {
     setDraftDuration(n);
     setDuration(n);
     try {
-      window.localStorage.setItem(STORAGE_KEY, String(n));
+      window.localStorage.setItem(storageKey, String(n));
     } catch {
       /* ignore */
     }
@@ -236,7 +281,7 @@ export default function UsdGhsReturns() {
   const windowLabel = `${duration}-YR`;
   const windowLabelLong = `${duration}-year`;
 
-  if (!selected || !best || !worst || !median) {
+  if (!selected || !best || !worst || !average) {
     return (
       <div style={{ fontFamily: "'DM Mono', monospace", color: "#888", padding: 24 }}>
         Not enough historical data for a {duration}-year window.
@@ -246,6 +291,7 @@ export default function UsdGhsReturns() {
 
   return (
     <div style={{ fontFamily: "'DM Mono', monospace" }}>
+      {description && <p style={{ color: "#888", fontSize: 12, lineHeight: 1.6, margin: "0 0 18px" }}>{description}</p>}
       {/* Duration input + Calculate */}
       <div
         style={{
@@ -341,6 +387,122 @@ export default function UsdGhsReturns() {
         </div>
       </div>
 
+      {/* Full history charts */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: 18,
+          marginBottom: 22,
+        }}
+      >
+        <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            FULL HISTORY ANNUAL RETURNS · {MIN_YEAR}–{MAX_YEAR}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            Year-by-year {marketLabel} return for the entire available history
+          </p>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
+                <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="year"
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 10 }}
+                  interval={Math.max(0, Math.floor(YEARS.length / 10) - 1)}
+                />
+                <YAxis
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 11 }}
+                  tickFormatter={(v) => `${v}%`}
+                />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+                <ReferenceLine y={0} stroke="#444" />
+                <Bar dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
+                  {fullAnnualBars.map((d, i) => (
+                    <Cell key={i} fill={d.return >= 0 ? "#00ff87" : "#ff6b6b"} />
+                  ))}
+                </Bar>
+              </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            FULL HISTORY LINE · {MIN_YEAR}–{MAX_YEAR}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            Year-by-year {marketLabel} return across the entire available history
+          </p>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
+              <LineChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="year"
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 10 }}
+                  interval={Math.max(0, Math.floor(YEARS.length / 10) - 1)}
+                />
+                <YAxis
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 11 }}
+                  tickFormatter={(v) => `${v}%`}
+                />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+                <ReferenceLine y={0} stroke="#444" />
+                <Line
+                  type="monotone"
+                  dataKey="return"
+                  name="Return"
+                  stroke="#00ff87"
+                  strokeWidth={2}
+                  dot={{ r: 3, fill: "#00ff87" }}
+                  activeDot={{ r: 5 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Summary cards */}
       <div
         style={{
@@ -361,11 +523,11 @@ export default function UsdGhsReturns() {
             isAllTime: false,
           },
           {
-            title: `MEDIAN ${windowLabel}`,
-            startYear: median.start,
-            period: `${median.start}–${median.end}`,
-            value: fmtPct(median.cagr),
-            sub: `${fmtMult(median.cumulative)} cumulative`,
+            title: `AVERAGE ${windowLabel}`,
+            startYear: average.start,
+            period: `${average.start}–${average.end}`,
+            value: fmtPct(average.cagr),
+            sub: `${fmtMult(average.cumulative)} cumulative`,
             color: "#00d4ff",
             isAllTime: false,
           },
@@ -405,7 +567,7 @@ export default function UsdGhsReturns() {
                 setDuration(MAX_DURATION);
                 setSelectedStart(MIN_YEAR);
                 try {
-                  window.localStorage.setItem(STORAGE_KEY, String(MAX_DURATION));
+                  window.localStorage.setItem(storageKey, String(MAX_DURATION));
                 } catch {
                   /* ignore */
                 }
@@ -491,8 +653,8 @@ export default function UsdGhsReturns() {
                 tickFormatter={(v) => `${v}%`}
                 domain={["auto", "auto"]}
               />
-              <Tooltip content={<ChartTooltip />} />
-              <ReferenceLine y={median.cagr} stroke="#00d4ff44" strokeDasharray="4 4" />
+              <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
+              <ReferenceLine y={average.cagr} stroke="#00d4ff44" strokeDasharray="4 4" />
               <Line
                 type="monotone"
                 dataKey="cagr"
@@ -544,7 +706,7 @@ export default function UsdGhsReturns() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {[
             { label: "Best", start: best.start },
-            { label: "Median", start: median.start },
+            { label: "Average", start: average.start },
             { label: "Worst", start: worst.start },
           ].map((b) => (
             <button
@@ -633,7 +795,7 @@ export default function UsdGhsReturns() {
             ANNUAL RETURNS · {selected.start}–{selected.end}
           </h2>
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
-            Year-by-year USD/GHS exchange-rate return in this window
+            Year-by-year {marketLabel} return in this window
           </p>
           <div style={{ width: "100%", height: 260 }}>
             <ResponsiveContainer>
@@ -650,7 +812,7 @@ export default function UsdGhsReturns() {
                   tick={{ fill: "#666", fontSize: 11 }}
                   tickFormatter={(v) => `${v}%`}
                 />
-                <Tooltip content={<ChartTooltip />} />
+                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
                 <ReferenceLine y={0} stroke="#444" />
                 <Bar dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
                   {annualBars.map((d, i) => (
@@ -749,7 +911,7 @@ export default function UsdGhsReturns() {
           letterSpacing: 1,
         }}
       >
-        USD/GHS annual returns {MIN_YEAR}–{MAX_YEAR} · {duration}-year rolling windows · For
+        {marketLabel} annual returns {MIN_YEAR}–{MAX_YEAR} · {duration}-year rolling windows · For
         illustrative purposes only · Not financial advice
       </p>
     </div>

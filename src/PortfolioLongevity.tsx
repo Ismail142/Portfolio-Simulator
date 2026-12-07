@@ -14,15 +14,13 @@ const MAX_MONTHS = 1200; // 100 years safety cap
 
 const fmt = (n: number) =>
   n >= 1_000_000
-    ? `$${(n / 1_000_000).toFixed(2)}M`
+    ? `${(n / 1_000_000).toFixed(2)}M`
     : n >= 1000
-      ? `$${(n / 1000).toFixed(2)}K`
-      : `$${n.toFixed(2)}`;
+      ? `${(n / 1000).toFixed(2)}K`
+      : `${n.toFixed(2)}`;
 
 const fmtFull = (n: number) =>
   n.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -131,6 +129,7 @@ function simulateLongevity(
 
 function ChartTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
+  const value = Number(payload[0].value);
   return (
     <div
       style={{
@@ -143,10 +142,10 @@ function ChartTooltip({ active, payload, label }: any) {
       }}
     >
       <div style={{ color: "rgba(255,255,255,0.5)", marginBottom: 4 }}>
-        Year {Number(label).toFixed(1)}
+        Age {Number(label).toFixed(0)}
       </div>
       <div style={{ color: "#00ff87" }}>
-        Portfolio: {fmtFull(Number(payload[0].value))}
+        Portfolio: {fmtFull(value)}
       </div>
     </div>
   );
@@ -179,6 +178,7 @@ export default function PortfolioLongevity() {
       const r = Number(saved.annualReturn) ?? 7;
       const w = Math.max(0, Number(saved.monthlyWithdrawal) || 0);
       const a = Math.max(0, Math.min(120, Number(saved.currentAge) || 40));
+
       setDraftPortfolio(p);
       setDraftReturn(r);
       setDraftWithdrawal(w);
@@ -192,17 +192,12 @@ export default function PortfolioLongevity() {
     }
   }, []);
 
-  const isDirty =
-    Number(draftPortfolio) !== portfolio ||
-    Number(draftReturn) !== annualReturn ||
-    Number(draftWithdrawal) !== monthlyWithdrawal ||
-    Number(draftAge) !== currentAge;
-
   const handleCalculate = () => {
     const p = Math.max(0, Number(draftPortfolio) || 0);
     const r = Number(draftReturn) || 0;
     const w = Math.max(0, Number(draftWithdrawal) || 0);
     const a = Math.max(0, Math.min(120, Number(draftAge) || 0));
+
     setDraftPortfolio(p);
     setDraftReturn(r);
     setDraftWithdrawal(w);
@@ -211,10 +206,16 @@ export default function PortfolioLongevity() {
     setAnnualReturn(r);
     setMonthlyWithdrawal(w);
     setCurrentAge(a);
+
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ portfolio: p, annualReturn: r, monthlyWithdrawal: w, currentAge: a }),
+        JSON.stringify({
+          portfolio: p,
+          annualReturn: r,
+          monthlyWithdrawal: w,
+          currentAge: a,
+        }),
       );
     } catch {
       /* ignore */
@@ -224,6 +225,15 @@ export default function PortfolioLongevity() {
   const result = useMemo(
     () => simulateLongevity(portfolio, annualReturn, monthlyWithdrawal),
     [portfolio, annualReturn, monthlyWithdrawal],
+  );
+
+  const chartData = useMemo(
+    () =>
+      result.data.map((d) => ({
+        ...d,
+        age: Math.round((currentAge + d.year) * 10) / 10,
+      })),
+    [result.data, currentAge],
   );
 
   // Max monthly withdrawal that preserves principal forever (grow-then-withdraw)
@@ -254,6 +264,12 @@ export default function PortfolioLongevity() {
     : result.depleted
       ? `Depleted after ${durationLabel}${depletionAge != null ? ` (age ${depletionAge})` : ""}`
       : durationLabel;
+
+  const isDirty =
+    Number(draftPortfolio) !== portfolio ||
+    Number(draftReturn) !== annualReturn ||
+    Number(draftWithdrawal) !== monthlyWithdrawal ||
+    Number(draftAge) !== currentAge;
 
   return (
     <>
@@ -344,40 +360,92 @@ export default function PortfolioLongevity() {
           letter-spacing: 0.07em;
           text-transform: uppercase;
           color: rgba(255,255,255,0.4);
-          margin-bottom: 6px;
           font-family: "DM Mono", monospace;
+          margin-bottom: 6px;
         }
         .longevity-stat-value {
-          font-size: 1.25rem;
-          color: #e8e8f0;
+          font-size: 1.15rem;
+          color: #fff;
           font-family: "DM Mono", monospace;
+          font-weight: 500;
         }
         .longevity-chart-wrap {
           background: rgba(255,255,255,0.02);
-          border: 1px solid rgba(255,255,255,0.08);
+          border: 1px solid rgba(255,255,255,0.06);
           border-radius: 12px;
-          padding: 20px 12px 12px;
-          height: 340px;
+          padding: 18px 16px 8px;
+          height: 380px;
         }
         .longevity-chart-title {
           font-size: 12px;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: rgba(255,255,255,0.4);
-          margin: 0 0 12px 8px;
+          color: rgba(255,255,255,0.45);
           font-family: "DM Mono", monospace;
+          margin-bottom: 8px;
+          padding-left: 4px;
+        }
+        .stat-card {
+          background: rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 10px;
+          padding: 16px 18px;
+        }
+        .slider-wrap .slider-label {
+          display: flex;
+          justify-content: space-between;
+          font-size: 12px;
+          color: rgba(255,255,255,0.55);
+          margin-bottom: 8px;
+          font-family: "DM Mono", monospace;
+        }
+        .slider-val {
+          color: #00ff87;
+          font-weight: 500;
+        }
+        .num-input {
+          width: 100%;
+          background: rgba(0,0,0,0.3);
+          border: 1px solid rgba(255,255,255,0.1);
+          border-radius: 6px;
+          padding: 10px 12px;
+          color: #fff;
+          font-family: "DM Mono", monospace;
+          font-size: 14px;
+          outline: none;
+        }
+        .num-input:focus {
+          border-color: #00ff87;
+        }
+        .calc-btn {
+          background: linear-gradient(135deg, #00ff87, #00d4ff);
+          color: #070710;
+          border: none;
+          border-radius: 8px;
+          padding: 12px 28px;
+          font-family: "DM Mono", monospace;
+          font-weight: 600;
+          font-size: 14px;
+          letter-spacing: 0.5px;
+          cursor: pointer;
+          transition: opacity 0.15s;
+        }
+        .calc-btn:disabled {
+          opacity: 0.4;
+          cursor: default;
+        }
+        .calc-btn:not(:disabled):hover {
+          opacity: 0.9;
         }
       `}</style>
 
-      {/* Inputs */}
+      <p style={{ color: "#888", fontSize: 12, marginBottom: 12 }}>Use the same currency for the starting portfolio and monthly withdrawal.</p>
       <div className="longevity-grid">
         <div className="stat-card slider-wrap">
           <div className="slider-label">
-            <span>Portfolio Value</span>
+            <span>Starting Portfolio</span>
             <span className="slider-val">
-              {typeof draftPortfolio === "number" && draftPortfolio > 0
-                ? fmt(draftPortfolio)
-                : "—"}
+              {typeof draftPortfolio === "number" ? fmt(draftPortfolio) : "—"}
             </span>
           </div>
           <input
@@ -387,9 +455,10 @@ export default function PortfolioLongevity() {
             step={1000}
             placeholder="500000"
             value={draftPortfolio === "" ? "" : draftPortfolio}
-            onChange={(e) =>
-              setDraftPortfolio(e.target.value === "" ? "" : Number(e.target.value))
-            }
+            onChange={(e) => {
+              const v = e.target.value === "" ? "" : Number(e.target.value);
+              setDraftPortfolio(v);
+            }}
           />
         </div>
 
@@ -428,9 +497,10 @@ export default function PortfolioLongevity() {
             step={100}
             placeholder="2500"
             value={draftWithdrawal === "" ? "" : draftWithdrawal}
-            onChange={(e) =>
-              setDraftWithdrawal(e.target.value === "" ? "" : Number(e.target.value))
-            }
+            onChange={(e) => {
+              const v = e.target.value === "" ? "" : Number(e.target.value);
+              setDraftWithdrawal(v);
+            }}
           />
         </div>
 
@@ -498,11 +568,15 @@ export default function PortfolioLongevity() {
       <div className="longevity-stats">
         <div className="longevity-stat">
           <div className="longevity-stat-label">Starting Value</div>
-          <div className="longevity-stat-value">{fmtFull(portfolio)}</div>
+          <div className="longevity-stat-value">
+            {fmtFull(portfolio)}
+          </div>
         </div>
         <div className="longevity-stat">
           <div className="longevity-stat-label">Monthly Withdrawal</div>
-          <div className="longevity-stat-value">{fmtFull(monthlyWithdrawal)}</div>
+          <div className="longevity-stat-value">
+            {fmtFull(monthlyWithdrawal)}
+          </div>
         </div>
         <div className="longevity-stat">
           <div className="longevity-stat-label">Annual Return</div>
@@ -519,29 +593,27 @@ export default function PortfolioLongevity() {
       {/* Chart */}
       {result.data.length > 1 && (
         <div className="longevity-chart-wrap">
-          <div className="longevity-chart-title">Portfolio Value Over Time</div>
+          <div className="longevity-chart-title">Portfolio Value Over Time (by Age)</div>
           <ResponsiveContainer width="100%" height="90%">
-            <AreaChart data={result.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+            <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="longevityGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#00ff87" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="#00ff87" stopOpacity={0} />
+                  <stop offset="100%" stopColor="#00ff87" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+              <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
               <XAxis
-                dataKey="year"
-                tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11, fontFamily: "DM Mono" }}
-                axisLine={{ stroke: "rgba(255,255,255,0.1)" }}
-                tickLine={false}
-                tickFormatter={(v) => `${v}y`}
+                dataKey="age"
+                stroke="#555"
+                tick={{ fill: "#888", fontSize: 11 }}
+                tickFormatter={(v) => `${v}`}
               />
               <YAxis
-                tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11, fontFamily: "DM Mono" }}
-                axisLine={false}
-                tickLine={false}
+                stroke="#555"
+                tick={{ fill: "#888", fontSize: 11 }}
                 tickFormatter={(v) => fmt(v)}
-                width={64}
+                width={72}
               />
               <Tooltip content={<ChartTooltip />} />
               <Area
@@ -550,7 +622,8 @@ export default function PortfolioLongevity() {
                 stroke="#00ff87"
                 strokeWidth={2}
                 fill="url(#longevityGrad)"
-                isAnimationActive={false}
+                dot={false}
+                activeDot={{ r: 4, strokeWidth: 0 }}
               />
             </AreaChart>
           </ResponsiveContainer>

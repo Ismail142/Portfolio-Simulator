@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
+  Cell,
   Legend,
   Line,
   LineChart,
@@ -29,6 +32,31 @@ function getHistoricalReturn(calendarYear: number): number {
   if (HISTORICAL_RETURNS[calendarYear] !== undefined) return HISTORICAL_RETURNS[calendarYear];
   return 0;
 }
+
+function buildBins(returns: number[]) {
+  const edges = [-50, -30, -20, -10, 0, 10, 20, 30, 50, 80];
+  const bins = edges.slice(0, -1).map((lo, i) => {
+    const hi = edges[i + 1];
+    const count = returns.filter((r) => r >= lo && r < hi).length;
+    const label =
+      i === 0
+        ? `<${hi}%`
+        : i === edges.length - 2
+          ? `≥${lo}%`
+          : `${lo} to ${hi}`;
+    return { label, count, lo, hi };
+  });
+  const lastHi = edges[edges.length - 1];
+  const overflow = returns.filter((r) => r >= lastHi).length;
+  if (overflow > 0) {
+    bins[bins.length - 1].count += overflow;
+  }
+  return bins;
+}
+
+const ALL_RETURNS = DATA_YEARS.map((y) => HISTORICAL_RETURNS[y] ?? 0);
+const FULL_ANNUAL_BARS = DATA_YEARS.map((y) => ({ year: y, return: HISTORICAL_RETURNS[y] ?? 0 }));
+const FULL_BINS = buildBins(ALL_RETURNS);
 
 
 const fmt = (n: number) =>
@@ -202,6 +230,18 @@ export default function DynamicWithdrawal() {
     } catch {
       /* ignore */
     }
+  }, []);
+
+  // Scroll full-history charts to the most recent year on mount
+  useEffect(() => {
+    const scrollToEnd = () => {
+      const scrollers = document.querySelectorAll('[data-full-history-scroll]');
+      scrollers.forEach((el) => {
+        (el as HTMLElement).scrollLeft = (el as HTMLElement).scrollWidth;
+      });
+    };
+    const id = requestAnimationFrame(scrollToEnd);
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const handleUSDChange = (val: string) => {
@@ -479,6 +519,167 @@ export default function DynamicWithdrawal() {
           </span>
         ))}{" "}
         are simulated simultaneously using real S&P 500 returns {MIN_YEAR}–{MAX_YEAR}.
+      </div>
+
+      {/* Full history returns histograms */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: 18,
+          marginTop: 22,
+          marginBottom: 22,
+        }}
+      >
+        <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            FULL HISTORY ANNUAL RETURNS · {MIN_YEAR}–{MAX_YEAR}
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            Year-by-year S&P 500 total return for the entire available history
+          </p>
+          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <div style={{ minWidth: Math.max(640, FULL_ANNUAL_BARS.length * 8), height: 280 }}>
+              <ResponsiveContainer>
+                <BarChart data={FULL_ANNUAL_BARS} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                  <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="year"
+                    stroke="#555"
+                    tick={{ fill: "#666", fontSize: 10 }}
+                    interval={Math.max(0, Math.floor(FULL_ANNUAL_BARS.length / 10) - 1)}
+                  />
+                  <YAxis
+                    stroke="#555"
+                    tick={{ fill: "#666", fontSize: 11 }}
+                    tickFormatter={(v) => `${v}%`}
+                  />
+                  <Tooltip
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const d = payload[0].payload as { year: number; return: number };
+                      return (
+                        <div
+                          style={{
+                            background: "#0a0a12",
+                            border: "1px solid #1a1a28",
+                            borderRadius: 8,
+                            padding: "10px 14px",
+                            fontFamily: "'DM Mono', monospace",
+                            fontSize: 12,
+                          }}
+                        >
+                          <div style={{ color: "#888", marginBottom: 4 }}>{d.year}</div>
+                          <div style={{ color: d.return >= 0 ? "#00ff87" : "#ff6b6b" }}>
+                            {d.return >= 0 ? "+" : ""}
+                            {d.return.toFixed(2)}%
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
+                  <ReferenceLine y={0} stroke="#444" />
+                  <Bar dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
+                    {FULL_ANNUAL_BARS.map((d, i) => (
+                      <Cell key={i} fill={d.return >= 0 ? "#00ff87" : "#ff6b6b"} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            background: "#0a0a14",
+            border: "1px solid #15151f",
+            borderRadius: 14,
+            padding: 20,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: 14,
+              letterSpacing: 3,
+              color: "#888",
+              margin: "0 0 6px",
+            }}
+          >
+            RETURN DISTRIBUTION · FULL HISTORY
+          </h2>
+          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+            How many years fell into each return bucket ({MIN_YEAR}–{MAX_YEAR})
+          </p>
+          <div style={{ width: "100%", height: 260 }}>
+            <ResponsiveContainer>
+              <BarChart data={FULL_BINS} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="label"
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 10 }}
+                  interval={0}
+                  angle={-25}
+                  textAnchor="end"
+                  height={50}
+                />
+                <YAxis
+                  stroke="#555"
+                  tick={{ fill: "#666", fontSize: 11 }}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const d = payload[0].payload as { label: string; count: number };
+                    return (
+                      <div
+                        style={{
+                          background: "#0a0a12",
+                          border: "1px solid #1a1a28",
+                          borderRadius: 8,
+                          padding: "10px 14px",
+                          fontFamily: "'DM Mono', monospace",
+                          fontSize: 12,
+                        }}
+                      >
+                        <div style={{ color: "#888", marginBottom: 4 }}>{d.label}</div>
+                        <div style={{ color: "#00ff87" }}>
+                          {d.count} year{d.count !== 1 ? "s" : ""}
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+                <Bar dataKey="count" name="Years" radius={[3, 3, 0, 0]}>
+                  {FULL_BINS.map((b, i) => (
+                    <Cell
+                      key={i}
+                      fill={b.hi <= 0 ? "#ff6b6b" : b.lo >= 20 ? "#00ff87" : "#00d4ff"}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       </div>
 
       {calculated &&
@@ -790,6 +991,7 @@ export default function DynamicWithdrawal() {
                         tickFormatter={(v) => fmt(Number(v))}
                       />
                       <Tooltip
+                        position={{ y: 10 }}
                         content={<MultiTooltip exchangeRate={exchangeRate} allSims={allSims} />}
                       />
                       <Legend
@@ -873,6 +1075,7 @@ export default function DynamicWithdrawal() {
                         width={52}
                       />
                       <Tooltip
+                        position={{ y: 10 }}
                         cursor={{ stroke: "#2a2a3a", strokeWidth: 1 }}
                         content={({ active, payload, label }) => {
                           if (!active || !payload?.length) return null;
