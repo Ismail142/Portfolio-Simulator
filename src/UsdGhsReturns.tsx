@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -13,16 +13,6 @@ import {
   YAxis,
 } from "recharts";
 import { USDGHS_RETURNS as RETURNS } from "./data/usdghsReturns";
-
-const YEARS = Object.keys(RETURNS)
-  .map(Number)
-  .sort((a, b) => a - b);
-
-const MIN_YEAR = YEARS[0];
-const MAX_YEAR = YEARS[YEARS.length - 1];
-const MAX_DURATION = MAX_YEAR - MIN_YEAR + 1; // full data span
-
-const STORAGE_KEY = "usdghs-returns-duration";
 
 type PeriodStat = {
   start: number;
@@ -50,14 +40,15 @@ function computeCumulative(returns: number[]): number {
   return wealth; // multiple of starting capital
 }
 
-function buildPeriods(window: number): PeriodStat[] {
-  const maxStart = MAX_YEAR - window + 1;
+function buildPeriods(window: number, years: number[], returnsByYear: Record<number, number>): PeriodStat[] {
   const out: PeriodStat[] = [];
-  for (let start = MIN_YEAR; start <= maxStart; start++) {
+  for (const start of years) {
     const returns: number[] = [];
     for (let y = start; y < start + window; y++) {
-      returns.push(RETURNS[y] ?? 0);
+      if (!Number.isFinite(returnsByYear[y])) break;
+      returns.push(returnsByYear[y]);
     }
+    if (returns.length !== window) continue;
     const cagr = computeCAGR(returns);
     const cumulative = computeCumulative(returns);
     const avgAnnual = returns.reduce((s, r) => s + r, 0) / returns.length;
@@ -117,6 +108,7 @@ function buildBins(returns: number[]) {
           : `${lo} to ${hi}`;
     return { label, count, lo, hi };
   });
+  bins[0].count += returns.filter((r) => r < edges[0]).length;
   // catch anything above last edge
   const lastHi = edges[edges.length - 1];
   const overflow = returns.filter((r) => r >= lastHi).length;
@@ -126,7 +118,32 @@ function buildBins(returns: number[]) {
   return bins;
 }
 
-export default function UsdGhsReturns() {
+type MarketReturnsProps = {
+  returnsByYear?: Record<number, number>;
+  storageKey?: string;
+  marketLabel?: string;
+  description?: string;
+};
+
+export default function UsdGhsReturns({
+  returnsByYear = RETURNS,
+  storageKey = "usdghs-returns-duration",
+  marketLabel = "USD/GHS",
+  description,
+}: MarketReturnsProps = {}) {
+  const YEARS = useMemo(() => Object.keys(returnsByYear).map(Number).sort((a, b) => a - b), [returnsByYear]);
+  const MIN_YEAR = YEARS[0];
+  const MAX_YEAR = YEARS[YEARS.length - 1];
+  // A rolling window cannot cross a missing calendar year.
+  const MAX_DURATION = useMemo(() => {
+    let longest = 0;
+    let run = 0;
+    YEARS.forEach((year, index) => {
+      run = index > 0 && year === YEARS[index - 1] + 1 ? run + 1 : 1;
+      longest = Math.max(longest, run);
+    });
+    return longest;
+  }, [YEARS]);
 
   // Scroll full-history charts to the current (most recent) year on mount
   useEffect(() => {
@@ -144,8 +161,8 @@ export default function UsdGhsReturns() {
       clearTimeout(t);
     };
   }, []);
-  // Cap default to available history (USDGHS series is short vs S&P 500)
-  const defaultDuration = Math.min(5, MAX_DURATION);
+  // Cap default to available history
+  const defaultDuration = Math.max(1, Math.min(5, MAX_DURATION));
   const [draftDuration, setDraftDuration] = useState<number | "">(defaultDuration);
   const [duration, setDuration] = useState(defaultDuration);
   const [selectedStart, setSelectedStart] = useState(MIN_YEAR);
@@ -154,7 +171,7 @@ export default function UsdGhsReturns() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(storageKey);
       if (!raw) return;
       const n = Math.floor(Number(raw));
       if (!Number.isFinite(n) || n < 1 || n > MAX_DURATION) return;
@@ -163,9 +180,9 @@ export default function UsdGhsReturns() {
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [storageKey, MAX_DURATION]);
 
-  const allPeriods = useMemo(() => buildPeriods(duration), [duration]);
+  const allPeriods = useMemo(() => buildPeriods(duration, YEARS, returnsByYear), [duration, YEARS, returnsByYear]);
 
   const maxStart = MAX_YEAR - duration + 1;
 
@@ -195,7 +212,7 @@ export default function UsdGhsReturns() {
 
   // Full-history (all-time) stats — independent of the selected window duration
   const allTime = useMemo(() => {
-    const returns = YEARS.map((y) => RETURNS[y] ?? 0);
+    const returns = YEARS.map((y) => returnsByYear[y]);
     return {
       start: MIN_YEAR,
       end: MAX_YEAR,
@@ -204,7 +221,7 @@ export default function UsdGhsReturns() {
       cumulative: computeCumulative(returns),
       avgAnnual: returns.reduce((s, r) => s + r, 0) / returns.length,
     };
-  }, []);
+  }, [YEARS, MIN_YEAR, MAX_YEAR, returnsByYear]);
 
   const selected = useMemo(
     () => allPeriods.find((p) => p.start === selectedStart) ?? allPeriods[0],
@@ -228,8 +245,8 @@ export default function UsdGhsReturns() {
   );
 
   const fullAnnualBars = useMemo(
-    () => YEARS.map((y) => ({ year: y, return: RETURNS[y] ?? 0 })),
-    [],
+    () => YEARS.map((y) => ({ year: y, return: returnsByYear[y] })),
+    [YEARS, returnsByYear],
   );
 
   const cagrSeries = useMemo(
@@ -255,7 +272,7 @@ export default function UsdGhsReturns() {
     setDraftDuration(n);
     setDuration(n);
     try {
-      window.localStorage.setItem(STORAGE_KEY, String(n));
+      window.localStorage.setItem(storageKey, String(n));
     } catch {
       /* ignore */
     }
@@ -274,6 +291,7 @@ export default function UsdGhsReturns() {
 
   return (
     <div style={{ fontFamily: "'DM Mono', monospace" }}>
+      {description && <p style={{ color: "#888", fontSize: 12, lineHeight: 1.6, margin: "0 0 18px" }}>{description}</p>}
       {/* Duration input + Calculate */}
       <div
         style={{
@@ -398,7 +416,7 @@ export default function UsdGhsReturns() {
             FULL HISTORY ANNUAL RETURNS · {MIN_YEAR}–{MAX_YEAR}
           </h2>
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
-            Year-by-year USD/GHS return for the entire available history
+            Year-by-year {marketLabel} return for the entire available history
           </p>
           <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
             <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
@@ -449,7 +467,7 @@ export default function UsdGhsReturns() {
             FULL HISTORY LINE · {MIN_YEAR}–{MAX_YEAR}
           </h2>
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
-            Year-by-year USD/GHS return across the entire available history
+            Year-by-year {marketLabel} return across the entire available history
           </p>
           <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
             <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
@@ -549,7 +567,7 @@ export default function UsdGhsReturns() {
                 setDuration(MAX_DURATION);
                 setSelectedStart(MIN_YEAR);
                 try {
-                  window.localStorage.setItem(STORAGE_KEY, String(MAX_DURATION));
+                  window.localStorage.setItem(storageKey, String(MAX_DURATION));
                 } catch {
                   /* ignore */
                 }
@@ -777,7 +795,7 @@ export default function UsdGhsReturns() {
             ANNUAL RETURNS · {selected.start}–{selected.end}
           </h2>
           <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
-            Year-by-year USD/GHS exchange-rate return in this window
+            Year-by-year {marketLabel} return in this window
           </p>
           <div style={{ width: "100%", height: 260 }}>
             <ResponsiveContainer>
@@ -893,7 +911,7 @@ export default function UsdGhsReturns() {
           letterSpacing: 1,
         }}
       >
-        USD/GHS annual returns {MIN_YEAR}–{MAX_YEAR} · {duration}-year rolling windows · For
+        {marketLabel} annual returns {MIN_YEAR}–{MAX_YEAR} · {duration}-year rolling windows · For
         illustrative purposes only · Not financial advice
       </p>
     </div>

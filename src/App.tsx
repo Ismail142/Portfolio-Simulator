@@ -8,6 +8,7 @@ import SafeWithdrawalRate from "./SafeWithdrawalRate";
 import SP500Returns from "./SP500Returns";
 import CryptoReturns from "./CryptoReturns";
 import UsdGhsReturns from "./UsdGhsReturns";
+import SP500GhsReturns from "./SP500GhsReturns";
 import RequiredCapital from "./RequiredCapital";
 import { freshnessSummary, DATA_FRESHNESS } from "./data/freshness";
 
@@ -21,7 +22,8 @@ type PageId =
   | "required-capital"
   | "sp500-returns"
   | "crypto-returns"
-  | "usdghs-returns";
+  | "usdghs-returns"
+  | "sp500-ghs-returns";
 
 const PAGE_STORAGE_KEY = "finance-tools-active-page";
 const SCROLL_STORAGE_KEY = "finance-tools-scroll-positions";
@@ -48,6 +50,7 @@ const NAV_GROUPS: {
       { id: "sp500-returns", label: "S&P 500 Returns", short: "S&P 500" },
       { id: "crypto-returns", label: "Crypto Returns", short: "Crypto" },
       { id: "usdghs-returns", label: "USD/GHS Returns", short: "USD/GHS" },
+      { id: "sp500-ghs-returns", label: "S&P 500 + USD/GHS Returns", short: "S&P 500 GHS" },
     ],
   },
 ];
@@ -105,6 +108,11 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
     subtitle: "Exchange-rate annual returns · rolling windows and extremes",
     group: "Markets",
   },
+  "sp500-ghs-returns": {
+    title: "S&P 500 + USD/GHS Returns",
+    subtitle: "S&P 500 total returns in Ghana cedis · rolling windows and extremes",
+    group: "Markets",
+  },
 };
 
 const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
@@ -118,6 +126,7 @@ const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
   "sp500-returns": SP500Returns,
   "crypto-returns": CryptoReturns,
   "usdghs-returns": UsdGhsReturns,
+  "sp500-ghs-returns": SP500GhsReturns,
 };
 
 function isPageId(value: unknown): value is PageId {
@@ -222,6 +231,16 @@ export default function App() {
     };
   }, []);
 
+  // Reset the mobile menu when resizing into desktop navigation.
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 960px)");
+    const onChange = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, []);
+
   // Close mobile menu on Escape
   useEffect(() => {
     if (!menuOpen) return;
@@ -322,12 +341,10 @@ export default function App() {
           gap: 2px;
           flex: 1;
           justify-content: flex-end;
-          overflow-x: auto;
-          scrollbar-width: none;
-          -ms-overflow-style: none;
-          mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+          min-width: 0;
+          flex-wrap: wrap;
+          row-gap: 4px;
         }
-        .nav-pills::-webkit-scrollbar { display: none; }
         .nav-group {
           display: flex;
           align-items: center;
@@ -525,14 +542,34 @@ export default function App() {
         }
 
         @media (min-width: 960px) {
-          .nav-pills { display: flex; }
+          .topbar { height: auto; min-height: var(--app-topbar-h); }
+          .topbar-inner {
+            max-width: 1600px;
+            min-height: var(--app-topbar-h);
+            height: auto;
+            padding: 8px 24px;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+          }
+          .nav-pills {
+            display: flex;
+            flex: 1 1 100%;
+            justify-content: center;
+          }
+          .nav-group { flex-wrap: wrap; justify-content: center; min-width: 0; }
+          .nav-divider { display: none; }
+          .nav-group + .nav-group { border-left: 1px solid var(--app-border); padding-left: 6px; }
+          .nav-pill { padding: 6px 8px; letter-spacing: 0.2px; }
           .hamburger { display: none; }
           .mobile-menu, .menu-backdrop { display: none !important; }
-          .topbar-inner { padding: 0 24px; }
           .page-wrap { padding: 36px 24px 96px; }
         }
-        @media (min-width: 1100px) {
-          .nav-pill { font-size: 12px; padding: 8px 13px; }
+        @media (min-width: 1200px) {
+          .nav-pills { flex: 1 1 0; justify-content: flex-end; }
+          .nav-pill { padding: 7px 9px; }
+        }
+        @media (min-width: 1440px) {
+          .nav-pill { font-size: 12px; padding: 8px 11px; }
         }
       `}</style>
 

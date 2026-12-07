@@ -27,6 +27,7 @@ A collection of client-side portfolio and retirement planning tools. Model how l
 | **S&P 500 Returns** | Rolling CAGRs, return distributions, and best / median / worst windows. |
 | **Crypto Returns** | Bitcoin annual returns — rolling windows and extreme periods. |
 | **USD/GHS Returns** | Exchange-rate annual returns — rolling windows and extremes. |
+| **S&P 500 + USD/GHS Returns** | S&P 500 total returns in GHS using matching annual stock and exchange-rate data. |
 
 ---
 
@@ -71,10 +72,12 @@ src/
 ├── SP500Returns.tsx
 ├── CryptoReturns.tsx
 ├── UsdGhsReturns.tsx
+├── SP500GhsReturns.tsx
 ├── data/
 │   ├── historicalReturns.ts  # S&P 500 annual total returns
 │   ├── bitcoinReturns.ts
-│   └── usdghsReturns.ts
+│   ├── usdghsReturns.ts
+│   └── sp500GhsReturns.ts
 ├── components/ui/            # shadcn-style Radix primitives
 └── styles.css
 ```

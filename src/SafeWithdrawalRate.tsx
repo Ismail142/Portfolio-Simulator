@@ -1,14 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { RETURNS } from "./data/historicalReturns";
 import { WITHDRAWAL_RATES as RATES } from "./data/rates";
 
@@ -188,13 +178,6 @@ export default function SafeWithdrawalRate() {
       (!best || result.rate > best.rate) ? result : best,
     undefined,
   );
-
-  const chartData = summary.map((s) => ({
-    rate: `${s.rate}%`,
-    success: +s.successPct.toFixed(1),
-    failures: s.failures,
-    total: s.total,
-  }));
 
   const colorFor = (pct: number) =>
     pct >= 95 ? "#00ff87" : pct >= 85 ? "#00d4ff" : pct >= 70 ? "#ffbe0b" : "#ff6b6b";
@@ -446,48 +429,14 @@ export default function SafeWithdrawalRate() {
             <div style={{ fontSize: 11, color: "#888", marginTop: 6 }}>Based on historical results, not a guarantee of future success.</div>
           </div>
         </div>
-        <div style={{ width: "100%", height: 280 }}>
-          <ResponsiveContainer>
-            <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
-              <XAxis dataKey="rate" stroke="#555" tick={{ fill: "#888", fontSize: 12 }} />
-              <YAxis
-                stroke="#555"
-                tick={{ fill: "#666", fontSize: 11 }}
-                domain={[0, 100]}
-                tickFormatter={(v) => `${v}%`}
-              />
-              <Tooltip
-                content={({ active, payload }) => {
-                  if (!active || !payload?.length) return null;
-                  const d = payload[0].payload;
-                  return (
-                    <div
-                      style={{
-                        background: "#0a0a12",
-                        border: "1px solid #1a1a28",
-                        borderRadius: 8,
-                        padding: "10px 14px",
-                        fontFamily: "'DM Mono', monospace",
-                        fontSize: 12,
-                      }}
-                    >
-                      <div style={{ color: "#888", marginBottom: 4 }}>{d.rate} dynamic annual withdrawal</div>
-                      <div style={{ color: "#00ff87" }}>{d.success}% success</div>
-                      <div style={{ color: "#666", fontSize: 11 }}>
-                        {d.total - d.failures} / {d.total} periods
-                      </div>
-                    </div>
-                  );
-                }}
-              />
-              <Bar dataKey="success" radius={[4, 4, 0, 0]}>
-                {chartData.map((d, i) => (
-                  <Cell key={i} fill={colorFor(d.success)} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 140px), 1fr))", gap: 10 }}>
+          {summary.map((s) => (
+            <div key={s.rate} style={{ background: "#0e0e18", border: "1px solid #1a1a28", borderRadius: 10, padding: "14px 12px", textAlign: "center" }}>
+              <div style={{ color: "#888", fontSize: 12 }}>{s.rate}% withdrawal</div>
+              <div style={{ color: colorFor(s.successPct), fontSize: 26, margin: "6px 0", fontVariantNumeric: "tabular-nums" }}>{s.successPct.toFixed(1)}%</div>
+              <div style={{ color: "#888", fontSize: 11 }}>{s.successes}/{s.total} periods</div>
+            </div>
+          ))}
         </div>
       </div>
 
