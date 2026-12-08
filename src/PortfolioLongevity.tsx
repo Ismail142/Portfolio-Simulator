@@ -615,7 +615,7 @@ export default function PortfolioLongevity() {
                 tickFormatter={(v) => fmt(v)}
                 width={72}
               />
-              <Tooltip content={<ChartTooltip />} />
+              <Tooltip position={{ y: 10 }} content={<ChartTooltip />} />
               <Area
                 type="monotone"
                 dataKey="value"

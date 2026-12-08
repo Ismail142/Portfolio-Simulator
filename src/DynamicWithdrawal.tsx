@@ -570,6 +570,7 @@ export default function DynamicWithdrawal() {
                     tickFormatter={(v) => `${v}%`}
                   />
                   <Tooltip
+                    position={{ y: 10 }}
                     content={({ active, payload }) => {
                       if (!active || !payload?.length) return null;
                       const d = payload[0].payload as { year: number; return: number };
@@ -646,6 +647,7 @@ export default function DynamicWithdrawal() {
                   allowDecimals={false}
                 />
                 <Tooltip
+                  position={{ y: 10 }}
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
                     const d = payload[0].payload as { label: string; count: number };

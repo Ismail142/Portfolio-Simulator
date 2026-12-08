@@ -850,6 +850,7 @@ export default function SP500Returns() {
                   allowDecimals={false}
                 />
                 <Tooltip
+                  position={{ y: 10 }}
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
                     const d = payload[0].payload as { label: string; count: number };
