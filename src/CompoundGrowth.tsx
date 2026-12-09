@@ -20,7 +20,6 @@ const FREQ_OPTIONS: { label: string; value: Frequency; perYear: number }[] = [
   { label: "Weekly", value: "weekly", perYear: 52 },
 ];
 
-const MILESTONE_YEARS = [5, 10, 20, 30];
 const MILESTONE_COLORS = ["#00d4ff", "#ffbe0b", "#ff6b6b", "#8338ec"];
 
 const fmt = (n: number) =>
@@ -229,26 +228,13 @@ export default function CompoundGrowth() {
   }, [principal, rate, contribution, freqInfo.perYear, years]);
 
   const milestoneData = useMemo(() => {
-    const customYear = years;
-    const allMilestones = [...new Set([...MILESTONE_YEARS, customYear])].filter(
-      (y) => y <= customYear,
-    );
-    return allMilestones.map((y) => {
-      const point = computeGrowth(principal, rate, contribution, freqInfo.perYear, y);
-      const last = point[point.length - 1];
-      const interest = last.value - last.contributed;
-      return {
-        year: y,
-        age: age + y,
-        value: last.value,
-        contributed: last.contributed,
-        interest,
-        monthly: monthlyWithdrawal(last.value, withdrawalRate),
-      };
-    });
-  }, [principal, rate, contribution, freqInfo.perYear, years, age, withdrawalRate]);
-
-  const maxYear = growthData[growthData.length - 1]?.year ?? years;
+    return growthData.filter((point) => point.year > 0 && (age + point.year) % 10 === 0).map((point) => ({
+      ...point,
+      age: age + point.year,
+      interest: point.value - point.contributed,
+      monthly: monthlyWithdrawal(point.value, withdrawalRate),
+    }));
+  }, [growthData, age, withdrawalRate]);
 
   return (
     <div style={{ maxWidth: 1200, margin: "0 auto" }}>
@@ -329,7 +315,7 @@ export default function CompoundGrowth() {
 
         <div className="stat-card slider-wrap">
           <div className="slider-label">
-            <span>Years</span>
+            <span>Duration (Years)</span>
             <span className="slider-val">{Number(draftYears) || 0} yrs</span>
           </div>
           <input
@@ -392,7 +378,7 @@ export default function CompoundGrowth() {
           <div className="section">
             <h2 className="section-title">GROWTH MILESTONES</h2>
             <p style={{ color: "#666", fontSize: 12, marginTop: -8, marginBottom: 16 }}>
-              Portfolio value at key time horizons · starting age {age} ·{" "}
+              Portfolio value at ages divisible by 10 · starting age {age} · ending age {age + years} ·{" "}
               {freqInfo.label.toLowerCase()} contributions of {fmt(contribution)} · {rate}% annual
               rate
               {withdrawalRate > 0 ? ` · ${withdrawalRate}% withdrawal` : ""}
@@ -404,12 +390,11 @@ export default function CompoundGrowth() {
                 gap: 12,
               }}
             >
-              {milestoneData.map((m) => {
-                const isCustom = m.year === years && !MILESTONE_YEARS.includes(m.year);
-                const color =
-                  isCustom
-                    ? "#00ff87"
-                    : MILESTONE_COLORS[MILESTONE_YEARS.indexOf(m.year)] ?? "#00ff87";
+              {milestoneData.length === 0 && (
+                <p style={{ color: "#888", fontSize: 12 }}>No decade-age milestones within this duration.</p>
+              )}
+              {milestoneData.map((m, i) => {
+                const color = MILESTONE_COLORS[i % MILESTONE_COLORS.length];
                 return (
                   <div
                     key={m.year}
@@ -440,7 +425,7 @@ export default function CompoundGrowth() {
                       }}
                     >
                       YEAR {m.year}
-                      {isCustom ? " (CUSTOM)" : ""} · AGE {m.age}
+                      {" "}· AGE {m.age}
                     </div>
                     <div style={{ fontSize: 11, color: "#555", lineHeight: 1.8 }}>
                       <div>
@@ -496,11 +481,11 @@ export default function CompoundGrowth() {
                     }
                   />
                   <Legend wrapperStyle={{ fontSize: 12, color: "#888" }} />
-                  {MILESTONE_YEARS.filter((y) => y <= maxYear).map((y, i) => (
+                  {milestoneData.map((m, i) => (
                     <ReferenceLine
-                      key={y}
-                      x={y}
-                      stroke={MILESTONE_COLORS[i]}
+                      key={m.year}
+                      x={m.year}
+                      stroke={MILESTONE_COLORS[i % MILESTONE_COLORS.length]}
                       strokeDasharray="4 4"
                       strokeOpacity={0.5}
                     />
@@ -550,28 +535,16 @@ export default function CompoundGrowth() {
                 </thead>
                 <tbody>
                   {growthData
-                    .filter((d) => {
-                      const milestones = [...new Set([...MILESTONE_YEARS, years])].filter(
-                        (y) => y <= years,
-                      );
-                      return milestones.includes(d.year) || d.year === 0;
-                    })
+                    .filter((d) => d.year === 0 || d.year === years || (age + d.year) % 10 === 0)
                     .map((d) => {
                       const interest = d.value - d.contributed;
                       const pct =
                         d.contributed > 0
                           ? (((d.value - d.contributed) / d.contributed) * 100).toFixed(2)
                           : "0.00";
-                      const isCustom = d.year === years && !MILESTONE_YEARS.includes(d.year);
-                      const milestoneIdx = MILESTONE_YEARS.indexOf(d.year);
-                      const color =
-                        d.year === 0
-                          ? "#888"
-                          : isCustom
-                            ? "#00ff87"
-                            : milestoneIdx >= 0
-                              ? MILESTONE_COLORS[milestoneIdx]
-                              : "#aaa";
+                      const isCustom = d.year === years && (age + d.year) % 10 !== 0;
+                      const milestoneIdx = milestoneData.findIndex((m) => m.year === d.year);
+                      const color = d.year === 0 ? "#888" : isCustom ? "#00ff87" : MILESTONE_COLORS[milestoneIdx % MILESTONE_COLORS.length];
                       const futureAge = age + d.year;
                       const monthly = monthlyWithdrawal(d.value, withdrawalRate);
                       return (
