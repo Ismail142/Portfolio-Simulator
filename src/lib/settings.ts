@@ -1,7 +1,7 @@
 import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 
-export const settingKeys = ['compound-growth-inputs','portfolio-longevity-inputs','retirement-drawdown-inputs','portfolio-yield-inputs','dynamic-withdrawal-inputs','swr-explorer-inputs','required-capital-inputs','sp500-returns-duration','crypto-returns-duration','usdghs-returns-duration','sp500-ghs-returns-duration','portfolio-benchmark'];
+export const settingKeys = ['compound-growth-inputs','portfolio-longevity-inputs','retirement-drawdown-inputs','portfolio-yield-inputs','dynamic-withdrawal-inputs','swr-explorer-inputs','required-capital-inputs','sp500-returns-duration','crypto-returns-duration','usdghs-returns-duration','sp500-ghs-returns-duration','portfolio-benchmark','portfolio-benchmark-preference'];
 let uid: string | null = null;
 let values = new Map<string,string>();
 let notify: (message: string) => void = () => {};
@@ -36,7 +36,7 @@ export const settings = {
 };
 export async function importLocalSettings() {
   if(!uid) return;
-  for(const key of settingKeys) { const raw=window.localStorage.getItem(key); if(raw!==null) settings.setItem(key,raw); }
+  for(const key of settingKeys.filter(key=>key!=='portfolio-benchmark')) { const raw=window.localStorage.getItem(key); if(raw!==null) settings.setItem(key,raw); }
   await flushSettings();
 }
 window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden' && pending.size) void flushSettings().catch(()=>{});});

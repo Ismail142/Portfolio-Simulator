@@ -57,7 +57,7 @@ const NAV_GROUPS: {
       { id: "usdghs-returns", label: "USD/GHS Returns", short: "USD/GHS" },
       { id: "sp500-ghs-returns", label: "S&P 500 + USD/GHS Returns", short: "S&P 500 GHS" },
       { id: "portfolio-benchmark", label: "Portfolio Benchmark", short: "Benchmark" },
-      { id: "admin-returns", label: "Admin Returns", short: "Admin" },
+      { id: "admin-returns", label: "Historical Data", short: "History" },
     ],
   },
 ];
@@ -66,7 +66,7 @@ const ALL_NAV = NAV_GROUPS.flatMap((g) => g.items);
 
 const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string }> = {
   "portfolio-benchmark": {title:"Portfolio Benchmark",subtitle:"Compare your annual portfolio returns with market benchmarks",group:"Markets"},
-  "admin-returns": {title:"Market Data Admin",subtitle:"Manage historical returns in Firestore",group:"Admin"},
+  "admin-returns": {title:"Historical Data",subtitle:"Manage personal and historical market returns",group:"Markets"},
   "portfolio-longevity": {
     title: "Portfolio Longevity",
     subtitle: "See how long your portfolio will last with a fixed monthly withdrawal",
@@ -168,14 +168,14 @@ function loadScrollPositions(): Record<string, number> {
 }
 
 export default function App() {
-  const { admin, revision } = useSession();
+  const { revision } = useSession();
   const [page, setPage] = useState<PageId>(loadInitialPage);
   const [menuOpen, setMenuOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const [contentKey, setContentKey] = useState(0);
   const scrollPositions = useRef<Record<string, number>>(loadScrollPositions());
   const prevPageRef = useRef<PageId>(page);
-  const visiblePage = page === "admin-returns" && !admin ? "portfolio-longevity" : page;
+  const visiblePage = page;
   const meta = PAGE_META[visiblePage];
   const ActivePage = PAGE_COMPONENTS[visiblePage];
 
@@ -602,7 +602,7 @@ export default function App() {
             {NAV_GROUPS.map((group, gi) => (
               <div key={group.label} className="nav-group">
                 {gi > 0 && <span className="nav-divider" aria-hidden />}
-                {group.items.filter(({id})=>id!=="admin-returns"||admin).map(({ id, short, label }) => (
+                {group.items.map(({ id, short, label }) => (
                   <button
                     key={id}
                     type="button"
@@ -642,7 +642,7 @@ export default function App() {
               {NAV_GROUPS.map((group) => (
                 <div key={group.label}>
                   <div className="mobile-group-label">{group.label}</div>
-                  {group.items.filter(({id})=>id!=="admin-returns"||admin).map(({ id, label }) => (
+                  {group.items.map(({ id, label }) => (
                     <button
                       key={id}
                       type="button"

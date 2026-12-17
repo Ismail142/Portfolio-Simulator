@@ -1,4 +1,4 @@
-import { collection, doc, getDocs, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, getDocsFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 import { RETURNS } from '../data/historicalReturns';
 import { BTC_RETURNS } from '../data/bitcoinReturns';
@@ -28,15 +28,16 @@ function apply(data:Record<MarketId,Returns>) {
   refreshGhsReturns(); refreshFreshness(); refreshSP(); refreshBTC(); refreshDW(); refreshSWR();
 }
 export async function fetchMarkets() {
-  const snap=await getDocs(collection(db!, 'marketReturns'));
+  const snap=await getDocsFromServer(collection(db!, 'marketReturns'));
   const data={...seed}; const found=new Set<MarketId>();
   for(const d of snap.docs) { const id=d.id as MarketId; if(!ids.includes(id)) continue; const returns=d.data().returns; if(!validReturns(returns)) throw new Error(`Invalid market dataset: ${id}`); data[id]=returns; found.add(id); }
-  return ()=>{apply(data); cloudMarkets=found;};
+  return {missing:ids.filter(id=>!found.has(id)), apply:()=>{apply(data); cloudMarkets=found;}};
 }
-export async function seedMarkets() {
+export async function seedMarkets(missing:MarketId[]=ids) {
+  if(!missing.length) return;
   await runTransaction(db!,async tx=>{
-    const refs=ids.map(id=>doc(db!,'marketReturns',id)); const snaps=await Promise.all(refs.map(r=>tx.get(r)));
-    snaps.forEach((s,i)=>{if(!s.exists()) tx.set(refs[i],{returns:seed[ids[i]],updatedAt:serverTimestamp()});});
+    const refs=missing.map(id=>doc(db!,'marketReturns',id)); const snaps=await Promise.all(refs.map(r=>tx.get(r)));
+    snaps.forEach((s,i)=>{if(!s.exists()) tx.set(refs[i],{returns:seed[missing[i]],updatedAt:serverTimestamp()});});
   });
 }
 export async function editMarket(id:MarketId,year:number,value:number|null) {
