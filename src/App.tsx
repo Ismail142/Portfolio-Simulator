@@ -62,7 +62,6 @@ const NAV_GROUPS: {
   },
 ];
 
-const ALL_NAV = NAV_GROUPS.flatMap((g) => g.items);
 
 const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string }> = {
   "portfolio-benchmark": {title:"Portfolio Benchmark",subtitle:"Compare your annual portfolio returns with market benchmarks",group:"Markets"},
@@ -148,6 +147,7 @@ function loadInitialPage(): PageId {
   if (typeof window === "undefined") return "portfolio-longevity";
   try {
     const raw = window.localStorage.getItem(PAGE_STORAGE_KEY);
+    if (raw === "admin-portal") return "admin-returns";
     if (isPageId(raw)) return raw;
   } catch {
     /* ignore */
@@ -169,6 +169,7 @@ function loadScrollPositions(): Record<string, number> {
 
 export default function App() {
   const { revision } = useSession();
+  const navGroups = NAV_GROUPS;
   const [page, setPage] = useState<PageId>(loadInitialPage);
   const [menuOpen, setMenuOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
@@ -178,6 +179,7 @@ export default function App() {
   const visiblePage = page;
   const meta = PAGE_META[visiblePage];
   const ActivePage = PAGE_COMPONENTS[visiblePage];
+
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -599,7 +601,7 @@ export default function App() {
           </button>
 
           <nav className="nav-pills" aria-label="Main navigation">
-            {NAV_GROUPS.map((group, gi) => (
+            {navGroups.map((group, gi) => (
               <div key={group.label} className="nav-group">
                 {gi > 0 && <span className="nav-divider" aria-hidden />}
                 {group.items.map(({ id, short, label }) => (
@@ -639,7 +641,7 @@ export default function App() {
               aria-hidden
             />
             <div ref={mobileMenuRef} className="mobile-menu" role="menu" aria-label="Tools">
-              {NAV_GROUPS.map((group) => (
+              {navGroups.map((group) => (
                 <div key={group.label}>
                   <div className="mobile-group-label">{group.label}</div>
                   {group.items.map(({ id, label }) => (
@@ -701,7 +703,7 @@ export default function App() {
           </div>
         </header>
 
-        <div className="page-content page-enter" key={`${contentKey}-${visiblePage}-${visiblePage === "admin-returns" ? 0 : revision}`}>
+        <div className="page-content page-enter" key={`${contentKey}-${visiblePage}-${(visiblePage === "admin-returns") ? 0 : revision}`}>
           <ActivePage />
         </div>
       </main>
