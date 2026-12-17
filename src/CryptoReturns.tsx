@@ -1,3 +1,4 @@
+import { settings } from "./lib/settings";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
@@ -14,13 +15,13 @@ import {
 } from "recharts";
 import { BTC_RETURNS as RETURNS } from "./data/bitcoinReturns";
 
-const YEARS = Object.keys(RETURNS)
+let YEARS = Object.keys(RETURNS)
   .map(Number)
   .sort((a, b) => a - b);
 
-const MIN_YEAR = YEARS[0];
-const MAX_YEAR = YEARS[YEARS.length - 1];
-const MAX_DURATION = MAX_YEAR - MIN_YEAR + 1; // full data span
+let MIN_YEAR = YEARS[0];
+let MAX_YEAR = YEARS[YEARS.length - 1];
+let MAX_DURATION = MAX_YEAR - MIN_YEAR + 1; // full data span
 
 const STORAGE_KEY = "crypto-returns-duration";
 
@@ -154,7 +155,7 @@ export default function CryptoReturns() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = settings.getItem(STORAGE_KEY);
       if (!raw) return;
       const n = Math.floor(Number(raw));
       if (!Number.isFinite(n) || n < 1 || n > MAX_DURATION) return;
@@ -255,7 +256,7 @@ export default function CryptoReturns() {
     setDraftDuration(n);
     setDuration(n);
     try {
-      window.localStorage.setItem(STORAGE_KEY, String(n));
+      settings.setItem(STORAGE_KEY, String(n));
     } catch {
       /* ignore */
     }
@@ -549,7 +550,7 @@ export default function CryptoReturns() {
                 setDuration(MAX_DURATION);
                 setSelectedStart(MIN_YEAR);
                 try {
-                  window.localStorage.setItem(STORAGE_KEY, String(MAX_DURATION));
+                  settings.setItem(STORAGE_KEY, String(MAX_DURATION));
                 } catch {
                   /* ignore */
                 }
@@ -899,4 +900,13 @@ export default function CryptoReturns() {
       </p>
     </div>
   );
+}
+
+export function refreshHistoricalData() {
+  YEARS = Object.keys(RETURNS)
+  .map(Number)
+  .sort((a, b) => a - b);
+  MIN_YEAR = YEARS[0];
+  MAX_YEAR = YEARS[YEARS.length - 1];
+  MAX_DURATION = MAX_YEAR - MIN_YEAR + 1;
 }

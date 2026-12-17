@@ -1,3 +1,4 @@
+import { settings } from "./lib/settings";
 import { useEffect, useRef, useState } from "react";
 import { WITHDRAWAL_RATES as YIELD_RATES, RATE_COLORS } from "./data/rates";
 
@@ -50,7 +51,7 @@ export default function PortfolioYield() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
+      const saved = settings.getItem(STORAGE_KEY);
       if (saved) {
         const p = JSON.parse(saved);
         if (p.portfolioUSD !== undefined) setPortfolioUSD(p.portfolioUSD);
@@ -65,7 +66,7 @@ export default function PortfolioYield() {
 
   const saveToStorage = (usd: number | "", ghs: number | "", r: number | "", le: LastEdited, calc?: Calculated | null, target?: number | "") => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      settings.setItem(STORAGE_KEY, JSON.stringify({
         portfolioUSD: usd, portfolioGHS: ghs, rate: r, lastEdited: le,
         withdrawalTargetGHS: target ?? withdrawalTargetGHS,
         calculated: calc ?? calculated,

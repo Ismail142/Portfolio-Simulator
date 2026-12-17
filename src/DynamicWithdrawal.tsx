@@ -1,3 +1,4 @@
+import { settings } from "./lib/settings";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Area,
@@ -22,11 +23,11 @@ const DW_STORAGE_KEY = "dynamic-withdrawal-inputs";
 
 const HISTORICAL_RETURNS = RETURNS;
 
-const DATA_YEARS = Object.keys(HISTORICAL_RETURNS)
+let DATA_YEARS = Object.keys(HISTORICAL_RETURNS)
   .map(Number)
   .sort((a, b) => a - b);
-const MIN_YEAR = DATA_YEARS[0];
-const MAX_YEAR = DATA_YEARS[DATA_YEARS.length - 1];
+let MIN_YEAR = DATA_YEARS[0];
+let MAX_YEAR = DATA_YEARS[DATA_YEARS.length - 1];
 
 function getHistoricalReturn(calendarYear: number): number {
   if (HISTORICAL_RETURNS[calendarYear] !== undefined) return HISTORICAL_RETURNS[calendarYear];
@@ -54,9 +55,9 @@ function buildBins(returns: number[]) {
   return bins;
 }
 
-const ALL_RETURNS = DATA_YEARS.map((y) => HISTORICAL_RETURNS[y] ?? 0);
-const FULL_ANNUAL_BARS = DATA_YEARS.map((y) => ({ year: y, return: HISTORICAL_RETURNS[y] ?? 0 }));
-const FULL_BINS = buildBins(ALL_RETURNS);
+let ALL_RETURNS = DATA_YEARS.map((y) => HISTORICAL_RETURNS[y] ?? 0);
+let FULL_ANNUAL_BARS = DATA_YEARS.map((y) => ({ year: y, return: HISTORICAL_RETURNS[y] ?? 0 }));
+let FULL_BINS = buildBins(ALL_RETURNS);
 
 
 const fmt = (n: number) =>
@@ -185,13 +186,13 @@ export default function DynamicWithdrawal() {
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
   const [draftPortfolioGHS, setDraftPortfolioGHS] = useState<number | "">("");
   const [draftExchangeRate, setDraftExchangeRate] = useState<number | "">(15);
-  const [draftStartYear, setDraftStartYear] = useState<number>(2000);
+  const [draftStartYear, setDraftStartYear] = useState<number>(Math.max(MIN_YEAR, Math.min(MAX_YEAR, 2000)));
   const [draftDuration, setDraftDuration] = useState<number | "">(30);
   const lastEdited = useRef<"usd" | "ghs">("usd");
 
   const [portfolio, setPortfolio] = useState(500000);
   const [exchangeRate, setExchangeRate] = useState<number | null>(null);
-  const [startYear, setStartYear] = useState(2000);
+  const [startYear, setStartYear] = useState(Math.max(MIN_YEAR, Math.min(MAX_YEAR, 2000)));
   const [duration, setDuration] = useState<number | null>(30);
   const [calculated, setCalculated] = useState(false);
 
@@ -203,7 +204,7 @@ export default function DynamicWithdrawal() {
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(DW_STORAGE_KEY);
+      const raw = settings.getItem(DW_STORAGE_KEY);
       if (!raw) return;
       const s = JSON.parse(raw) as {
         portfolio?: number;
@@ -302,7 +303,7 @@ export default function DynamicWithdrawal() {
     setDuration(dur);
     setCalculated(true);
     try {
-      window.localStorage.setItem(
+      settings.setItem(
         DW_STORAGE_KEY,
         JSON.stringify({
           portfolio: p,
@@ -1289,4 +1290,15 @@ export default function DynamicWithdrawal() {
       )}
     </div>
   );
+}
+
+export function refreshHistoricalData() {
+  DATA_YEARS = Object.keys(HISTORICAL_RETURNS)
+  .map(Number)
+  .sort((a, b) => a - b);
+  MIN_YEAR = DATA_YEARS[0];
+  MAX_YEAR = DATA_YEARS[DATA_YEARS.length - 1];
+  ALL_RETURNS = DATA_YEARS.map((y) => HISTORICAL_RETURNS[y] ?? 0);
+  FULL_ANNUAL_BARS = DATA_YEARS.map((y) => ({ year: y, return: HISTORICAL_RETURNS[y] ?? 0 }));
+  FULL_BINS = buildBins(ALL_RETURNS);
 }

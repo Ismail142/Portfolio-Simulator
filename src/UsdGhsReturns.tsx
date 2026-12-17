@@ -1,3 +1,4 @@
+import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
@@ -171,7 +172,7 @@ export default function UsdGhsReturns({
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem(storageKey);
+      const raw = settings.getItem(storageKey);
       if (!raw) return;
       const n = Math.floor(Number(raw));
       if (!Number.isFinite(n) || n < 1 || n > MAX_DURATION) return;
@@ -272,7 +273,7 @@ export default function UsdGhsReturns({
     setDraftDuration(n);
     setDuration(n);
     try {
-      window.localStorage.setItem(storageKey, String(n));
+      settings.setItem(storageKey, String(n));
     } catch {
       /* ignore */
     }
@@ -567,7 +568,7 @@ export default function UsdGhsReturns({
                 setDuration(MAX_DURATION);
                 setSelectedStart(MIN_YEAR);
                 try {
-                  window.localStorage.setItem(storageKey, String(MAX_DURATION));
+                  settings.setItem(storageKey, String(MAX_DURATION));
                 } catch {
                   /* ignore */
                 }

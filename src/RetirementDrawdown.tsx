@@ -1,3 +1,4 @@
+import { settings } from "./lib/settings";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Area,
@@ -120,7 +121,7 @@ export default function RetirementDrawdown() {
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(RD_STORAGE_KEY);
+      const raw = settings.getItem(RD_STORAGE_KEY);
       if (!raw) return;
       const s = JSON.parse(raw) as {
         portfolio?: number; rate?: number; age?: number;
@@ -199,7 +200,7 @@ export default function RetirementDrawdown() {
     setExchangeRate(er);
     setCalculated(true);
     try {
-      window.localStorage.setItem(RD_STORAGE_KEY, JSON.stringify({
+      settings.setItem(RD_STORAGE_KEY, JSON.stringify({
         portfolio: p, rate: r, age: a, lifeExpectancy: le, contribution: c,
         exchangeRate: er, portfolioGHS: ghsVal,
       }));

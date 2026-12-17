@@ -1,15 +1,16 @@
+import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
 import { RETURNS } from "./data/historicalReturns";
 import { WITHDRAWAL_RATES as RATES } from "./data/rates";
 
-const YEARS = Object.keys(RETURNS)
+let YEARS = Object.keys(RETURNS)
   .map(Number)
   .sort((a, b) => a - b);
 
-const MIN_YEAR = YEARS[0];
-const MAX_YEAR = YEARS[YEARS.length - 1];
+let MIN_YEAR = YEARS[0];
+let MAX_YEAR = YEARS[YEARS.length - 1];
 
-const MAX_DURATION = MAX_YEAR - MIN_YEAR + 1;
+let MAX_DURATION = MAX_YEAR - MIN_YEAR + 1;
 const isValidDuration = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_DURATION;
 const SUCCESS_THRESHOLDS = [90, 95, 99, 100];
@@ -92,7 +93,7 @@ type SavedInputs = {
 
 function loadInputs(): SavedInputs {
   const defaults: SavedInputs = {
-    duration: 30,
+    duration: Math.min(30, MAX_DURATION),
     selectedRate: 4,
     minimumSuccessRate: 95,
     startingAmount: 500000,
@@ -101,7 +102,7 @@ function loadInputs(): SavedInputs {
     lastEdited: "usd",
   };
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = settings.getItem(STORAGE_KEY);
     if (!raw) return defaults;
     const saved = JSON.parse(raw) as Partial<SavedInputs> | null;
     if (!saved || typeof saved !== "object") return defaults;
@@ -153,7 +154,7 @@ export default function SafeWithdrawalRate() {
   // Save only applied inputs so restored results match the last calculation.
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(applied));
+      settings.setItem(STORAGE_KEY, JSON.stringify(applied));
     } catch {
       /* ignore */
     }
@@ -614,4 +615,13 @@ export default function SafeWithdrawalRate() {
       </p>
     </div>
   );
+}
+
+export function refreshHistoricalData() {
+  YEARS = Object.keys(RETURNS)
+  .map(Number)
+  .sort((a, b) => a - b);
+  MIN_YEAR = YEARS[0];
+  MAX_YEAR = YEARS[YEARS.length - 1];
+  MAX_DURATION = MAX_YEAR - MIN_YEAR + 1;
 }

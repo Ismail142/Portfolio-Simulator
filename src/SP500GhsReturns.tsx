@@ -2,6 +2,7 @@ import UsdGhsReturns from "./UsdGhsReturns";
 import { SP500_GHS_RETURNS } from "./data/sp500GhsReturns";
 
 export default function SP500GhsReturns() {
+  if (!Object.keys(SP500_GHS_RETURNS).length) return <p>No overlapping S&P 500 and exchange-rate data.</p>;
   return (
     <UsdGhsReturns
       returnsByYear={SP500_GHS_RETURNS}

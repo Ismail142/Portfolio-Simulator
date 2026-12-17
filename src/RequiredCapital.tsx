@@ -1,3 +1,4 @@
+import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
 import {
   Area,
@@ -120,7 +121,7 @@ export default function RequiredCapital() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = settings.getItem(STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as {
         monthlyWithdrawal?: number;
@@ -157,7 +158,7 @@ export default function RequiredCapital() {
     setAnnualReturn(r);
     setYears(yRaw);
     try {
-      window.localStorage.setItem(
+      settings.setItem(
         STORAGE_KEY,
         JSON.stringify({ monthlyWithdrawal: w, annualReturn: r, years: yRaw }),
       );

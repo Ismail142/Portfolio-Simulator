@@ -1,3 +1,4 @@
+import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
 import {
   CartesianGrid,
@@ -131,7 +132,7 @@ export default function CompoundGrowth() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem(CG_STORAGE_KEY);
+      const raw = settings.getItem(CG_STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as {
         principal?: number;
@@ -205,7 +206,7 @@ export default function CompoundGrowth() {
     setCalculated(true);
     if (typeof window !== "undefined") {
       try {
-        window.localStorage.setItem(
+        settings.setItem(
           CG_STORAGE_KEY,
           JSON.stringify({
             principal: p,

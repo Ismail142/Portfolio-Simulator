@@ -1,3 +1,6 @@
+import PortfolioBenchmark from "./PortfolioBenchmark";
+import AdminReturns from "./AdminReturns";
+import { useSession } from "./CloudSession";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import PortfolioLongevity from "./PortfolioLongevity";
 import CompoundGrowth from "./CompoundGrowth";
@@ -23,7 +26,9 @@ type PageId =
   | "sp500-returns"
   | "crypto-returns"
   | "usdghs-returns"
-  | "sp500-ghs-returns";
+  | "sp500-ghs-returns"
+  | "portfolio-benchmark"
+  | "admin-returns";
 
 const PAGE_STORAGE_KEY = "finance-tools-active-page";
 const SCROLL_STORAGE_KEY = "finance-tools-scroll-positions";
@@ -51,6 +56,8 @@ const NAV_GROUPS: {
       { id: "crypto-returns", label: "Crypto Returns", short: "Crypto" },
       { id: "usdghs-returns", label: "USD/GHS Returns", short: "USD/GHS" },
       { id: "sp500-ghs-returns", label: "S&P 500 + USD/GHS Returns", short: "S&P 500 GHS" },
+      { id: "portfolio-benchmark", label: "Portfolio Benchmark", short: "Benchmark" },
+      { id: "admin-returns", label: "Admin Returns", short: "Admin" },
     ],
   },
 ];
@@ -58,6 +65,8 @@ const NAV_GROUPS: {
 const ALL_NAV = NAV_GROUPS.flatMap((g) => g.items);
 
 const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string }> = {
+  "portfolio-benchmark": {title:"Portfolio Benchmark",subtitle:"Compare your annual portfolio returns with market benchmarks",group:"Markets"},
+  "admin-returns": {title:"Market Data Admin",subtitle:"Manage historical returns in Firestore",group:"Admin"},
   "portfolio-longevity": {
     title: "Portfolio Longevity",
     subtitle: "See how long your portfolio will last with a fixed monthly withdrawal",
@@ -116,6 +125,8 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
 };
 
 const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
+  "portfolio-benchmark": PortfolioBenchmark,
+  "admin-returns": AdminReturns,
   "portfolio-longevity": PortfolioLongevity,
   "compound-growth": CompoundGrowth,
   "retirement-planner": RetirementDrawdown,
@@ -157,14 +168,16 @@ function loadScrollPositions(): Record<string, number> {
 }
 
 export default function App() {
+  const { admin, revision } = useSession();
   const [page, setPage] = useState<PageId>(loadInitialPage);
   const [menuOpen, setMenuOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const [contentKey, setContentKey] = useState(0);
   const scrollPositions = useRef<Record<string, number>>(loadScrollPositions());
   const prevPageRef = useRef<PageId>(page);
-  const meta = PAGE_META[page];
-  const ActivePage = PAGE_COMPONENTS[page];
+  const visiblePage = page === "admin-returns" && !admin ? "portfolio-longevity" : page;
+  const meta = PAGE_META[visiblePage];
+  const ActivePage = PAGE_COMPONENTS[visiblePage];
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -589,7 +602,7 @@ export default function App() {
             {NAV_GROUPS.map((group, gi) => (
               <div key={group.label} className="nav-group">
                 {gi > 0 && <span className="nav-divider" aria-hidden />}
-                {group.items.map(({ id, short, label }) => (
+                {group.items.filter(({id})=>id!=="admin-returns"||admin).map(({ id, short, label }) => (
                   <button
                     key={id}
                     type="button"
@@ -629,7 +642,7 @@ export default function App() {
               {NAV_GROUPS.map((group) => (
                 <div key={group.label}>
                   <div className="mobile-group-label">{group.label}</div>
-                  {group.items.map(({ id, label }) => (
+                  {group.items.filter(({id})=>id!=="admin-returns"||admin).map(({ id, label }) => (
                     <button
                       key={id}
                       type="button"
@@ -677,7 +690,7 @@ export default function App() {
                 padding: "4px 10px",
                 fontFamily: "'DM Mono', monospace",
               }}
-              title="Latest year present in the embedded historical datasets"
+              title="Latest year present in the loaded historical datasets"
             >
               {freshnessSummary()}
             </span>
@@ -688,7 +701,7 @@ export default function App() {
           </div>
         </header>
 
-        <div className="page-content page-enter" key={contentKey}>
+        <div className="page-content page-enter" key={`${contentKey}-${visiblePage}-${visiblePage === "admin-returns" ? 0 : revision}`}>
           <ActivePage />
         </div>
       </main>

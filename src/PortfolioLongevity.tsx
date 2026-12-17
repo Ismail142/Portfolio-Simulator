@@ -1,3 +1,4 @@
+import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
 import {
   Area,
@@ -166,7 +167,7 @@ export default function PortfolioLongevity() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = settings.getItem(STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as {
         portfolio?: number;
@@ -208,7 +209,7 @@ export default function PortfolioLongevity() {
     setCurrentAge(a);
 
     try {
-      window.localStorage.setItem(
+      settings.setItem(
         STORAGE_KEY,
         JSON.stringify({
           portfolio: p,
