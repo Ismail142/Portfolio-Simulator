@@ -1,5 +1,6 @@
 import { collection, doc, getDocsFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
+import { requireOnline, withDeadline } from './connectivity';
 import { RETURNS } from '../data/historicalReturns';
 import { BTC_RETURNS } from '../data/bitcoinReturns';
 import { USDGHS_RETURNS } from '../data/usdghsReturns';
@@ -28,12 +29,21 @@ function apply(data:Record<MarketId,Returns>) {
   refreshGhsReturns(); refreshFreshness(); refreshSP(); refreshBTC(); refreshDW(); refreshSWR();
 }
 export async function fetchMarkets() {
-  const snap=await getDocsFromServer(collection(db!, 'marketReturns'));
+  requireOnline();
+  const snap=await withDeadline(getDocsFromServer(collection(db!, 'marketReturns')));
   const data={...seed}; const found=new Set<MarketId>();
   for(const d of snap.docs) { const id=d.id as MarketId; if(!ids.includes(id)) continue; const returns=d.data().returns; if(!validReturns(returns)) throw new Error(`Invalid market dataset: ${id}`); data[id]=returns; found.add(id); }
   return {missing:ids.filter(id=>!found.has(id)), apply:()=>{apply(data); cloudMarkets=found;}};
 }
+export function marketSnapshot(){return Object.fromEntries(ids.filter(id=>cloudMarkets.has(id)).map(id=>[id,{...markets[id]}]));}
+export function restoreMarkets(raw:unknown){
+ const saved=raw&&typeof raw==="object"?raw as Record<string,unknown>:{};
+ const data={...seed};const found=new Set<MarketId>();
+ for(const id of ids){const r=saved[id];if(validReturns(r)){data[id]=r;found.add(id);}}
+ apply(data);cloudMarkets=found;
+}
 export async function seedMarkets(missing:MarketId[]=ids) {
+  requireOnline();
   if(!missing.length) return;
   await runTransaction(db!,async tx=>{
     const refs=missing.map(id=>doc(db!,'marketReturns',id)); const snaps=await Promise.all(refs.map(r=>tx.get(r)));
@@ -41,6 +51,7 @@ export async function seedMarkets(missing:MarketId[]=ids) {
   });
 }
 export async function editMarket(id:MarketId,year:number,value:number|null) {
+  requireOnline();
   await runTransaction(db!,async tx=>{
     const ref=doc(db!,'marketReturns',id); const snap=await tx.get(ref);
     if(!snap.exists()) throw new Error('Initialize the historical datasets first.');

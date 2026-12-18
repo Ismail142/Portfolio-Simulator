@@ -1,6 +1,5 @@
-import PortfolioBenchmark from "./PortfolioBenchmark";
 import AdminReturns from "./AdminReturns";
-import { useSession } from "./CloudSession";
+import { useSession, AccountMenu, ConnectionNotice } from "./CloudSession";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import PortfolioLongevity from "./PortfolioLongevity";
 import CompoundGrowth from "./CompoundGrowth";
@@ -27,7 +26,6 @@ type PageId =
   | "crypto-returns"
   | "usdghs-returns"
   | "sp500-ghs-returns"
-  | "portfolio-benchmark"
   | "admin-returns";
 
 const PAGE_STORAGE_KEY = "finance-tools-active-page";
@@ -56,7 +54,6 @@ const NAV_GROUPS: {
       { id: "crypto-returns", label: "Crypto Returns", short: "Crypto" },
       { id: "usdghs-returns", label: "USD/GHS Returns", short: "USD/GHS" },
       { id: "sp500-ghs-returns", label: "S&P 500 + USD/GHS Returns", short: "S&P 500 GHS" },
-      { id: "portfolio-benchmark", label: "Portfolio Benchmark", short: "Benchmark" },
       { id: "admin-returns", label: "Historical Data", short: "History" },
     ],
   },
@@ -64,7 +61,6 @@ const NAV_GROUPS: {
 
 
 const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string }> = {
-  "portfolio-benchmark": {title:"Portfolio Benchmark",subtitle:"Compare your annual portfolio returns with market benchmarks",group:"Markets"},
   "admin-returns": {title:"Historical Data",subtitle:"Manage personal and historical market returns",group:"Markets"},
   "portfolio-longevity": {
     title: "Portfolio Longevity",
@@ -124,7 +120,6 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
 };
 
 const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
-  "portfolio-benchmark": PortfolioBenchmark,
   "admin-returns": AdminReturns,
   "portfolio-longevity": PortfolioLongevity,
   "compound-growth": CompoundGrowth,
@@ -147,7 +142,7 @@ function loadInitialPage(): PageId {
   if (typeof window === "undefined") return "portfolio-longevity";
   try {
     const raw = window.localStorage.getItem(PAGE_STORAGE_KEY);
-    if (raw === "admin-portal") return "admin-returns";
+    if (raw === "admin-portal" || raw === "portfolio-benchmark") return "admin-returns";
     if (isPageId(raw)) return raw;
   } catch {
     /* ignore */
@@ -360,44 +355,6 @@ export default function App() {
           flex-wrap: wrap;
           row-gap: 4px;
         }
-        .nav-group {
-          display: flex;
-          align-items: center;
-          gap: 2px;
-        }
-        .nav-divider {
-          width: 1px;
-          height: 20px;
-          background: var(--app-border);
-          margin: 0 8px;
-          flex-shrink: 0;
-        }
-        .nav-pill {
-          background: transparent;
-          border: 1px solid transparent;
-          color: var(--app-text-dim);
-          padding: 7px 11px;
-          min-height: 36px;
-          border-radius: 8px;
-          cursor: pointer;
-          font-family: var(--app-font-mono);
-          font-size: 11px;
-          letter-spacing: 0.6px;
-          white-space: nowrap;
-          transition: all 0.15s ease;
-        }
-        .nav-pill:hover {
-          color: #ccc;
-          background: #ffffff08;
-          border-color: #222;
-        }
-        .nav-pill.active {
-          color: var(--app-accent);
-          background: var(--app-accent-dim);
-          border-color: #00ff8744;
-          box-shadow: 0 0 12px #00ff8718;
-        }
-
         .hamburger {
           display: flex;
           flex-direction: column;
@@ -556,35 +513,20 @@ export default function App() {
           animation: pageIn 0.28s ease both;
         }
 
+        .topbar-account { margin-left:auto; flex-shrink:0; }
+        .nav-select-wrap select { width: 220px; max-width: 24vw; min-height:38px; padding:8px 12px; border:1px solid var(--app-border); border-radius:8px; background:#101019; color:var(--app-text); font:inherit; font-size:12px; cursor:pointer; }
+        .nav-select-wrap select:focus-visible { outline:2px solid var(--app-accent); outline-offset:2px; }
+        @media (max-width: 500px) {
+          .topbar-inner { padding:0 12px; gap:8px; }
+          .topbar-brand { font-size:14px; letter-spacing:1px; }
+        }
         @media (min-width: 960px) {
-          .topbar { height: auto; min-height: var(--app-topbar-h); }
-          .topbar-inner {
-            max-width: 1600px;
-            min-height: var(--app-topbar-h);
-            height: auto;
-            padding: 8px 24px;
-            flex-wrap: wrap;
-            gap: 4px 12px;
-          }
-          .nav-pills {
-            display: flex;
-            flex: 1 1 100%;
-            justify-content: center;
-          }
-          .nav-group { flex-wrap: wrap; justify-content: center; min-width: 0; }
-          .nav-divider { display: none; }
-          .nav-group + .nav-group { border-left: 1px solid var(--app-border); padding-left: 6px; }
-          .nav-pill { padding: 6px 8px; letter-spacing: 0.2px; }
-          .hamburger { display: none; }
-          .mobile-menu, .menu-backdrop { display: none !important; }
-          .page-wrap { padding: 36px 24px 96px; }
-        }
-        @media (min-width: 1200px) {
-          .nav-pills { flex: 1 1 0; justify-content: flex-end; }
-          .nav-pill { padding: 7px 9px; }
-        }
-        @media (min-width: 1440px) {
-          .nav-pill { font-size: 12px; padding: 8px 11px; }
+          .topbar-inner { max-width:1600px; padding:0 24px; }
+          .nav-pills { display:flex; flex:1; justify-content:center; gap:12px; flex-wrap:nowrap; }
+          .topbar-account { margin-left:0; }
+          .hamburger { display:none; }
+          .mobile-menu,.menu-backdrop { display:none!important; }
+          .page-wrap { padding:36px 24px 96px; }
         }
       `}</style>
 
@@ -601,25 +543,16 @@ export default function App() {
           </button>
 
           <nav className="nav-pills" aria-label="Main navigation">
-            {navGroups.map((group, gi) => (
-              <div key={group.label} className="nav-group">
-                {gi > 0 && <span className="nav-divider" aria-hidden />}
-                {group.items.map(({ id, short, label }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`nav-pill ${page === id ? "active" : ""}`}
-                    onClick={() => goTo(id)}
-                    title={label}
-                    aria-current={page === id ? "page" : undefined}
-                  >
-                    {short}
-                  </button>
-                ))}
-              </div>
+            {navGroups.map(group => (
+              <label className="nav-select-wrap" key={group.label}>
+                <select aria-label={group.label} value={group.items.some(item=>item.id===page)?page:""} onChange={e=>{if(isPageId(e.target.value))goTo(e.target.value);}}>
+                  <option value="">{group.label}</option>
+                  {group.items.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
+                </select>
+              </label>
             ))}
           </nav>
-
+          <div className="topbar-account"><AccountMenu /></div>
           <button
             type="button"
             className={`hamburger ${menuOpen ? "open" : ""}`}
@@ -665,6 +598,7 @@ export default function App() {
       </header>
 
       <main className="page-wrap">
+        <ConnectionNotice />
         <header className="page-header">
           <div className="page-eyebrow">
             <span className="page-eyebrow-dot" aria-hidden />

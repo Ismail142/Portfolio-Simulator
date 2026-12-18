@@ -1,6 +1,7 @@
 import { doc, getDocFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
-import type { AnnualReturns } from './benchmark';
+import { requireOnline, withDeadline } from './connectivity';
+export type AnnualReturns = Record<number,number>;
 
 export type PortfolioData = { currency: 'USD' | 'GHS'; returns: AnnualReturns };
 export const emptyPortfolio = (): PortfolioData => ({currency:'USD',returns:{}});
@@ -30,9 +31,11 @@ export function loadLocalPortfolio():PortfolioData {
 }
 const refFor=(uid:string)=>doc(db!,'users',uid,'portfolioReturns','annual');
 export async function loadPortfolio(uid:string):Promise<PortfolioData> {
- const ref=refFor(uid); const snap=await getDocFromServer(ref);
+ requireOnline();
+ const ref=refFor(uid); const snap=await withDeadline(getDocFromServer(ref));
  if(snap.exists()) return parsePortfolio(snap.data());
  // Migrate an older benchmark's saved returns exactly once; never overwrite an existing dataset.
+ requireOnline();
  return runTransaction(db!,async tx=>{
   const existing=await tx.get(ref);
   if(existing.exists()) return parsePortfolio(existing.data());
@@ -58,6 +61,7 @@ export async function editPortfolio(uid:string|null,edit:PortfolioEdit):Promise<
   const data=applyPortfolioEdit(loadLocalPortfolio(),edit);
   localStorage.setItem(localKey,JSON.stringify(data)); return data;
  }
+ requireOnline();
  return runTransaction(db!,async tx=>{
   const ref=refFor(uid); const snap=await tx.get(ref);
   if(!snap.exists()) throw new Error('Personal historical data is missing. Refresh your account before editing.');

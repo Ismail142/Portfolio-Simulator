@@ -1,42 +1,79 @@
-import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, doc, getDocsFromServer, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
+import { cacheKey, readCache, writeCache, requireOnline, isOnline, withDeadline } from './connectivity';
 
-export const settingKeys = ['compound-growth-inputs','portfolio-longevity-inputs','retirement-drawdown-inputs','portfolio-yield-inputs','dynamic-withdrawal-inputs','swr-explorer-inputs','required-capital-inputs','sp500-returns-duration','crypto-returns-duration','usdghs-returns-duration','sp500-ghs-returns-duration','portfolio-benchmark','portfolio-benchmark-preference'];
-let uid: string | null = null;
-let values = new Map<string,string>();
-let notify: (message: string) => void = () => {};
-const pending = new Map<string, {uid:string; value:string}>();
-let timer: ReturnType<typeof setTimeout> | undefined;
-let inflight: Promise<void> = Promise.resolve();
-export function resetSettings() { uid = null; values = new Map(); clearTimeout(timer); pending.clear(); }
-export async function loadSettings(id:string, onError:(message:string)=>void) {
-  const snap = await getDocs(collection(db!, 'users', id, 'settings'));
-  return () => { resetSettings(); uid=id; notify=onError; snap.forEach(d=>{if(settingKeys.includes(d.id) && typeof d.data().value === 'string') values.set(d.id,d.data().value);}); };
+export const settingKeys = ['compound-growth-inputs','portfolio-longevity-inputs','retirement-drawdown-inputs','portfolio-yield-inputs','dynamic-withdrawal-inputs','swr-explorer-inputs','required-capital-inputs','sp500-returns-duration','crypto-returns-duration','usdghs-returns-duration','sp500-ghs-returns-duration'];
+let uid:string|null=null;
+let values=new Map<string,string>();
+let pending=new Map<string,string>();
+let notify:(message:string)=>void=()=>{};
+let timer:ReturnType<typeof setTimeout>|undefined;
+let inflight:Promise<void>|null=null;
+let generation=0;
+const entries=(value:unknown):[string,string][]=>value&&typeof value==='object'?Object.entries(value).filter((e):e is [string,string]=>settingKeys.includes(e[0])&&typeof e[1]==='string'&&e[1].length<=100000):[];
+function cached(id:string) {
+ const data=readCache(cacheKey(id,'settings')) as {values?:unknown;pending?:unknown}|null;
+ return {values:new Map(entries(data?.values)),pending:new Map(entries(data?.pending))};
 }
-export function flushSettings(): Promise<void> {
-  clearTimeout(timer);
-  inflight = inflight.catch(()=>{}).then(async()=>{
-    const batch = [...pending.entries()]; pending.clear();
-    const failures = await Promise.all(batch.map(async ([key, item])=>{
-      try { await setDoc(doc(db!, 'users', item.uid, 'settings', key), {value:item.value}); return false; }
-      catch { if (uid===item.uid && !pending.has(key) && values.get(key)===item.value) pending.set(key,item); return true; }
-    }));
-    if(failures.some(Boolean)) { notify('Some settings could not be saved. Retry sync before signing out.'); throw new Error('Settings sync failed'); }
-  });
-  return inflight;
+function persist() {
+ if(!uid)return;
+ if(!writeCache(cacheKey(uid,'settings'),{values:Object.fromEntries(values),pending:Object.fromEntries(pending)})) notify('Browser storage is unavailable. Unsynced settings may be lost if you close this page.');
 }
-export const settings = {
-  getItem(key:string):string|null { return uid ? values.get(key) ?? null : window.localStorage.getItem(key); },
-  setItem(key:string,value:string) {
-    if(!uid) { window.localStorage.setItem(key,value); return; }
-    if(!settingKeys.includes(key) || values.get(key)===value) return;
-    values.set(key,value); pending.set(key,{uid,value}); clearTimeout(timer);
-    timer=setTimeout(()=>{void flushSettings().catch(()=>{});},500);
-  },
+export function resetSettings(){generation++;uid=null;values=new Map();pending=new Map();clearTimeout(timer);inflight=null;}
+function hydrate(id:string,data:Map<string,string>,onError:(message:string)=>void) {
+ resetSettings();uid=id;notify=onError;values=data;pending=cached(id).pending;
+ for(const [key,value] of pending) values.set(key,value);
+ persist();
+}
+export function loadCachedSettings(id:string,onError:(message:string)=>void){hydrate(id,cached(id).values,onError);}
+export async function loadSettings(id:string,onError:(message:string)=>void) {
+ requireOnline();
+ const snap=await withDeadline(getDocsFromServer(collection(db!,'users',id,'settings')));
+ const data=new Map<string,string>();
+ snap.forEach(d=>{const value=d.data().value;if(settingKeys.includes(d.id)&&typeof value==='string')data.set(d.id,value);});
+ return ()=>hydrate(id,data,onError);
+}
+export function hasPendingSettings(){return pending.size>0;}
+export function flushSettings():Promise<void>{
+ clearTimeout(timer);
+ if(inflight)return withDeadline(inflight);
+ if(!uid||!pending.size)return Promise.resolve();
+ try{requireOnline();}catch(e){return Promise.reject(e);}
+ const id=uid,token=generation;
+ const work=(async()=>{
+  while(uid===id&&generation===token&&pending.size){
+   requireOnline();
+   const batch=[...pending];
+   const results=await Promise.allSettled(batch.map(async([key,value])=>{
+    await setDoc(doc(db!,'users',id,'settings',key),{value});
+    if(uid===id&&generation===token&&pending.get(key)===value){pending.delete(key);persist();}
+   }));
+   const failed=results.find(result=>result.status==='rejected');
+   if(failed?.status==='rejected')throw failed.reason;
+  }
+ })();
+ // Retain the real in-flight operation even if the UI deadline expires.
+ inflight=work;
+ work.then(()=>{if(inflight===work)inflight=null;},()=>{if(inflight===work)inflight=null;});
+ return withDeadline(work);
+}
+function schedule(){
+ clearTimeout(timer);
+ if(isOnline())timer=setTimeout(()=>{void flushSettings().catch(()=>notify('Settings are saved on this device but not yet confirmed in Firebase. Use Sync now to retry.'));},500);
+}
+export const settings={
+ getItem(key:string):string|null{return uid?values.get(key)??null:localStorage.getItem(key);},
+ setItem(key:string,value:string){
+  if(!uid){localStorage.setItem(key,value);return;}
+  if(!settingKeys.includes(key)||values.get(key)===value)return;
+  values.set(key,value);pending.set(key,value);persist();schedule();
+ }
 };
-export async function importLocalSettings() {
-  if(!uid) return;
-  for(const key of settingKeys.filter(key=>key!=='portfolio-benchmark')) { const raw=window.localStorage.getItem(key); if(raw!==null) settings.setItem(key,raw); }
-  await flushSettings();
+export async function importLocalSettings(){
+ requireOnline();
+ if(!uid)return;
+ for(const key of settingKeys){const raw=localStorage.getItem(key);if(raw!==null)settings.setItem(key,raw);}
+ await flushSettings();
 }
-window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden' && pending.size) void flushSettings().catch(()=>{});});
+window.addEventListener('online',schedule);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&pending.size&&isOnline())void flushSettings().catch(()=>{});});

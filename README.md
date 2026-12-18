@@ -82,7 +82,7 @@ src/
 └── styles.css
 ```
 
-All calculations run in the browser. Inputs are persisted to `localStorage` per tool.
+All calculations run in the browser. With Firebase configured, calculator settings and historical datasets sync to Firestore, with account-scoped local caching. Without Firebase, the tools run locally. See `FIREBASE_SETUP.md` for account and offline behavior.
 
 ---
 
@@ -101,5 +101,5 @@ All calculations run in the browser. Inputs are persisted to `localStorage` per 
 ## Notes
 
 - Dark theme by default.
-- No backend or API keys required.
-- Historical data is static and embedded under `src/data/`.
+- Firebase is optional for local use. Google sign-in and cloud persistence require Firebase configuration.
+- Historical market data uses Firestore when initialized; bundled data is available as a labelled fallback.
