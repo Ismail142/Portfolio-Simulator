@@ -1,3 +1,4 @@
+import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -112,6 +113,7 @@ const CustomTooltip = ({
 const CG_STORAGE_KEY = "compound-growth-inputs";
 
 export default function CompoundGrowth() {
+  const calculationUpdated = useCalculationFeedback();
   const [draftPrincipal, setDraftPrincipal] = useState<number | "">(10000);
   const [draftRate, setDraftRate] = useState<number | "">(8);
   const [draftContribution, setDraftContribution] = useState<number | "">(500);
@@ -222,6 +224,7 @@ export default function CompoundGrowth() {
         /* storage may be unavailable */
       }
     }
+    calculationUpdated();
   };
 
   const growthData = useMemo(() => {

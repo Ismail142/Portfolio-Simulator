@@ -1,3 +1,4 @@
+import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -110,6 +111,7 @@ function ChartTooltip({ active, payload, label }: any) {
 }
 
 export default function RequiredCapital() {
+  const calculationUpdated = useCalculationFeedback();
   const [draftWithdrawal, setDraftWithdrawal] = useState<number | "">(2500);
   const [draftReturn, setDraftReturn] = useState<number | "">(7);
   const [draftYears, setDraftYears] = useState<number | "">("");
@@ -126,7 +128,7 @@ export default function RequiredCapital() {
       const saved = JSON.parse(raw) as {
         monthlyWithdrawal?: number;
         annualReturn?: number;
-        years?: number | null;
+        years?: number | "" | null;
       };
       const w = Math.max(0, Number(saved.monthlyWithdrawal) || 0);
       const r = Number(saved.annualReturn) ?? 7;
@@ -165,6 +167,7 @@ export default function RequiredCapital() {
     } catch {
       /* ignore */
     }
+    calculationUpdated();
   };
 
   const result = useMemo(

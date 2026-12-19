@@ -1,3 +1,4 @@
+import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -132,6 +133,7 @@ export default function UsdGhsReturns({
   marketLabel = "USD/GHS",
   description,
 }: MarketReturnsProps = {}) {
+  const calculationUpdated = useCalculationFeedback();
   const YEARS = useMemo(() => Object.keys(returnsByYear).map(Number).sort((a, b) => a - b), [returnsByYear]);
   const MIN_YEAR = YEARS[0];
   const MAX_YEAR = YEARS[YEARS.length - 1];
@@ -277,6 +279,7 @@ export default function UsdGhsReturns({
     } catch {
       /* ignore */
     }
+    calculationUpdated();
   };
 
   const windowLabel = `${duration}-YR`;
@@ -636,8 +639,9 @@ export default function UsdGhsReturns({
               data={cagrSeries}
               margin={{ top: 10, right: 16, bottom: 0, left: 0 }}
               onClick={(state) => {
-                if (state?.activePayload?.[0]?.payload?.start) {
-                  setSelectedStart(state.activePayload[0].payload.start as number);
+                const start = Number(state.activeLabel);
+                if (state.isTooltipActive && cagrSeries.some(point => point.start === start)) {
+                  setSelectedStart(start);
                 }
               }}
             >

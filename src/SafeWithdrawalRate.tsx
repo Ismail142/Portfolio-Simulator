@@ -1,3 +1,4 @@
+import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
 import { RETURNS } from "./data/historicalReturns";
@@ -123,6 +124,7 @@ function loadInputs(): SavedInputs {
 }
 
 export default function SafeWithdrawalRate() {
+  const calculationUpdated = useCalculationFeedback();
   // Restore before the first render so the persistence effect never saves
   // default values over existing inputs during Strict Mode initialization.
   const [initialInputs] = useState(loadInputs);
@@ -149,6 +151,7 @@ export default function SafeWithdrawalRate() {
     setApplied({ duration: draftDuration, selectedRate: draftSelectedRate,
       minimumSuccessRate: draftMinimumSuccessRate, startingAmount, startingAmountGHS,
       exchangeRate, lastEdited });
+    calculationUpdated();
   };
 
   // Save only applied inputs so restored results match the last calculation.

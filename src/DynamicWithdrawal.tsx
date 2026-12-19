@@ -1,3 +1,4 @@
+import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -183,6 +184,7 @@ const MultiTooltip = ({
 };
 
 export default function DynamicWithdrawal() {
+  const calculationUpdated = useCalculationFeedback();
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
   const [draftPortfolioGHS, setDraftPortfolioGHS] = useState<number | "">("");
   const [draftExchangeRate, setDraftExchangeRate] = useState<number | "">(15);
@@ -316,6 +318,7 @@ export default function DynamicWithdrawal() {
     } catch {
       /* ignore */
     }
+    calculationUpdated();
   };
 
   const allSims = useMemo(

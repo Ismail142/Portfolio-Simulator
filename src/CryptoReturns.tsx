@@ -1,3 +1,4 @@
+import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -129,6 +130,7 @@ function buildBins(returns: number[]) {
 }
 
 export default function CryptoReturns() {
+  const calculationUpdated = useCalculationFeedback();
 
   // Scroll full-history charts to the current (most recent) year on mount
   useEffect(() => {
@@ -260,6 +262,7 @@ export default function CryptoReturns() {
     } catch {
       /* ignore */
     }
+    calculationUpdated();
   };
 
   const windowLabel = `${duration}-YR`;
@@ -618,8 +621,9 @@ export default function CryptoReturns() {
               data={cagrSeries}
               margin={{ top: 10, right: 16, bottom: 0, left: 0 }}
               onClick={(state) => {
-                if (state?.activePayload?.[0]?.payload?.start) {
-                  setSelectedStart(state.activePayload[0].payload.start as number);
+                const start = Number(state.activeLabel);
+                if (state.isTooltipActive && cagrSeries.some(point => point.start === start)) {
+                  setSelectedStart(start);
                 }
               }}
             >

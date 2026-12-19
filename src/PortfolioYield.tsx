@@ -1,3 +1,4 @@
+import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useRef, useState } from "react";
 import { WITHDRAWAL_RATES as YIELD_RATES, RATE_COLORS } from "./data/rates";
@@ -41,6 +42,7 @@ type Calculated = {
 };
 
 export default function PortfolioYield() {
+  const calculationUpdated = useCalculationFeedback();
   const [portfolioUSD, setPortfolioUSD] = useState<number | "">(50000);
   const [portfolioGHS, setPortfolioGHS] = useState<number | "">("");
   const [rate, setRate] = useState<number | "">(15);
@@ -127,6 +129,7 @@ export default function PortfolioYield() {
     const next: Calculated = { usd: draftUSD!, ghs: draftGHS, rate: draftRate };
     setCalculated(next);
     saveToStorage(portfolioUSD, portfolioGHS, rate, lastEdited.current, next);
+    calculationUpdated();
   };
 
   const targetGHS = typeof withdrawalTargetGHS === "number" && withdrawalTargetGHS > 0 ? withdrawalTargetGHS : null;

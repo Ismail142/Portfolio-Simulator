@@ -1,3 +1,4 @@
+import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -153,6 +154,7 @@ function ChartTooltip({ active, payload, label }: any) {
 }
 
 export default function PortfolioLongevity() {
+  const calculationUpdated = useCalculationFeedback();
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
   const [draftReturn, setDraftReturn] = useState<number | "">(7);
   const [draftWithdrawal, setDraftWithdrawal] = useState<number | "">(2500);
@@ -221,6 +223,7 @@ export default function PortfolioLongevity() {
     } catch {
       /* ignore */
     }
+    calculationUpdated();
   };
 
   const result = useMemo(

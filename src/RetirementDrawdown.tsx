@@ -1,3 +1,4 @@
+import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -102,6 +103,7 @@ const CustomTooltip = ({
 };
 
 export default function RetirementDrawdown() {
+  const calculationUpdated = useCalculationFeedback();
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
   const [draftPortfolioGHS, setDraftPortfolioGHS] = useState<number | "">("");
   const [draftExchangeRate, setDraftExchangeRate] = useState<number | "">(15);
@@ -205,6 +207,7 @@ export default function RetirementDrawdown() {
         exchangeRate: er, portfolioGHS: ghsVal,
       }));
     } catch { /* ignore */ }
+    calculationUpdated();
   };
 
   const months = Math.max(0, (lifeExpectancy - age) * 12);

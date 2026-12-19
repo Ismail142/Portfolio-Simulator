@@ -1,18 +1,20 @@
-import AdminReturns from "./AdminReturns";
+import { PageErrorBoundary, ToolSkeleton } from "./Feedback";
 import { useSession, AccountMenu, ConnectionNotice } from "./CloudSession";
-import { useEffect, useRef, useState, type ComponentType } from "react";
-import PortfolioLongevity from "./PortfolioLongevity";
-import CompoundGrowth from "./CompoundGrowth";
-import RetirementDrawdown from "./RetirementDrawdown";
-import PortfolioYield from "./PortfolioYield";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 import DynamicWithdrawal from "./DynamicWithdrawal";
 import SafeWithdrawalRate from "./SafeWithdrawalRate";
 import SP500Returns from "./SP500Returns";
 import CryptoReturns from "./CryptoReturns";
-import UsdGhsReturns from "./UsdGhsReturns";
-import SP500GhsReturns from "./SP500GhsReturns";
-import RequiredCapital from "./RequiredCapital";
 import { freshnessSummary, DATA_FRESHNESS } from "./data/freshness";
+
+const AdminReturns = lazy(() => import("./AdminReturns"));
+const PortfolioLongevity = lazy(() => import("./PortfolioLongevity"));
+const CompoundGrowth = lazy(() => import("./CompoundGrowth"));
+const RetirementDrawdown = lazy(() => import("./RetirementDrawdown"));
+const PortfolioYield = lazy(() => import("./PortfolioYield"));
+const UsdGhsReturns = lazy(() => import("./UsdGhsReturns"));
+const SP500GhsReturns = lazy(() => import("./SP500GhsReturns"));
+const RequiredCapital = lazy(() => import("./RequiredCapital"));
 
 type PageId =
   | "portfolio-longevity"
@@ -638,7 +640,7 @@ export default function App() {
         </header>
 
         <div className="page-content page-enter" key={`${contentKey}-${visiblePage}-${(visiblePage === "admin-returns") ? 0 : revision}`}>
-          <ActivePage />
+          <PageErrorBoundary><Suspense fallback={<ToolSkeleton />}><ActivePage /></Suspense></PageErrorBoundary>
         </div>
       </main>
     </div>

@@ -1,3 +1,4 @@
+import { localStorageWarning } from '../Feedback';
 import { collection, doc, getDocsFromServer, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { cacheKey, readCache, writeCache, requireOnline, isOnline, withDeadline } from './connectivity';
@@ -10,6 +11,13 @@ let notify:(message:string)=>void=()=>{};
 let timer:ReturnType<typeof setTimeout>|undefined;
 let inflight:Promise<void>|null=null;
 let generation=0;
+let syncFailed=false;
+const listeners=new Set<()=>void>();
+export function subscribeSettings(listener:()=>void){listeners.add(listener);return ()=>{listeners.delete(listener);};}
+export function getSettingsStatus(): 'local'|'pending'|'syncing'|'synced'|'failed' {
+ return !uid?'local':syncFailed&&pending.size?'failed':inflight&&pending.size?'syncing':pending.size?'pending':'synced';
+}
+function publish(){listeners.forEach(listener=>listener());}
 const entries=(value:unknown):[string,string][]=>value&&typeof value==='object'?Object.entries(value).filter((e):e is [string,string]=>settingKeys.includes(e[0])&&typeof e[1]==='string'&&e[1].length<=100000):[];
 function cached(id:string) {
  const data=readCache(cacheKey(id,'settings')) as {values?:unknown;pending?:unknown}|null;
@@ -17,9 +25,10 @@ function cached(id:string) {
 }
 function persist() {
  if(!uid)return;
- if(!writeCache(cacheKey(uid,'settings'),{values:Object.fromEntries(values),pending:Object.fromEntries(pending)})) notify('Browser storage is unavailable. Unsynced settings may be lost if you close this page.');
+ if(!writeCache(cacheKey(uid,'settings'),{values:Object.fromEntries(values),pending:Object.fromEntries(pending)})){notify('Browser storage is unavailable. Unsynced settings may be lost if you close this page.');localStorageWarning();}
+ publish();
 }
-export function resetSettings(){generation++;uid=null;values=new Map();pending=new Map();clearTimeout(timer);inflight=null;}
+export function resetSettings(){generation++;uid=null;values=new Map();pending=new Map();clearTimeout(timer);inflight=null;syncFailed=false;publish();}
 function hydrate(id:string,data:Map<string,string>,onError:(message:string)=>void) {
  resetSettings();uid=id;notify=onError;values=data;pending=cached(id).pending;
  for(const [key,value] of pending) values.set(key,value);
@@ -53,20 +62,20 @@ export function flushSettings():Promise<void>{
   }
  })();
  // Retain the real in-flight operation even if the UI deadline expires.
- inflight=work;
- work.then(()=>{if(inflight===work)inflight=null;},()=>{if(inflight===work)inflight=null;});
- return withDeadline(work);
+ inflight=work;syncFailed=false;publish();
+ work.then(()=>{if(inflight===work){inflight=null;syncFailed=false;publish();}},()=>{if(inflight===work){inflight=null;syncFailed=true;publish();}});
+ return withDeadline(work).catch(error=>{if(generation===token&&pending.size){syncFailed=true;publish();}throw error;});
 }
 function schedule(){
  clearTimeout(timer);
- if(isOnline())timer=setTimeout(()=>{void flushSettings().catch(()=>notify('Settings are saved on this device but not yet confirmed in Firebase. Use Sync now to retry.'));},500);
+ if(isOnline())timer=setTimeout(()=>{const token=generation;void flushSettings().catch(()=>{if(token===generation&&pending.size){syncFailed=true;publish();}});},500);
 }
 export const settings={
  getItem(key:string):string|null{return uid?values.get(key)??null:localStorage.getItem(key);},
  setItem(key:string,value:string){
-  if(!uid){localStorage.setItem(key,value);return;}
+  if(!uid){try{localStorage.setItem(key,value);}catch(error){localStorageWarning();throw error;}return;}
   if(!settingKeys.includes(key)||values.get(key)===value)return;
-  values.set(key,value);pending.set(key,value);persist();schedule();
+  values.set(key,value);pending.set(key,value);syncFailed=false;persist();schedule();
  }
 };
 export async function importLocalSettings(){
