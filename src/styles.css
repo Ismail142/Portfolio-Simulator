@@ -100,7 +100,7 @@
   --app-info: #00d4ff;
   --app-radius: 12px;
   --app-radius-sm: 8px;
-  --app-font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --app-font-ui: "Public Sans", system-ui, sans-serif;
   --app-font-display: var(--app-font-ui);
   --app-max: 1200px;
   --app-topbar-h: 60px;
@@ -745,21 +745,6 @@ tbody tr:last-child td {
 
 .page-currency-note { color: var(--app-text-muted); font-size: 11px; margin: 6px 0 0; }
 
-/* Locally hosted Inter — no external font requests. */
-@font-face {
-  font-family: "Inter";
-  src: url("./asset/fonts/Inter-Regular.woff") format("woff");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: url("./asset/fonts/Inter-Bold.woff") format("woff");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
 body { font-variant-numeric: tabular-nums lining-nums; }
 .stat-label, .section-title, .chart-title, .annual-heatmap h2 { font-weight: 700; }
 .stat-value, .slider-val, .calc-btn { font-weight: 700; }
