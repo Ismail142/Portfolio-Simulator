@@ -607,8 +607,7 @@ export default function App() {
               </label>
             ))}
           </nav>
-          <PreferenceControls />
-          <div className="topbar-account"><AccountMenu /></div>
+          <div className="topbar-account"><AccountMenu preferences={<PreferenceControls />} /></div>
           <button
             type="button"
             ref={menuTrigger}
@@ -665,7 +664,7 @@ export default function App() {
           </div>
           <h1 className="page-title">{meta.title}</h1>
           <p className="page-subtitle">{meta.subtitle}</p>
-          {meta.group === "Planners" && <p className="page-currency-note">{currency} · Assumed rate: 1 USD = {exchangeRate} GHS (Settings)</p>}
+          {meta.group === "Planners" && <p className="page-currency-note">Inputs: {currency} · Results: USD &amp; GHS · 1 USD = {exchangeRate} GHS (Profile settings)</p>}
           <div
             style={{
               marginTop: 14,

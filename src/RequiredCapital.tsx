@@ -1,4 +1,4 @@
-import { useMoney } from "./Preferences";
+import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
@@ -76,7 +76,6 @@ function requiredCapital(
 }
 
 function ChartTooltip({ active, payload, label }: any) {
-  const { fmtFull } = useMoney();
   if (!active || !payload?.length) return null;
   return (
     <div
@@ -93,14 +92,13 @@ function ChartTooltip({ active, payload, label }: any) {
         Year {Number(label).toFixed(1)}
       </div>
       <div style={{ color: "var(--legacy-00ff87)" }}>
-        Portfolio: {fmtFull(Number(payload[0].value))}
+        Portfolio: <MoneyPair value={Number(payload[0].value)} compact={false} />
       </div>
     </div>
   );
 }
 
 export default function RequiredCapital() {
-  const { fmt, fmtFull, currency, input, parse } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   const [draftWithdrawal, setDraftWithdrawal] = useState<number | "">(2500);
   const [draftReturn, setDraftReturn] = useState<number | "">(7);
@@ -165,10 +163,6 @@ export default function RequiredCapital() {
     [monthlyWithdrawal, annualReturn, years],
   );
 
-  const capitalLabel =
-    !isFinite(result.capital) || result.capital === Infinity
-      ? "∞"
-      : fmtFull(result.capital);
 
   const statusText = result.perpetual
     ? "Supports the withdrawal forever (principal preserved)"
@@ -198,7 +192,7 @@ export default function RequiredCapital() {
           margin-bottom: 6px;
         }
         .req-result-value {
-          font-size: 36px;
+          font-size: clamp(24px, 5vw, 36px);
           font-weight: 600;
           font-family: var(--app-font-ui);
           color: var(--legacy-00ff87);
@@ -246,22 +240,7 @@ export default function RequiredCapital() {
       `}</style>
 
       <div className="req-grid">
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            Desired monthly withdrawal ({currency})
-            <span className="slider-val">
-              {draftWithdrawal === "" ? "—" : fmtFull(Number(draftWithdrawal) || 0)}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={input(100)}
-            value={input(draftWithdrawal)}
-            onChange={(e) => setDraftWithdrawal(parse(e.target.value))}
-          />
-        </div>
+        <MoneyInput label="Desired monthly withdrawal" value={draftWithdrawal} onChange={setDraftWithdrawal} />
 
         <div className="stat-card slider-wrap">
           <div className="slider-label">
@@ -307,18 +286,18 @@ export default function RequiredCapital() {
 
       <div className="req-result">
         <div className="req-result-label">Required starting capital</div>
-        <div className="req-result-value">{capitalLabel}</div>
+        <div className="req-result-value">{Number.isFinite(result.capital) ? <MoneyPair value={result.capital} compact={false} /> : "∞"}</div>
         <div className="req-result-sub">{statusText}</div>
       </div>
 
       <div className="req-stats">
         <div className="req-stat">
           <div className="req-stat-label">Monthly withdrawal</div>
-          <div className="req-stat-value">{fmtFull(monthlyWithdrawal)}</div>
+          <div className="req-stat-value"><MoneyPair value={monthlyWithdrawal} compact={false} /></div>
         </div>
         <div className="req-stat">
           <div className="req-stat-label">Annual withdrawal</div>
-          <div className="req-stat-value">{fmtFull(monthlyWithdrawal * 12)}</div>
+          <div className="req-stat-value"><MoneyPair value={monthlyWithdrawal * 12} compact={false} /></div>
         </div>
         <div className="req-stat">
           <div className="req-stat-label">Expected return</div>
@@ -352,11 +331,10 @@ export default function RequiredCapital() {
                 tickFormatter={(v) => `${v}y`}
               />
               <YAxis
-                tick={{ fill: "color-mix(in srgb, var(--app-text) 40.0%, transparent)", fontSize: 11, fontFamily: "var(--app-font-ui)" }}
+                tick={<MoneyAxisTick />}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v) => fmt(v)}
-                width={64}
+              width={88} tickCount={5} minTickGap={14}
               />
               <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
               <Area

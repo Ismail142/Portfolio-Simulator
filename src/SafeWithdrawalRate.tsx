@@ -1,4 +1,5 @@
-import { useMoney, money } from "./Preferences";
+import { MoneyInput } from "./components/Money";
+import { useMoney } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
@@ -19,15 +20,6 @@ const SUCCESS_THRESHOLDS = [90, 95, 99, 100];
 const STORAGE_KEY = "swr-explorer-inputs";
 
 
-const fmtGHS = (n: number, er: number | null): string | null => {
-  if (!er || er <= 0) return null;
-  const v = n * er;
-  return v >= 1_000_000
-    ? `₵${(v / 1_000_000).toFixed(2)}M`
-    : v >= 1000
-      ? `₵${(v / 1000).toFixed(2)}K`
-      : `₵${v.toFixed(2)}`;
-};
 
 type PeriodResult = {
   startYear: number;
@@ -119,7 +111,7 @@ function loadInputs(): SavedInputs {
 }
 
 export default function SafeWithdrawalRate() {
-  const { fmt, other, currency, exchangeRate } = useMoney();
+  const { fmt, other, currency, exchangeRate, pairText } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   // Restore before the first render so the persistence effect never saves
   // default values over existing inputs during Strict Mode initialization.
@@ -130,23 +122,19 @@ export default function SafeWithdrawalRate() {
   const [startingAmount, setStartingAmount] = useState(initialInputs.startingAmount);
   const startingAmountGHS = startingAmount === "" ? "" : startingAmount * exchangeRate;
 
-  const [lastEdited, setLastEdited] = useState(initialInputs.lastEdited);
 
   // Keep results tied to the last explicit calculation, like the other planners.
   const [applied, setApplied] = useState<SavedInputs>(initialInputs);
   const { duration, selectedRate, minimumSuccessRate } = applied;
   const validDuration = isValidDuration(draftDuration);
-  const draftEr = typeof exchangeRate === "number" && exchangeRate > 0 ? exchangeRate : null;
   const isDirty = draftDuration !== duration || draftSelectedRate !== selectedRate ||
-    draftMinimumSuccessRate !== minimumSuccessRate || startingAmount !== applied.startingAmount ||
-    startingAmountGHS !== applied.startingAmountGHS || exchangeRate !== applied.exchangeRate ||
-    lastEdited !== applied.lastEdited;
+    draftMinimumSuccessRate !== minimumSuccessRate || startingAmount !== applied.startingAmount;
 
   const handleCalculate = () => {
     if (!isValidDuration(draftDuration)) return;
     setApplied({ duration: draftDuration, selectedRate: draftSelectedRate,
       minimumSuccessRate: draftMinimumSuccessRate, startingAmount, startingAmountGHS,
-      exchangeRate, lastEdited });
+      exchangeRate, lastEdited: currency === "GHS" ? "ghs" : "usd" });
     calculationUpdated();
   };
 
@@ -212,55 +200,7 @@ export default function SafeWithdrawalRate() {
         }}
       >
         <div className="swr-field-grid">
-        <div className="swr-field">
-          <label htmlFor="swr-usd" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17, display: "flex", justifyContent: "space-between", gap: 12 }}>
-            <span>STARTING PORTFOLIO (USD)</span>
-            <span style={{ color: "var(--legacy-00ff87)" }}>
-              {typeof startingAmount === "number" && startingAmount >= 0 ? money(startingAmount, "USD") : "—"}
-            </span>
-          </label>
-          <input
-            id="swr-usd"
-            className="num-input swr-number"
-            type="number"
-            min={0}
-            step={10000}
-            value={startingAmount === "" ? "" : startingAmount}
-            onChange={(e) => {
-              const v = e.target.value === "" ? "" : Number(e.target.value);
-              setStartingAmount(v);
-              setLastEdited("usd");
-            }}
-            style={{ color: "var(--legacy-00ff87)" }}
-          />
-        </div>
-
-        <div className="swr-field" style={{ order: currency === "GHS" ? -1 : 0 }}>
-          <label htmlFor="swr-ghs" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17, display: "flex", justifyContent: "space-between", gap: 12 }}>
-            <span>STARTING PORTFOLIO (GHS)</span>
-            <span style={{ color: "var(--legacy-00d4ff)" }}>
-              {typeof startingAmountGHS === "number" && startingAmountGHS >= 0
-                ? fmtGHS(startingAmountGHS, 1)
-                : "—"}
-            </span>
-          </label>
-          <input
-            id="swr-ghs"
-            className="num-input swr-number"
-            type="number"
-            min={0}
-            step={10000}
-            value={startingAmountGHS === "" ? "" : startingAmountGHS}
-            onChange={(e) => {
-              const v = e.target.value === "" ? "" : Number(e.target.value);
-              setLastEdited("ghs");
-              setStartingAmount(v === "" ? "" : v / exchangeRate);
-            }}
-            style={{ color: "var(--legacy-00d4ff)" }}
-          />
-        </div>
-
-
+        <MoneyInput label="Starting portfolio" value={startingAmount} onChange={setStartingAmount} bare />
 
         <div className="swr-field">
           <label htmlFor="swr-duration" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17 }}>
@@ -418,7 +358,7 @@ export default function SafeWithdrawalRate() {
           WITHDRAWAL RATE COMPARISON
         </h2>
         <p className="swr-help" style={{ margin: "0 0 14px" }}>
-          {duration}-year periods{startValue > 0 && ` · Starting portfolio: ${fmt(startValue)}`}.
+          {duration}-year periods{startValue > 0 && ` · Starting portfolio: ${pairText(startValue)}`}.
           Average monthly withdrawal across all historical periods (including unsuccessful periods).
           Annual withdrawals are expressed as a monthly equivalent.
         </p>
@@ -479,7 +419,7 @@ export default function SafeWithdrawalRate() {
         <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
           {detail.successes} successes · {detail.failures} failures out of {detail.total} historical
           periods
-          {startValue > 0 && ` · Starting amount: ${fmt(startValue)}`}
+          {startValue > 0 && ` · Starting amount: ${pairText(startValue)}`}
           <br />
           Average monthly withdrawal = total annual withdrawals ÷ {duration * 12} months; not actual monthly withdrawals.
         </p>

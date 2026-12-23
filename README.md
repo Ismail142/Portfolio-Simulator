@@ -100,8 +100,8 @@ All calculations run in the browser. Guest users save settings locally without s
 
 ## Notes
 
-- Dark, light and system themes are available in the header Settings menu.
-- Global currency preference (USD/GHS) and manual USD/GHS exchange-rate assumption apply to all planners. Existing monetary inputs/results remain internally in USD; switching currency or changing the assumption only converts displayed values. The initial rate of 15 is an editable example, not a live quote. It replaces previous per-tool exchange-rate assumptions.
+- Dark, light and system themes are available in the profile menu (including guest mode).
+- Each monetary input uses only the selected primary currency. Both USD and GHS appear in results, tables and monetary chart labels/tooltips, with the preferred currency shown first. The shared USD/GHS exchange-rate assumption converts the displayed values; existing calculator balances and calculations remain internally in USD (the yield calculator’s existing GHS goal remains denominated in GHS). The initial rate of 15 is an editable example, not a live quote. It replaces previous per-tool exchange-rate assumptions.
 - Full-history annual returns display as heatmaps, with the latest 10 available years initially shown. View All History reveals all available years.
 - Firebase is optional for local use. Google sign-in and cloud persistence require Firebase configuration.
 - Historical market data uses Firestore when initialized; bundled data is available as a labelled fallback.

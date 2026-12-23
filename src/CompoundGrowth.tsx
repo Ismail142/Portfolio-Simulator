@@ -1,3 +1,4 @@
+import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useMoney } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
@@ -70,7 +71,6 @@ const CustomTooltip = ({
   currentAge: number;
   withdrawalRate: number;
 }) => {
-  const { fmt } = useMoney();
   if (!active || !payload?.length) return null;
   const year = Number(label ?? 0);
   const futureAge = currentAge + year;
@@ -94,12 +94,12 @@ const CustomTooltip = ({
       </div>
       {payload.map((p, i) => (
         <div key={i} style={{ color: p.color, lineHeight: 1.7 }}>
-          {p.name}: {fmt(Number(p.value ?? 0))}
+          {p.name}: <MoneyPair value={Number(p.value ?? 0)} />
         </div>
       ))}
       {withdrawalRate > 0 && (
         <div style={{ color: "var(--legacy-ffbe0b)", lineHeight: 1.7, marginTop: 4 }}>
-          Monthly @ {withdrawalRate}%: {fmt(monthly)}
+          Monthly @ {withdrawalRate}%: <MoneyPair value={monthly} />
         </div>
       )}
     </div>
@@ -109,7 +109,7 @@ const CustomTooltip = ({
 const CG_STORAGE_KEY = "compound-growth-inputs";
 
 export default function CompoundGrowth() {
-  const { fmt, currency, input, parse } = useMoney();
+  const { pairText } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   const [draftPrincipal, setDraftPrincipal] = useState<number | "">(10000);
   const [draftRate, setDraftRate] = useState<number | "">(8);
@@ -246,20 +246,7 @@ export default function CompoundGrowth() {
           gap: 16,
         }}
       >
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Starting Amount ({currency})</span>
-            <span className="slider-val">{fmt(Number(draftPrincipal) || 0)}</span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={input(1000)}
-            value={input(draftPrincipal)}
-            onChange={(e) => setDraftPrincipal(parse(e.target.value))}
-          />
-        </div>
+        <MoneyInput label="Starting amount" value={draftPrincipal} onChange={setDraftPrincipal} />
 
         <div className="stat-card slider-wrap">
           <div className="slider-label">
@@ -276,20 +263,7 @@ export default function CompoundGrowth() {
           />
         </div>
 
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Contribution ({draftFreqInfo.label}) ({currency})</span>
-            <span className="slider-val">{fmt(Number(draftContribution) || 0)}</span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={input(50)}
-            value={input(draftContribution)}
-            onChange={(e) => setDraftContribution(parse(e.target.value))}
-          />
-        </div>
+        <MoneyInput label={`Contribution (${draftFreqInfo.label})`} value={draftContribution} onChange={setDraftContribution} />
 
         <div className="stat-card slider-wrap">
           <div className="slider-label">
@@ -380,7 +354,7 @@ export default function CompoundGrowth() {
             <h2 className="section-title">GROWTH MILESTONES</h2>
             <p style={{ color: "var(--legacy-666)", fontSize: 12, marginTop: -8, marginBottom: 16 }}>
               Portfolio value at ages divisible by 10 · starting age {age} · ending age {age + years} ·{" "}
-              {freqInfo.label.toLowerCase()} contributions of {fmt(contribution)} · {rate}% annual
+              {freqInfo.label.toLowerCase()} contributions of {pairText(contribution)} · {rate}% annual
               rate
               {withdrawalRate > 0 ? ` · ${withdrawalRate}% withdrawal` : ""}
             </p>
@@ -414,7 +388,7 @@ export default function CompoundGrowth() {
                         lineHeight: 1,
                       }}
                     >
-                      {fmt(m.value)}
+                      <MoneyPair value={m.value} />
                     </div>
                     <div
                       style={{
@@ -431,11 +405,11 @@ export default function CompoundGrowth() {
                     <div style={{ fontSize: 11, color: "var(--legacy-555)", lineHeight: 1.8 }}>
                       <div>
                         Invested:{" "}
-                        <span style={{ color: "var(--legacy-aaa)" }}>{fmt(m.contributed)}</span>
+                        <span style={{ color: "var(--legacy-aaa)" }}><MoneyPair value={m.contributed} /></span>
                       </div>
                       <div>
                         Growth:{" "}
-                        <span style={{ color: "var(--legacy-00ff87)" }}>+{fmt(Math.max(0, m.interest))}</span>
+                        <span style={{ color: "var(--legacy-00ff87)" }}><MoneyPair value={Math.max(0, m.interest)} signed /></span>
                       </div>
                       <div>
                         Return:{" "}
@@ -448,7 +422,7 @@ export default function CompoundGrowth() {
                       {withdrawalRate > 0 && (
                         <div>
                           Monthly @ {withdrawalRate}%:{" "}
-                          <span style={{ color: "var(--legacy-ffbe0b)" }}>{fmt(m.monthly)}</span>
+                          <span style={{ color: "var(--legacy-ffbe0b)" }}><MoneyPair value={m.monthly} /></span>
                         </div>
                       )}
                     </div>
@@ -472,9 +446,9 @@ export default function CompoundGrowth() {
                   />
                   <YAxis
                     stroke="var(--legacy-555)"
-                    tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
-                    tickFormatter={(v) => fmt(Number(v))}
-                  />
+                    tick={<MoneyAxisTick />}
+                  width={88} tickCount={5} minTickGap={14}
+              />
                   <Tooltip
                     position={{ y: 10 }}
                     content={
@@ -554,15 +528,14 @@ export default function CompoundGrowth() {
                             {d.year === 0 ? "Start" : `Year ${d.year}${isCustom ? " ★" : ""}`}
                           </td>
                           <td style={{ color: "var(--legacy-00d4ff)" }}>{futureAge}</td>
-                          <td style={{ color: "var(--legacy-00ff87)" }}>{fmt(d.value)}</td>
-                          <td style={{ color: "var(--legacy-aaa)" }}>{fmt(d.contributed)}</td>
+                          <td style={{ color: "var(--legacy-00ff87)" }}><MoneyPair value={d.value} /></td>
+                          <td style={{ color: "var(--legacy-aaa)" }}><MoneyPair value={d.contributed} /></td>
                           <td style={{ color: interest >= 0 ? "var(--legacy-00ff87)" : "var(--legacy-ff6b6b)" }}>
-                            {interest >= 0 ? "+" : ""}
-                            {fmt(interest)}
+                            <MoneyPair value={interest} signed />
                           </td>
                           <td style={{ color: "var(--legacy-ffbe0b)" }}>{pct}%</td>
                           {withdrawalRate > 0 && (
-                            <td style={{ color: "var(--legacy-ffbe0b)" }}>{fmt(monthly)}</td>
+                            <td style={{ color: "var(--legacy-ffbe0b)" }}><MoneyPair value={monthly} /></td>
                           )}
                         </tr>
                       );

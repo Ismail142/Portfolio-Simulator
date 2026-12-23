@@ -1,4 +1,5 @@
-import { useMoney, money } from "./Preferences";
+import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
+import { useMoney } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
@@ -69,7 +70,6 @@ const CustomTooltip = ({
   label?: number | string;
   currentAge: number;
 }) => {
-  const { fmt } = useMoney();
   if (!active || !payload?.length) return null;
   const age = currentAge + Number(label ?? 0);
   return (
@@ -86,17 +86,15 @@ const CustomTooltip = ({
       <div style={{ color: "var(--legacy-888)", marginBottom: 4, fontSize: 11, letterSpacing: 0.35 }}>
         YEAR {label} · AGE {age}
       </div>
-      <div style={{ color: "var(--legacy-00d4ff)" }}>Balance: {fmt(Number(payload[0]?.value ?? 0))}</div>
+      <div style={{ color: "var(--legacy-00d4ff)" }}>Balance: <MoneyPair value={Number(payload[0]?.value ?? 0)} /></div>
     </div>
   );
 };
 
 export default function RetirementDrawdown() {
-  const { fmt, fmtFull: fmtExact, other, currency, exchangeRate, input, parse } = useMoney();
+  const { fmt, fmtFull: fmtExact, other, exchangeRate, pairText } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
-  const draftPortfolioGHS = draftPortfolio === "" ? "" : draftPortfolio * exchangeRate;
-  const draftExchangeRate = exchangeRate;
   const [draftRate, setDraftRate] = useState<number | "">(6);
   const [draftAge, setDraftAge] = useState<number | "">(65);
   const [draftLifeExpectancy, setDraftLifeExpectancy] = useState<number | "">(90);
@@ -142,17 +140,7 @@ export default function RetirementDrawdown() {
     Number(draftLifeExpectancy) !== lifeExpectancy ||
     Number(draftContribution) !== contribution;
 
-  const handleUSDPortfolioChange = (val: string) => {
-    const n = val === "" ? "" : +val;
-    setDraftPortfolio(n);
-  };
 
-  const handleGHSPortfolioChange = (val: string) => {
-    const n = val === "" ? "" : +val;
-
-    const er = typeof draftExchangeRate === "number" && draftExchangeRate > 0 ? draftExchangeRate : null;
-    setDraftPortfolio(typeof n === "number" && er ? n / er : "");
-  };
 
 
   const handleCalculate = () => {
@@ -161,7 +149,7 @@ export default function RetirementDrawdown() {
     const a = Math.max(1, Math.floor(Number(draftAge) || 1));
     const le = Math.max(a + 1, Math.floor(Number(draftLifeExpectancy) || a + 1));
     const c = Math.max(0, Number(draftContribution) || 0);
-    const er = typeof draftExchangeRate === "number" && draftExchangeRate > 0 ? draftExchangeRate : null;
+    const er = exchangeRate;
     const ghsVal = p * exchangeRate;
     setDraftPortfolio(p); setDraftRate(r); setDraftAge(a);
     setDraftLifeExpectancy(le); setDraftContribution(c);
@@ -208,44 +196,7 @@ export default function RetirementDrawdown() {
           gap: 16,
         }}
       >
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Current Portfolio (USD)</span>
-            <span className="slider-val">{money(Number(draftPortfolio) || 0, "USD")}</span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={1}
-            step={10000}
-            value={draftPortfolio}
-            onChange={(e) => handleUSDPortfolioChange(e.target.value)}
-          />
-        </div>
-
-        <div className="stat-card slider-wrap" style={{ order: currency === "GHS" ? -1 : 0 }}>
-          <div className="slider-label">
-            <span>Current Portfolio (GHS)</span>
-            <span className="slider-val">
-              {typeof draftPortfolioGHS === "number" && draftPortfolioGHS > 0
-                ? `₵${draftPortfolioGHS.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                : typeof draftPortfolio === "number" && typeof draftExchangeRate === "number" && draftExchangeRate > 0
-                ? `₵${(draftPortfolio * draftExchangeRate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                : "—"}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={1}
-            step={10000}
-            placeholder="e.g. 7500000"
-            value={typeof draftPortfolioGHS === "number" && draftPortfolioGHS > 0
-              ? parseFloat(draftPortfolioGHS.toFixed(2))
-              : ""}
-            onChange={(e) => handleGHSPortfolioChange(e.target.value)}
-          />
-        </div>
+        <MoneyInput label="Current portfolio" value={draftPortfolio} onChange={setDraftPortfolio} minUSD={1} />
 
 
 
@@ -296,20 +247,7 @@ export default function RetirementDrawdown() {
           />
         </div>
 
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Monthly Contribution ({currency})</span>
-            <span className="slider-val">{fmt(Number(draftContribution) || 0)}</span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={100}
-            value={input(draftContribution)}
-            onChange={(e) => setDraftContribution(parse(e.target.value))}
-          />
-        </div>
+        <MoneyInput label="Monthly contribution" value={draftContribution} onChange={setDraftContribution} />
       </div>
 
       <div className="calc-bar">
@@ -329,8 +267,8 @@ export default function RetirementDrawdown() {
           <div className="section">
             <h2 className="section-title">RETIREMENT DRAWDOWN RESULTS</h2>
             <p style={{ color: "var(--legacy-666)", fontSize: 12, marginTop: -8, marginBottom: 20 }}>
-              Exact monthly withdrawal to reach {money(0, currency)} at age {lifeExpectancy} · {years}-year horizon ·{" "}
-              {rate}% annual return{contribution > 0 ? ` · +${fmt(contribution)}/mo contribution` : ""}
+              Exact monthly withdrawal to reach {pairText(0,false)} at age {lifeExpectancy} · {years}-year horizon ·{" "}
+              {rate}% annual return{contribution > 0 ? ` · +${pairText(contribution)}/mo contribution` : ""}
             </p>
 
             <div
@@ -370,7 +308,7 @@ export default function RetirementDrawdown() {
                   label: "NET FROM PORTFOLIO",
                   value: fmt(netDrawdown),
                   ghsValue: other(netDrawdown, false) + " net",
-                  sub: `After ${fmt(lifetimeContributed)} contributed`,
+                  sub: `After ${pairText(lifetimeContributed)} contributed`,
                   color: "var(--legacy-ff6b6b)",
                   big: false,
                 },
@@ -411,7 +349,7 @@ export default function RetirementDrawdown() {
           <div className="section">
             <h2 className="section-title">PORTFOLIO BALANCE DECAY</h2>
             <p style={{ color: "var(--legacy-666)", fontSize: 12, marginTop: -8, marginBottom: 14 }}>
-              Balance declines to exactly {money(0, currency)} at age {lifeExpectancy}
+              Balance declines to exactly {pairText(0,false)} at age {lifeExpectancy}
             </p>
             <div style={{ width: "100%", height: 360 }}>
               <ResponsiveContainer>
@@ -432,9 +370,9 @@ export default function RetirementDrawdown() {
                   />
                   <YAxis
                     stroke="var(--legacy-555)"
-                    tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
-                    tickFormatter={(v) => fmt(Number(v))}
-                  />
+                    tick={<MoneyAxisTick />}
+                  width={88} tickCount={5} minTickGap={14}
+              />
                   <Tooltip
                     position={{ y: 10 }}
                     content={
@@ -493,10 +431,10 @@ export default function RetirementDrawdown() {
                             fontWeight: 500,
                           }}
                         >
-                          {fmt(d.balance)}
+                          <MoneyPair value={d.balance} />
                         </td>
                         <td style={{ color: "var(--legacy-666)" }}>
-                          {d.year === 0 ? "—" : fmt(Math.max(0, annualWd))}
+                          {d.year === 0 ? "—" : <MoneyPair value={Math.max(0, annualWd)} />}
                         </td>
                         <td>
                           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

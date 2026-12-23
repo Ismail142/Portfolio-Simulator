@@ -1,3 +1,4 @@
+import { MoneyPair, MoneyInput } from "./components/Money";
 import { useMoney } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
@@ -13,21 +14,7 @@ function pctColor(p: number) {
   return "var(--legacy-ff6b6b)";
 }
 
-function fmtUSD(n: number) {
-  return n >= 1_000_000
-    ? `$${(n / 1_000_000).toFixed(2)}M`
-    : n >= 1_000
-    ? `$${(n / 1_000).toFixed(2)}K`
-    : `$${n.toFixed(2)}`;
-}
 
-function fmtGHS(n: number) {
-  return n >= 1_000_000
-    ? `₵${(n / 1_000_000).toFixed(2)}M`
-    : n >= 1_000
-    ? `₵${(n / 1_000).toFixed(2)}K`
-    : `₵${n.toFixed(2)}`;
-}
 
 function fmtFull(n: number, currency: "USD" | "GHS") {
   const sym = currency === "USD" ? "$" : "₵";
@@ -78,26 +65,11 @@ export default function PortfolioYield() {
     } catch { /* ignore */ }
   };
 
-  const handleUSDChange = (val: string) => {
-    const n = val === "" ? "" : parseFloat(val);
-    setPortfolioUSD(n);
-    lastEdited.current = "usd";
-    const r = typeof rate === "number" && rate > 0 ? rate : null;
-    const ghsVal = typeof n === "number" && r ? n * r : "";
-
-    saveToStorage(n, ghsVal, rate, "usd");
+  const handlePortfolioChange = (usd: number | "") => {
+    setPortfolioUSD(usd);
+    lastEdited.current = currency === "GHS" ? "ghs" : "usd";
+    saveToStorage(usd, usd === "" ? "" : usd * rate, rate, lastEdited.current);
   };
-
-  const handleGHSChange = (val: string) => {
-    const n = val === "" ? "" : parseFloat(val);
-
-    lastEdited.current = "ghs";
-    const r = typeof rate === "number" && rate > 0 ? rate : null;
-    const usdVal = typeof n === "number" && r ? n / r : "";
-    setPortfolioUSD(usdVal);
-    saveToStorage(usdVal, n, rate, "ghs");
-  };
-
 
   const draftUSD = typeof portfolioUSD === "number" && portfolioUSD > 0 ? portfolioUSD : null;
   const draftGHS = typeof portfolioGHS === "number" && portfolioGHS > 0 ? portfolioGHS : null;
@@ -131,14 +103,12 @@ export default function PortfolioYield() {
 
   const calcGHSDisplay = calculated ? calculated.usd * rate : null;
 
-  const draftGHSDisplay =
-    draftGHS ?? (draftUSD && draftRate ? draftUSD * draftRate : null);
 
   return (
     <>
       <style>{`
         .yield-input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-        .yield-sub { font-size: 11px; color: var(--legacy-555); letter-spacing: 0.35px; margin-top: 2px; }
+
         .yield-table td { text-align: right; }
         .yield-table td:first-child { text-align: left; position: sticky; left: 0; background: var(--legacy-0a0a14); z-index: 1; }
         .yield-table th { text-align: right; }
@@ -157,68 +127,15 @@ export default function PortfolioYield() {
 
       {/* Input cards */}
       <div className="yield-input-grid" style={{ marginBottom: 0 }}>
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Portfolio Value (USD)</span>
-            <span className="slider-val">
-              {draftUSD !== null ? fmtUSD(draftUSD) : "—"}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={1000}
-            placeholder="50000"
-            value={typeof portfolioUSD === "number" ? parseFloat(portfolioUSD.toFixed(4)) : ""}
-            onChange={(e) => handleUSDChange(e.target.value)}
-          />
-          <div className="yield-sub">US DOLLARS · editing updates GHS</div>
-        </div>
+        <MoneyInput label="Portfolio value" value={portfolioUSD} onChange={handlePortfolioChange} />
 
-        <div className="stat-card slider-wrap" style={{ order: currency === "GHS" ? -1 : 0 }}>
-          <div className="slider-label">
-            <span>Portfolio Value (GHS)</span>
-            <span className="slider-val">
-              {draftGHSDisplay !== null ? fmtGHS(draftGHSDisplay) : "—"}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={100}
-            placeholder="750000"
-            value={typeof portfolioGHS === "number" ? parseFloat(portfolioGHS.toFixed(4)) : ""}
-            onChange={(e) => handleGHSChange(e.target.value)}
-          />
-          <div className="yield-sub">GHANAIAN CEDI · editing updates USD</div>
-        </div>
-
-
-
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Withdrawal Target (GHS)</span>
-            <span className="slider-val">
-              {targetGHS !== null ? fmtGHS(targetGHS) : "—"}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={100}
-            placeholder="optional"
-            value={typeof withdrawalTargetGHS === "number" ? withdrawalTargetGHS : ""}
-            onChange={(e) => {
-              const n = e.target.value === "" ? "" : parseFloat(e.target.value);
-              setWithdrawalTargetGHS(n);
-              saveToStorage(portfolioUSD, portfolioGHS, rate, lastEdited.current, undefined, n);
-            }}
-          />
-          <div className="yield-sub">MONTHLY GHS GOAL · shows % coverage per rate</div>
-        </div>
+        <MoneyInput label="Monthly withdrawal target" optional
+          value={withdrawalTargetGHS === "" ? "" : withdrawalTargetGHS / rate}
+          onChange={usd => {
+            const target = usd === "" ? "" : usd * rate;
+            setWithdrawalTargetGHS(target);
+            saveToStorage(portfolioUSD, portfolioGHS, rate, lastEdited.current, undefined, target);
+          }} />
       </div>
 
       {/* Calculate button row */}
@@ -246,7 +163,7 @@ export default function PortfolioYield() {
                   <th>RATE</th>
                   <th>MONTHLY ({currency})</th>
                   <th>MONTHLY ({currency === "USD" ? "GHS" : "USD"})</th>
-                  <th>ANNUAL ({currency})</th>
+                  <th>ANNUAL (USD &amp; GHS)</th>
                 </tr>
               </thead>
               <tbody>
@@ -286,8 +203,7 @@ export default function PortfolioYield() {
                       ) : <span style={{ color: "var(--legacy-444)" }}>—</span>}
                     </td>
                     <td>
-                      <div className="yield-cell-main">{fmt(annualUSD)}</div>
-                      <div className="yield-cell-sub">{preferredFull(annualUSD)}/yr</div>
+                      <div className="yield-cell-main"><MoneyPair value={annualUSD} compact={false} suffix="/yr" /></div>
                     </td>
                   </tr>
                 ))}

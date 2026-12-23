@@ -1,4 +1,5 @@
-import { useMoney, money } from "./Preferences";
+import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
+import { useMoney } from "./Preferences";
 import AnnualReturnsHeatmap from "./components/AnnualReturnsHeatmap";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
@@ -64,15 +65,6 @@ let FULL_BINS = buildBins(ALL_RETURNS);
 
 
 
-const fmtGHS = (n: number, er: number | null): string | null => {
-  if (!er) return null;
-  const v = n * er;
-  return v >= 1_000_000
-    ? `₵${(v / 1_000_000).toFixed(2)}M`
-    : v >= 1000
-      ? `₵${(v / 1000).toFixed(2)}K`
-      : `₵${v.toFixed(2)}`;
-};
 
 type SimYear = {
   year: number;
@@ -125,16 +117,13 @@ const MultiTooltip = ({
   active,
   payload,
   label,
-  exchangeRate,
   allSims,
 }: {
   active?: boolean;
   payload?: { name?: string; value?: number; color?: string }[];
   label?: number | string;
-  exchangeRate: number | null;
   allSims: { rate: number; data: SimYear[] }[];
 }) => {
-  const { fmt, other } = useMoney();
   if (!active || !payload?.length) return null;
   const calYear = Number(label);
   return (
@@ -155,22 +144,15 @@ const MultiTooltip = ({
         const sim = allSims.find((s) => s.rate === rateNum);
         const row = sim?.data.find((d) => d.calendarYear === calYear);
         const monthlyUSD = row && row.year > 0 ? row.withdrawal / 12 : null;
-        const monthlyGHS = monthlyUSD && exchangeRate ? monthlyUSD * exchangeRate : null;
         const bal = Number(p.value ?? 0);
         return (
           <div key={i} style={{ color: p.color, lineHeight: 1.6, marginBottom: 6 }}>
             <div style={{ fontWeight: 600 }}>
-              {p.name} · {fmt(bal)}
+              {p.name} · <MoneyPair value={bal} />
             </div>
             {monthlyUSD !== null && (
               <div style={{ fontSize: 11, color: "var(--legacy-aaa)" }}>
-                Monthly: {fmt(monthlyUSD)}
-                {monthlyGHS !== null && (
-                  <span style={{ color: "var(--legacy-666)" }}>
-                    {" "}
-                    · {other(monthlyUSD, false)}/mo
-                  </span>
-                )}
+                Monthly: <MoneyPair value={monthlyUSD} suffix="/mo" />
               </div>
             )}
           </div>
@@ -181,11 +163,9 @@ const MultiTooltip = ({
 };
 
 export default function DynamicWithdrawal() {
-  const { fmt, other, currency, exchangeRate } = useMoney();
+  const { fmt, other, exchangeRate } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
-  const draftPortfolioGHS = draftPortfolio === "" ? "" : draftPortfolio * exchangeRate;
-  const draftExchangeRate = exchangeRate;
   const [draftStartYear, setDraftStartYear] = useState<number>(Math.max(MIN_YEAR, Math.min(MAX_YEAR, 2000)));
   const [draftDuration, setDraftDuration] = useState<number | "">(30);
 
@@ -231,18 +211,7 @@ export default function DynamicWithdrawal() {
   }, []);
 
 
-  const handleUSDChange = (val: string) => {
-    const n = val === "" ? "" : +val;
-    setDraftPortfolio(n);
-  };
 
-  const handleGHSChange = (val: string) => {
-    const n = val === "" ? "" : +val;
-
-    const er =
-      typeof draftExchangeRate === "number" && draftExchangeRate > 0 ? draftExchangeRate : null;
-    setDraftPortfolio(typeof n === "number" && er ? n / er : "");
-  };
 
 
   const draftDurationVal = draftDuration === "" ? null : Number(draftDuration);
@@ -253,8 +222,7 @@ export default function DynamicWithdrawal() {
 
   const handleCalculate = () => {
     const p = Math.max(1, Number(draftPortfolio) || 1);
-    const er =
-      typeof draftExchangeRate === "number" && draftExchangeRate > 0 ? draftExchangeRate : null;
+    const er = exchangeRate;
     const sy = draftStartYear;
     const dur = draftDuration === "" ? null : Math.max(1, Math.floor(Number(draftDuration)));
     const ghsVal = p * exchangeRate;
@@ -325,48 +293,7 @@ export default function DynamicWithdrawal() {
           gap: 16,
         }}
       >
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Portfolio Value (USD)</span>
-            <span className="slider-val">{money(Number(draftPortfolio) || 0, "USD")}</span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={1}
-            step={10000}
-            value={draftPortfolio}
-            onChange={(e) => handleUSDChange(e.target.value)}
-          />
-        </div>
-
-        <div className="stat-card slider-wrap" style={{ order: currency === "GHS" ? -1 : 0 }}>
-          <div className="slider-label">
-            <span>Portfolio Value (GHS)</span>
-            <span className="slider-val">
-              {typeof draftPortfolioGHS === "number" && draftPortfolioGHS > 0
-                ? (fmtGHS(draftPortfolioGHS, 1) ?? "—")
-                : typeof draftPortfolio === "number" &&
-                    typeof draftExchangeRate === "number" &&
-                    draftExchangeRate > 0
-                  ? (fmtGHS(draftPortfolio * draftExchangeRate, 1) ?? "—")
-                  : "—"}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={1}
-            step={10000}
-            placeholder="e.g. 7500000"
-            value={
-              typeof draftPortfolioGHS === "number" && draftPortfolioGHS > 0
-                ? parseFloat(draftPortfolioGHS.toFixed(2))
-                : ""
-            }
-            onChange={(e) => handleGHSChange(e.target.value)}
-          />
-        </div>
+        <MoneyInput label="Portfolio value" value={draftPortfolio} onChange={setDraftPortfolio} minUSD={1} />
 
 
 
@@ -866,12 +793,12 @@ export default function DynamicWithdrawal() {
                       />
                       <YAxis
                         stroke="var(--legacy-555)"
-                        tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
-                        tickFormatter={(v) => fmt(Number(v))}
-                      />
+                        tick={<MoneyAxisTick />}
+                      width={88} tickCount={5} minTickGap={14}
+              />
                       <Tooltip
                         position={{ y: 10 }}
-                        content={<MultiTooltip exchangeRate={exchangeRate} allSims={allSims} />}
+                        content={<MultiTooltip allSims={allSims} />}
                       />
                       <Legend
                         wrapperStyle={{
@@ -943,14 +870,11 @@ export default function DynamicWithdrawal() {
                       />
                       <YAxis
                         stroke="transparent"
-                        tick={{ fill: "var(--legacy-555)", fontSize: 11, fontFamily: "var(--app-font-ui)" }}
+                        tick={<MoneyAxisTick />}
                         tickLine={false}
                         axisLine={false}
-                        tickFormatter={(v) =>
-                          fmt(Number(v))
-                        }
-                        width={52}
-                      />
+                      width={88} tickCount={5} minTickGap={14}
+              />
                       <Tooltip
                         position={{ y: 10 }}
                         cursor={{ stroke: "var(--legacy-2a2a3a)", strokeWidth: 1 }}
@@ -981,7 +905,6 @@ export default function DynamicWithdrawal() {
                               </div>
                               {[...payload].reverse().map((p, i) => {
                                 const usd = Number(p.value ?? 0);
-                                const ghs = exchangeRate ? usd * exchangeRate : null;
                                 return (
                                   <div
                                     key={i}
@@ -994,16 +917,7 @@ export default function DynamicWithdrawal() {
                                     }}
                                   >
                                     <span style={{ opacity: 0.85 }}>{p.name}</span>
-                                    <span>
-                                      {fmt(usd)}/mo
-                                      {ghs !== null && (
-                                        <span
-                                          style={{ color: "var(--legacy-666)", fontSize: 10, marginLeft: 6 }}
-                                        >
-                                          {other(usd, false)}
-                                        </span>
-                                      )}
-                                    </span>
+                                    <MoneyPair value={usd} suffix="/mo" />
                                   </div>
                                 );
                               })}
@@ -1100,12 +1014,7 @@ export default function DynamicWithdrawal() {
                                       : "var(--legacy-ff6b6b)";
                               return (
                                 <td key={rate} style={{ color, fontWeight: 500 }}>
-                                  {fmt(val)}
-                                  {exchangeRate ? (
-                                    <span style={{ color: "var(--legacy-555)", fontSize: 10, marginLeft: 5 }}>
-                                      {other(val)}
-                                    </span>
-                                  ) : null}
+                                  <MoneyPair value={val} />
                                 </td>
                               );
                             })}

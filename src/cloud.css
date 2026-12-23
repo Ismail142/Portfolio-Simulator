@@ -27,3 +27,9 @@
 .account-sign-in:focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
 .account-sign-in:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:500px){.account-sign-in{padding:7px 9px;font-size:11px}}
+
+.account-popover{width:min(310px,calc(100vw - 24px));max-height:calc(100dvh - var(--app-topbar-h) - 18px);overflow-y:auto;overscroll-behavior:contain}
+.profile-actions{display:grid;gap:3px}
+.account-popover .profile-preferences button{border:1px solid var(--app-border-strong);background:var(--app-surface);color:var(--app-accent);text-align:center}
+.account-popover .account-sign-in{color:var(--app-accent);border:1px solid var(--app-border-strong);margin:4px 10px}
+@media(max-width:959px){.account-menu .account-popover{position:fixed;top:calc(var(--app-topbar-h) + 6px);right:12px;max-height:calc(100dvh - var(--app-topbar-h) - 18px)}}

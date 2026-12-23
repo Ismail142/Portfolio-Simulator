@@ -709,18 +709,27 @@ tbody tr:last-child td {
   --legacy-16121b: #fff4f5;
 }
 
-.preferences { position: relative; flex-shrink: 0; }
-.preferences summary { cursor: pointer; display: flex; align-items: center; gap: 6px; list-style: none; padding: 8px 10px; min-height: 36px; border: 1px solid var(--app-border-strong); border-radius: 8px; color: var(--app-text); background: var(--app-surface); font-size: 12px; }
-.preferences summary::-webkit-details-marker { display: none; }
-.preferences summary:focus-visible, .preferences select:focus-visible, .preferences input:focus-visible, .annual-heatmap button:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
-.preferences-panel { position: absolute; top: calc(100% + 8px); right: 0; width: min(285px, calc(100vw - 24px)); background: var(--app-surface); border: 1px solid var(--app-border-strong); border-radius: 12px; padding: 16px; box-shadow: 0 12px 40px #0003; display: grid; gap: 14px; z-index: 65; }
-.preferences label, .preferences form { display: grid; gap: 6px; font-size: 12px; color: var(--app-text-muted); }
-.preferences input, .preferences select { color: var(--app-text); width: 100%; min-width: 0; padding: 9px; border: 1px solid var(--app-border-strong); border-radius: 6px; background: var(--app-bg); font: inherit; }
-.preferences small { font-size: 11px; color: var(--app-text-muted); }
-.preferences button, .annual-heatmap button { border: 1px solid var(--app-border-strong); border-radius: 8px; color: var(--app-accent); background: var(--app-surface); padding: 8px 12px; min-height: 38px; font: inherit; font-size: 12px; cursor: pointer; }
-.preferences button:disabled { opacity: .5; cursor: default; }
-.preferences button:hover:not(:disabled), .annual-heatmap button:hover { background: var(--app-accent-dim); }
-@media(max-width: 959px) { .preferences summary span { display: none; } .preferences-panel { position: fixed; left: 12px; right: 12px; top: calc(var(--app-topbar-h) + 4px); width: auto; max-width: 360px; margin-left: auto; } }
+.profile-preferences { display: grid; gap: 12px; padding: 12px 10px; border-bottom: 1px solid var(--app-border); }
+.profile-preferences h2 { color: var(--app-text); font-size: 13px; font-weight: 700; }
+.profile-preferences label, .profile-preferences form { display: grid; gap: 6px; font-size: 12px; color: var(--app-text-muted); }
+.profile-preferences input, .profile-preferences select { color: var(--app-text); width: 100%; min-width: 0; padding: 9px; border: 1px solid var(--app-border-strong); border-radius: 6px; background: var(--app-bg); font: inherit; }
+.profile-preferences small { font-size: 11px; color: var(--app-text-muted); }
+.profile-preferences button, .annual-heatmap button { border: 1px solid var(--app-border-strong); border-radius: 8px; color: var(--app-accent); background: var(--app-surface); padding: 8px 12px; min-height: 38px; font: inherit; font-size: 12px; cursor: pointer; }
+.profile-preferences button:disabled { opacity: .5; cursor: default; }
+.profile-preferences button:hover:not(:disabled), .annual-heatmap button:hover { background: var(--app-accent-dim); }
+.profile-preferences select:focus-visible, .profile-preferences input:focus-visible, .annual-heatmap button:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.money-pair { display: inline-flex; flex-direction: column; align-items: stretch; max-width: 100%; min-width: 0; gap: 3px; line-height: 1.25; overflow-wrap: anywhere; vertical-align: middle; }
+.money-primary { color: inherit; }
+.money-secondary { font-size: max(10px, .65em); font-weight: 500; color: var(--app-text-muted); }
+.money-input { min-width: 0; }
+.money-input-label { display: grid; gap: 8px; min-width: 0; color: var(--app-text-muted); font-size: 12px; font-weight: 700; }
+.money-input-field { display: flex; align-items: center; gap: 8px; min-width: 0; position: relative; }
+.money-input-symbol { color: var(--app-text-muted); font-size: 15px; position: absolute; left: 12px; pointer-events: none; }
+.money-input-field .num-input { flex: 1; min-width: 0; padding-left: 32px; font-size: 16px; }
+.money-input-bare .money-input-label > span { display: flex; min-height: 36px; align-items: flex-end; line-height: 1.4; }
+.money-input-bare .num-input { min-height: 44px; }
+@media (max-width: 540px) { .money-input-bare .money-input-label > span { min-height: 0; } }
+.money-axis-tick { font-variant-numeric: tabular-nums; }
 .annual-heatmap { width: 100%; min-width: 0; background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 14px; padding: clamp(12px,2vw,20px); }
 .annual-heatmap h2 { font: 14px var(--app-font-display); letter-spacing: 0.7px; color: var(--app-text); margin: 0 0 6px; }
 .heatmap-summary { color: var(--app-text-muted); font-size: 12px; margin-bottom: 14px; }

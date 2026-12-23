@@ -131,7 +131,7 @@ export function CloudSession({children}:{children:ReactNode}) {
  return <Context.Provider value={session}>{children}</Context.Provider>;
 }
 
-export function AccountMenu(){
+export function AccountMenu({ preferences }: { preferences: ReactNode }){
  const {user,admin,online,cached,busy,sync,importSettings,logout,cloudEnabled,authReady,settingsReady,signIn}=useSession();
  const [open,setOpen]=useState(false);
  const syncStatus=useSyncExternalStore(subscribeSettings,getSettingsStatus,getSettingsStatus);
@@ -143,18 +143,27 @@ export function AccountMenu(){
   document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
   return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
  },[open]);
- if(!cloudEnabled)return <span className="account-local">Local mode</span>;
- if(!user)return <button type="button" className="account-sign-in" disabled={busy||!online||!authReady} title="Optional Google sign-in to sync your calculator settings" onClick={signIn}>{busy?<><Spinner /> Signing in…</>:'Sign in'}</button>;
- const name=user.displayName||user.email||'Account';
+ const name=user?.displayName||user?.email||'Guest';
+
  return <div className="account-menu" ref={ref}>
-  <button ref={trigger} className="account-trigger" aria-busy={busy} aria-label="Account settings" aria-expanded={open} aria-controls="account-popover" onClick={()=>setOpen(v=>!v)}>
-   <span className="account-avatar">{user.photoURL?<img src={user.photoURL} alt="" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display='none';}}/>:null}<span>{name.slice(0,1).toUpperCase()}</span></span>{busy||syncStatus==='syncing'?<Spinner />:<span className="account-chevron" aria-hidden>⌄</span>}
+  <button ref={trigger} className="account-trigger" aria-busy={busy} aria-label="Profile menu" aria-expanded={open} aria-controls="account-popover" onClick={()=>setOpen(v=>!v)}>
+   <span className="account-avatar">{user?.photoURL?<img src={user.photoURL} alt="" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display='none';}}/>:null}<span>{name.slice(0,1).toUpperCase()}</span></span>{busy||syncStatus==='syncing'?<Spinner />:<span className="account-chevron" aria-hidden>⌄</span>}
   </button>
   {open&&<section id="account-popover" className="account-popover" aria-label="Account">
-   <div className="account-identity"><strong>{name}</strong>{user.email&&user.email!==name&&<small>{user.email}</small>}{admin&&<span className="cloud-admin-badge">Admin</span>}<small className="ux-sync-text">{busy?<><Spinner /> Working…</>:!online?'Offline':cached?'Using cached history':'Signed in'}</small><small className="ux-sync-text" role="status">{syncStatus==='syncing'?<><Spinner /> Syncing settings…</>:syncStatus==='pending'?'Settings awaiting sync':syncStatus==='failed'?'Settings not confirmed · retry sync':!settingsReady?'Using device-cached settings · retry sync':syncStatus==='synced'?'Settings synced to Firebase':null}</small></div>
-   <button disabled={busy||!online} onClick={()=>{setOpen(false);sync();}}>Sync now</button>
-   <button disabled={busy||!online||!settingsReady} onClick={()=>{setOpen(false);importSettings();}}>Import local settings</button>
-   <button disabled={busy} onClick={()=>{setOpen(false);logout();}}>Sign out</button>
+   <div className="account-identity">
+    <strong>{name}</strong>
+    {user?.email&&user.email!==name&&<small>{user.email}</small>}
+    {admin&&<span className="cloud-admin-badge">Admin</span>}
+    <small className="ux-sync-text">{busy?<><Spinner /> Working…</>:user?(!online?'Offline':cached?'Using cached history':'Signed in'):cloudEnabled?'Guest · sign-in optional':'Guest · local mode'}</small>
+    {user&&<small className="ux-sync-text" role="status">{syncStatus==='syncing'?<><Spinner /> Syncing settings…</>:syncStatus==='pending'?'Settings awaiting sync':syncStatus==='failed'?'Settings not confirmed · retry sync':!settingsReady?'Using device-cached settings · retry sync':syncStatus==='synced'?'Settings synced to Firebase':null}</small>}
+   </div>
+   {preferences}
+   {user?<div className="profile-actions">
+    <button disabled={busy||!online} onClick={()=>{setOpen(false);sync();}}>Sync now</button>
+    <button disabled={busy||!online||!settingsReady} onClick={()=>{setOpen(false);importSettings();}}>Import local settings</button>
+    <button disabled={busy} onClick={()=>{setOpen(false);logout();}}>Sign out</button>
+   </div>:cloudEnabled&&<button type="button" className="account-sign-in" disabled={busy||!online||!authReady} onClick={()=>{setOpen(false);signIn();}}>Sign in with Google</button>}
+
   </section>}
  </div>;
 }

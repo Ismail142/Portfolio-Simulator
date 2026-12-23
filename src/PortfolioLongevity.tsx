@@ -1,4 +1,4 @@
-import { useMoney } from "./Preferences";
+import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
@@ -120,7 +120,6 @@ function simulateLongevity(
 }
 
 function ChartTooltip({ active, payload, label }: any) {
-  const { fmtFull } = useMoney();
   if (!active || !payload?.length) return null;
   const value = Number(payload[0].value);
   return (
@@ -138,14 +137,13 @@ function ChartTooltip({ active, payload, label }: any) {
         Age {Number(label).toFixed(0)}
       </div>
       <div style={{ color: "var(--legacy-00ff87)" }}>
-        Portfolio: {fmtFull(value)}
+        Portfolio: <MoneyPair value={value} compact={false} />
       </div>
     </div>
   );
 }
 
 export default function PortfolioLongevity() {
-  const { fmt, fmtFull, currency, input, parse } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
   const [draftReturn, setDraftReturn] = useState<number | "">(7);
@@ -346,6 +344,7 @@ export default function PortfolioLongevity() {
           margin-bottom: 28px;
         }
         .longevity-stat {
+          min-width: 0;
           background: color-mix(in srgb, var(--app-text) 3.0%, transparent);
           border: 1px solid color-mix(in srgb, var(--app-text) 8.0%, transparent);
           border-radius: 10px;
@@ -435,26 +434,9 @@ export default function PortfolioLongevity() {
         }
       `}</style>
 
-      <p style={{ color: "var(--legacy-888)", fontSize: 12, marginBottom: 12 }}>All amounts use your preferred currency ({currency}).</p>
+      
       <div className="longevity-grid">
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Starting Portfolio ({currency})</span>
-            <span className="slider-val">
-              {typeof draftPortfolio === "number" ? fmt(draftPortfolio) : "—"}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={input(1000)}
-            value={input(draftPortfolio)}
-            onChange={(e) => {
-              setDraftPortfolio(parse(e.target.value));
-            }}
-          />
-        </div>
+        <MoneyInput label="Starting portfolio" value={draftPortfolio} onChange={setDraftPortfolio} />
 
         <div className="stat-card slider-wrap">
           <div className="slider-label">
@@ -475,26 +457,7 @@ export default function PortfolioLongevity() {
           />
         </div>
 
-        <div className="stat-card slider-wrap">
-          <div className="slider-label">
-            <span>Monthly Withdrawal ({currency})</span>
-            <span className="slider-val">
-              {typeof draftWithdrawal === "number" && draftWithdrawal >= 0
-                ? fmt(draftWithdrawal)
-                : "—"}
-            </span>
-          </div>
-          <input
-            className="num-input"
-            type="number"
-            min={0}
-            step={input(100)}
-            value={input(draftWithdrawal)}
-            onChange={(e) => {
-              setDraftWithdrawal(parse(e.target.value));
-            }}
-          />
-        </div>
+        <MoneyInput label="Monthly withdrawal" value={draftWithdrawal} onChange={setDraftWithdrawal} />
 
         <div className="stat-card slider-wrap">
           <div className="slider-label">
@@ -546,7 +509,7 @@ export default function PortfolioLongevity() {
         <div>
           <div className="longevity-forever-label">Survives forever at</div>
           <div className="longevity-forever-value">
-            {sustainableMonthly > 0 ? `${fmtFull(sustainableMonthly)} / mo` : "—"}
+            {sustainableMonthly > 0 ? <MoneyPair value={sustainableMonthly} compact={false} suffix="/mo" /> : "—"}
           </div>
         </div>
         <div className="longevity-forever-hint">
@@ -561,13 +524,13 @@ export default function PortfolioLongevity() {
         <div className="longevity-stat">
           <div className="longevity-stat-label">Starting Value</div>
           <div className="longevity-stat-value">
-            {fmtFull(portfolio)}
+            <MoneyPair value={portfolio} compact={false} />
           </div>
         </div>
         <div className="longevity-stat">
           <div className="longevity-stat-label">Monthly Withdrawal</div>
           <div className="longevity-stat-value">
-            {fmtFull(monthlyWithdrawal)}
+            <MoneyPair value={monthlyWithdrawal} compact={false} />
           </div>
         </div>
         <div className="longevity-stat">
@@ -577,7 +540,7 @@ export default function PortfolioLongevity() {
         <div className="longevity-stat">
           <div className="longevity-stat-label">Total Withdrawn</div>
           <div className="longevity-stat-value">
-            {result.sustainable ? "—" : fmtFull(result.totalWithdrawn)}
+            {result.sustainable ? "—" : <MoneyPair value={result.totalWithdrawn} compact={false} />}
           </div>
         </div>
       </div>
@@ -603,9 +566,8 @@ export default function PortfolioLongevity() {
               />
               <YAxis
                 stroke="var(--legacy-555)"
-                tick={{ fill: "var(--legacy-888)", fontSize: 11 }}
-                tickFormatter={(v) => fmt(v)}
-                width={72}
+                tick={<MoneyAxisTick />}
+              width={88} tickCount={5} minTickGap={14}
               />
               <Tooltip position={{ y: 10 }} content={<ChartTooltip />} />
               <Area

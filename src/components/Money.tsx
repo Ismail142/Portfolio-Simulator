@@ -1,0 +1,52 @@
+import { useMoney } from "../Preferences";
+
+/** Values passed to these components are canonical USD; conversion is presentation only. */
+export function MoneyPair({ value, compact = true, suffix = "", signed = false }: {
+  value: number; compact?: boolean; suffix?: string; signed?: boolean;
+}) {
+  const { fmt, fmtFull, other } = useMoney();
+  if (!Number.isFinite(value)) return <span>—</span>;
+  const sign = signed && value > 0 ? "+" : "";
+  return <span className="money-pair">
+    <span className="money-primary">{sign}{compact ? fmt(value) : fmtFull(value)}{suffix}</span>
+    <span className="money-secondary">{sign}{other(value, compact)}{suffix}</span>
+  </span>;
+}
+
+/** One editable field in the selected display currency; state stays in USD. */
+export function MoneyInput({ label, value, onChange, optional = false, minUSD = 0, bare = false }: {
+  label: string; value: number | ""; onChange: (value: number | "") => void; optional?: boolean;
+  minUSD?: number; bare?: boolean;
+}) {
+  const { currency, exchangeRate, input, parse } = useMoney();
+  const factor = currency === "GHS" ? exchangeRate : 1;
+  return <div className={bare ? "money-input money-input-bare" : "stat-card slider-wrap money-input"}>
+    <label className="money-input-label">
+      <span>{label} ({currency}){optional ? " (optional)" : ""}</span>
+      <span className="money-input-field">
+        <span className="money-input-symbol" aria-hidden="true">{currency === "USD" ? "$" : "₵"}</span>
+        <input aria-label={`${label} (${currency})`} className="num-input" type="number" inputMode="decimal" min={minUSD * factor} step="any" placeholder={optional ? "Optional" : undefined}
+          value={input(value)}
+          onChange={event => {
+            const usd = parse(event.target.value);
+            onChange(usd === "" || !Number.isFinite(usd) ? "" : usd);
+          }} />
+      </span>
+    </label>
+  </div>;
+}
+
+/** One numeric axis, with the two equivalent units stacked at each tick. */
+export function MoneyAxisTick({ x = 0, y = 0, payload }: {
+  x?: number; y?: number; payload?: { value?: number | string };
+}) {
+  const { fmt, other } = useMoney();
+  const value = Number(payload?.value);
+  if (!Number.isFinite(value)) return null;
+  return <g transform={`translate(${x},${y})`} className="money-axis-tick">
+    <text textAnchor="end" fill="var(--app-text-muted)" fontSize={10}>
+      <tspan x={0} y={-1}>{fmt(value)}</tspan>
+      <tspan x={0} dy={12} fill="var(--app-text-muted)">{other(value)}</tspan>
+    </text>
+  </g>;
+}
