@@ -7,9 +7,12 @@ export function MoneyPair({ value, compact = true, suffix = "", signed = false }
   const { fmt, fmtFull, other } = useMoney();
   if (!Number.isFinite(value)) return <span>—</span>;
   const sign = signed && value > 0 ? "+" : "";
+  // Animate the exact formatted value; never display interpolated financial amounts.
+  const primary = sign + (compact ? fmt(value) : fmtFull(value)) + suffix;
+  const secondary = sign + other(value, compact) + suffix;
   return <span className="money-pair">
-    <span className="money-primary">{sign}{compact ? fmt(value) : fmtFull(value)}{suffix}</span>
-    <span className="money-secondary">{sign}{other(value, compact)}{suffix}</span>
+    <span className="money-primary motion-value" key={primary}>{primary}</span>
+    <span className="money-secondary motion-value" key={secondary}>{secondary}</span>
   </span>;
 }
 

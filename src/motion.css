@@ -1,0 +1,129 @@
+/* Shared motion tokens: short, purposeful feedback and no navigation delay. */
+:root {
+  --motion-fast: 120ms;
+  --motion-standard: 200ms;
+  --motion-page: 230ms;
+  --motion-exit: 140ms;
+  --motion-ease: cubic-bezier(.2,.75,.25,1);
+  --motion-in: cubic-bezier(.22,.8,.3,1);
+  --motion-out: cubic-bezier(.4,0,1,1);
+}
+
+@keyframes motion-pop-in {
+  from { opacity: 0; transform: translateY(-5px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes motion-pop-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-4px) scale(.98); }
+}
+@keyframes motion-mobile-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes motion-mobile-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes motion-page-in {
+  from { opacity: .35; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes motion-value-in {
+  from { opacity: .55; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes motion-records-in {
+  from { opacity: .5; }
+  to { opacity: 1; }
+}
+
+/* Opening and closing overlays are animated; closing UI is inert immediately. */
+.nav-dropdown[data-motion], .account-popover[data-motion] {
+  transform-origin: top center;
+}
+.account-popover[data-motion] { transform-origin: top right; }
+.nav-dropdown[data-motion="enter"], .account-popover[data-motion="enter"] {
+  animation: motion-pop-in var(--motion-standard) var(--motion-in);
+}
+.nav-dropdown[data-motion="exit"], .account-popover[data-motion="exit"] {
+  animation: motion-pop-out var(--motion-exit) var(--motion-out) both;
+}
+.mobile-menu[data-motion="enter"] {
+  animation: motion-mobile-in var(--motion-page) var(--motion-in);
+}
+.mobile-menu[data-motion="exit"] {
+  animation: motion-mobile-out var(--motion-exit) var(--motion-out) both;
+}
+[data-motion="exit"] { pointer-events: none !important; }
+.nav-trigger, .nav-option, .mobile-menu-item, .mobile-menu-close, .hamburger, .account-trigger {
+  transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), transform var(--motion-fast) var(--motion-ease);
+}
+.nav-chevron, .account-chevron { transition: transform var(--motion-standard) var(--motion-ease); }
+.account-trigger[aria-expanded="true"] .account-chevron { transform: rotate(180deg); }
+
+.page-enter, .motion-page-heading {
+  animation: motion-page-in var(--motion-page) var(--motion-in);
+}
+
+/* Exact updated values and bounded stagger: avoid animating long data tables. */
+.motion-number,
+:is(.stat-card, .result-card, .longevity-result, .longevity-stat, .longevity-forever, .req-result, .req-stat) .motion-value {
+  animation: motion-value-in var(--motion-standard) var(--motion-in);
+}
+.result-card {
+  animation: motion-page-in var(--motion-page) var(--motion-in) backwards;
+}
+.result-card:nth-child(2) { animation-delay: 18ms; }
+.result-card:nth-child(3) { animation-delay: 36ms; }
+.result-card:nth-child(4) { animation-delay: 54ms; }
+.result-card:nth-child(5) { animation-delay: 72ms; }
+.result-card:nth-child(6) { animation-delay: 90ms; }
+.result-card:nth-child(n+7) { animation: none; }
+
+.calc-btn, .rate-btn, .mode-btn, .annual-heatmap button,
+.history-page-controls button, .account-popover button {
+  transition: background-color var(--motion-fast), color var(--motion-fast),
+    border-color var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast) var(--motion-ease);
+}
+:is(.calc-btn, .rate-btn, .mode-btn, .annual-heatmap button, .history-page-controls button,
+  .nav-trigger, .nav-option, .hamburger, .mobile-menu-close, .account-trigger):active:not(:disabled) {
+  transform: scale(.98);
+}
+.num-input, .profile-preferences input, .profile-preferences select {
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast), background-color var(--motion-standard);
+}
+
+/* Animate colors only; never animate layout on theme switches. */
+body, .app-shell, .topbar, .stat-card, .chart-card, .result-card, .annual-heatmap,
+.nav-dropdown, .account-popover, .cloud-panel, .calc-bar, .heatmap-cell {
+  transition: background-color var(--motion-standard), color var(--motion-standard),
+    border-color var(--motion-standard), box-shadow var(--motion-fast);
+}
+.heatmap-motion { overflow: hidden; }
+.heatmap-cell:nth-child(-n+10) {
+  animation: motion-value-in var(--motion-standard) var(--motion-in);
+}
+.history-records-motion { animation: motion-records-in var(--motion-standard) var(--motion-in); }
+
+/* Loading motion remains honest: never add delay to actual content. */
+.ux-skeleton::after { animation-duration: 1.35s; }
+.ux-skeleton-card:nth-child(2) .ux-skeleton::after { animation-delay: 80ms; }
+.ux-skeleton-card:nth-child(3) .ux-skeleton::after { animation-delay: 160ms; }
+.ux-skeleton-card:nth-child(4) .ux-skeleton::after { animation-delay: 240ms; }
+.ux-feedback, .cloud-login .cloud-panel { animation-timing-function: var(--motion-in); }
+/* Sonner owns toast transforms and stack positions; tune only its transition timing. */
+.finance-toast[data-sonner-toast] { transition-timing-function: var(--motion-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0ms; --motion-standard: 0ms; --motion-page: 0ms; --motion-exit: 0ms; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  :is(.calc-btn, .rate-btn, .mode-btn, .annual-heatmap button, .history-page-controls button,
+    .nav-trigger, .nav-option, .hamburger, .mobile-menu-close, .account-trigger):active:not(:disabled) {
+    transform: none !important;
+  }
+}

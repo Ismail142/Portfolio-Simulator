@@ -1,3 +1,4 @@
+import { useExitPresence } from './hooks/use-motion';
 import { toast } from 'sonner';
 import { AppSkeleton, Spinner } from './Feedback';
 import { createContext, useContext, useEffect, useState, useRef, useSyncExternalStore, type ReactNode } from 'react';
@@ -134,6 +135,7 @@ export function CloudSession({children}:{children:ReactNode}) {
 export function AccountMenu({ preferences }: { preferences: ReactNode }){
  const {user,admin,online,cached,busy,sync,importSettings,logout,cloudEnabled,authReady,settingsReady,signIn}=useSession();
  const [open,setOpen]=useState(false);
+ const present=useExitPresence(open);
  const syncStatus=useSyncExternalStore(subscribeSettings,getSettingsStatus,getSettingsStatus);
  const ref=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);
  useEffect(()=>{
@@ -146,10 +148,10 @@ export function AccountMenu({ preferences }: { preferences: ReactNode }){
  const name=user?.displayName||user?.email||'Guest';
 
  return <div className="account-menu" ref={ref}>
-  <button ref={trigger} className="account-trigger" aria-busy={busy} aria-label="Profile menu" aria-expanded={open} aria-controls="account-popover" onClick={()=>setOpen(v=>!v)}>
+  <button ref={trigger} className="account-trigger" aria-busy={busy} aria-label="Profile menu" aria-expanded={open} aria-controls={present?"account-popover":undefined} onClick={()=>setOpen(v=>!v)}>
    <span className="account-avatar">{user?.photoURL?<img src={user.photoURL} alt="" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display='none';}}/>:null}<span>{name.slice(0,1).toUpperCase()}</span></span>{busy||syncStatus==='syncing'?<Spinner />:<span className="account-chevron" aria-hidden>⌄</span>}
   </button>
-  {open&&<section id="account-popover" className="account-popover" aria-label="Account">
+  {present&&<section id="account-popover" className="account-popover" aria-label="Account" data-motion={open?"enter":"exit"} inert={!open} aria-hidden={!open||undefined}>
    <div className="account-identity">
     <strong>{name}</strong>
     {user?.email&&user.email!==name&&<small>{user.email}</small>}
@@ -159,10 +161,10 @@ export function AccountMenu({ preferences }: { preferences: ReactNode }){
    </div>
    {preferences}
    {user?<div className="profile-actions">
-    <button disabled={busy||!online} onClick={()=>{setOpen(false);sync();}}>Sync now</button>
-    <button disabled={busy||!online||!settingsReady} onClick={()=>{setOpen(false);importSettings();}}>Import local settings</button>
-    <button disabled={busy} onClick={()=>{setOpen(false);logout();}}>Sign out</button>
-   </div>:cloudEnabled&&<button type="button" className="account-sign-in" disabled={busy||!online||!authReady} onClick={()=>{setOpen(false);signIn();}}>Sign in with Google</button>}
+    <button disabled={busy||!online} onClick={()=>{setOpen(false);trigger.current?.focus();sync();}}>Sync now</button>
+    <button disabled={busy||!online||!settingsReady} onClick={()=>{setOpen(false);trigger.current?.focus();importSettings();}}>Import local settings</button>
+    <button disabled={busy} onClick={()=>{setOpen(false);trigger.current?.focus();logout();}}>Sign out</button>
+   </div>:cloudEnabled&&<button type="button" className="account-sign-in" disabled={busy||!online||!authReady} onClick={()=>{setOpen(false);trigger.current?.focus();signIn();}}>Sign in with Google</button>}
 
   </section>}
  </div>;

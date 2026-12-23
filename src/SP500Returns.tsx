@@ -1,3 +1,4 @@
+import { useChartMotion } from "./hooks/use-motion";
 import CalculationBar from "./components/CalculationBar";
 import AnnualReturnsHeatmap from "./components/AnnualReturnsHeatmap";
 import { useCalculationFeedback } from "./Feedback";
@@ -109,6 +110,7 @@ const ChartTooltip = ({
 };
 
 export default function SP500Returns() {
+  const chartMotion = useChartMotion();
   const calculationUpdated = useCalculationFeedback();
 
   const [draftDuration, setDraftDuration] = useState<number | "">(Math.min(30, MAX_DURATION));
@@ -411,7 +413,7 @@ export default function SP500Returns() {
             >
               {card.title}
             </div>
-            <div className="financial-number" style={{ fontSize: 17, color: card.color, fontWeight: 500, marginBottom: 4 }}>
+            <div className="financial-number motion-number" key={card.value} style={{ fontSize: 17, color: card.color, fontWeight: 500, marginBottom: 4 }}>
               {card.value} <span className="financial-unit" style={{ fontSize: 12, color: "var(--legacy-888)" }}>CAGR</span>
             </div>
             <div style={{ fontSize: 12, color: "var(--legacy-888)" }}>
@@ -474,7 +476,7 @@ export default function SP500Returns() {
               />
               <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
               <ReferenceLine y={average.cagr} stroke="color-mix(in srgb, var(--legacy-00d4ff) 26.67%, transparent)" strokeDasharray="4 4" />
-              <Line
+              <Line {...chartMotion}
                 type="monotone"
                 dataKey="cagr"
                 name={`${duration}-yr CAGR`}
@@ -580,7 +582,7 @@ export default function SP500Returns() {
             <div style={{ fontSize: 12, color: "var(--legacy-666)", letterSpacing: 0.35, marginBottom: 4 }}>
               {s.label}
             </div>
-            <div className="financial-number" style={{ fontSize: 14, color: s.color }}>{s.value}</div>
+            <div className="financial-number motion-number" key={s.value} style={{ fontSize: 14, color: s.color }}>{s.value}</div>
           </div>
         ))}
       </div>
@@ -633,7 +635,7 @@ export default function SP500Returns() {
                 />
                 <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
                 <ReferenceLine y={0} stroke="var(--legacy-444)" />
-                <Bar dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
+                <Bar {...chartMotion} dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
                   {annualBars.map((d, i) => (
                     <Cell key={i} fill={d.return >= 0 ? "var(--legacy-00ff87)" : "var(--legacy-ff6b6b)"} />
                   ))}

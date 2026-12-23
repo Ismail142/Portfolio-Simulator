@@ -1,3 +1,4 @@
+import { useChartMotion } from "./hooks/use-motion";
 import CalculationBar from "./components/CalculationBar";
 import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useMoney } from "./Preferences";
@@ -111,6 +112,7 @@ const CG_STORAGE_KEY = "compound-growth-inputs";
 
 export default function CompoundGrowth() {
   const { pairText } = useMoney();
+  const chartMotion = useChartMotion();
   const calculationUpdated = useCalculationFeedback();
   const [draftPrincipal, setDraftPrincipal] = useState<number | "">(10000);
   const [draftRate, setDraftRate] = useState<number | "">(8);
@@ -433,7 +435,7 @@ export default function CompoundGrowth() {
                       strokeOpacity={0.5}
                     />
                   ))}
-                  <Line
+                  <Line {...chartMotion}
                     type="monotone"
                     dataKey="value"
                     name="Total Value"
@@ -442,7 +444,7 @@ export default function CompoundGrowth() {
                     dot={false}
                     activeDot={{ r: 4 }}
                   />
-                  <Line
+                  <Line {...chartMotion}
                     type="monotone"
                     dataKey="contributed"
                     name="Amount Invested"

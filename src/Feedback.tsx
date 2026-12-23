@@ -1,3 +1,4 @@
+import { MOTION, useReducedMotion } from "./hooks/use-motion";
 import { Component, useEffect, useId, useState, type ReactNode } from "react";
 import { AlertCircle, AlertTriangle, CheckCircle2, LoaderCircle, RefreshCw } from "lucide-react";
 import { Toaster, toast } from "sonner";
@@ -58,16 +59,29 @@ export function ProgressLine() {
 
 export function useCalculationFeedback() {
   const [revision, setRevision] = useState(0);
+  const reduced = useReducedMotion();
   useEffect(() => {
-    if (!revision) return;
-    toast.success("Results updated", { id: "calculation-updated", duration: 1800 });
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const results = document.querySelectorAll<HTMLElement>(".page-content .chart-card, .page-content .longevity-result, .page-content .req-result");
-    results.forEach(result => result.animate?.(
-      [{ opacity: .72 }, { opacity: 1 }],
-      { duration: 260, easing: "ease-out" },
-    ));
+    if (revision) toast.success("Results updated", { id: "calculation-updated", duration: 1800 });
   }, [revision]);
+  useEffect(() => {
+    if (!revision || reduced) return;
+    const selector = ".chart-card, .longevity-result, .req-result, .result-card, .financial-number, .stat-card:not(.slider-wrap)";
+    const results = [...document.querySelectorAll<HTMLElement>(".page-content " + selector.split(", ").join(", .page-content "))]
+      .filter(element => {
+        if (element.parentElement?.closest(selector)) return false;
+        const rect = element.getBoundingClientRect();
+        return rect.bottom > 0 && rect.top < window.innerHeight;
+      });
+    const animations: Animation[] = [];
+    for (const [i, result] of results.slice(0, 12).entries()) {
+      if (typeof result.animate !== "function") continue;
+      animations.push(result.animate(
+        [{ opacity: .78 }, { opacity: 1 }],
+        { duration: MOTION.result, easing: MOTION.easing, delay: Math.min(i, 4) * 16, fill: "backwards" },
+      ));
+    }
+    return () => animations.forEach(animation => animation.cancel());
+  }, [revision, reduced]);
   return () => setRevision(value => value + 1);
 }
 

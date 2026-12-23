@@ -1,3 +1,4 @@
+import { useExitPresence } from "./hooks/use-motion";
 import appLogo from "./asset/favicon/favicon-32x32.png";
 import { PreferenceControls, usePreferences } from "./Preferences";
 import { PageErrorBoundary, ToolSkeleton } from "./Feedback";
@@ -189,6 +190,9 @@ export default function App() {
   const [page, setPage] = useState<PageId>(loadInitialPage);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const mobilePresent = useExitPresence(menuOpen);
+  const plannersPresent = useExitPresence(openGroup === "Planners");
+  const marketsPresent = useExitPresence(openGroup === "Markets");
   const desktopNav = useRef<HTMLElement>(null);
   const desktopTrigger = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -213,7 +217,6 @@ export default function App() {
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const menuClose = useRef<HTMLButtonElement>(null);
   const menuDialog = useRef<HTMLDivElement>(null);
-  const [contentKey, setContentKey] = useState(0);
   const scrollPositions = useRef<Record<string, number>>(loadScrollPositions());
   const prevPageRef = useRef<PageId>(page);
   const visiblePage = page;
@@ -251,7 +254,6 @@ export default function App() {
         /* ignore */
       }
       prevPageRef.current = page;
-      setContentKey((k) => k + 1);
     }
     const y = scrollPositions.current[page] ?? 0;
     const id = window.requestAnimationFrame(() => {
@@ -459,7 +461,6 @@ export default function App() {
           padding: 5px;
           display: grid;
           gap: 2px;
-          animation: menuSlide .15s ease;
         }
         .nav-option {
           display: flex;
@@ -505,7 +506,6 @@ export default function App() {
           flex-direction: column;
           background: var(--app-bg-elevated);
           z-index: 100;
-          animation: menuSlide 0.2s ease;
           padding-top: env(safe-area-inset-top, 0px);
           padding-bottom: env(safe-area-inset-bottom, 0px);
           overscroll-behavior: contain;
@@ -550,18 +550,6 @@ export default function App() {
           overflow-y: auto;
           overscroll-behavior: contain;
           padding: 8px 12px 24px;
-        }
-        @keyframes menuSlide {
-          from { opacity: 0; transform: translateY(-8px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes pageIn {
-          from { opacity: 0; transform: translateY(6px); }
-          to { opacity: 1; transform: translateY(0); }
         }
         .mobile-group-label {
           font-size: 12px;
@@ -648,9 +636,6 @@ export default function App() {
           max-width: var(--app-max);
           margin: 0 auto;
         }
-        .page-enter {
-          animation: pageIn 0.28s ease both;
-        }
 
         .topbar-account { margin-left:auto; flex-shrink:0; }
         @media (max-width: 500px) {
@@ -685,11 +670,12 @@ export default function App() {
             {navGroups.map(group => {
               const selected = group.items.find(item => item.id === page);
               const expanded = openGroup === group.label;
+              const present = group.label === "Planners" ? plannersPresent : marketsPresent;
               const GroupIcon = group.label === "Planners" ? Calculator : ChartLine;
               const dropdownId = `nav-dropdown-${group.label.toLowerCase()}`;
               return <div className="nav-group" key={group.label}>
                 <button type="button" className={`nav-trigger ${selected ? "current" : ""}`}
-                  aria-expanded={expanded} aria-controls={expanded ? dropdownId : undefined}
+                  aria-expanded={expanded} aria-controls={present ? dropdownId : undefined}
                   onClick={e => {
                     desktopTrigger.current = e.currentTarget;
                     setOpenGroup(expanded ? null : group.label);
@@ -699,7 +685,7 @@ export default function App() {
                   {selected && <span className="nav-current-tool">{selected.short}</span>}
                   <ChevronDown className="nav-chevron" size={13} aria-hidden="true" />
                 </button>
-                {expanded && <div className="nav-dropdown" id={dropdownId}>
+                {present && <div className="nav-dropdown" id={dropdownId} data-motion={expanded ? "enter" : "exit"} inert={!expanded} aria-hidden={!expanded || undefined}>
                   {group.items.map(({id, label}) => {
                     const PageIcon = PAGE_ICONS[id];
                     return <button key={id} type="button" className={`nav-option ${page === id ? "active" : ""}`}
@@ -721,16 +707,16 @@ export default function App() {
             onClick={() => setMenuOpen((o) => !o)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            aria-controls="mobile-tools-menu"
+            aria-controls={mobilePresent ? "mobile-tools-menu" : undefined}
           >
-            <Menu size={20} aria-hidden="true" />
+            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
 
       </header>
 
-      {menuOpen && (
-        <div ref={menuDialog} id="mobile-tools-menu" className="mobile-menu" role="dialog" aria-modal="true" aria-labelledby="mobile-menu-title">
+      {mobilePresent && (
+        <div ref={menuDialog} id="mobile-tools-menu" className="mobile-menu" role="dialog" aria-modal={menuOpen || undefined} aria-labelledby="mobile-menu-title" data-motion={menuOpen ? "enter" : "exit"} inert={!menuOpen} aria-hidden={!menuOpen || undefined}>
           <div className="mobile-menu-header">
             <span id="mobile-menu-title" className="mobile-menu-title">Navigation</span>
             <button ref={menuClose} className="mobile-menu-close" type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu">
@@ -765,7 +751,7 @@ export default function App() {
 
       <main className="page-wrap" inert={menuOpen}>
         <ConnectionNotice />
-        <header className="page-header">
+        <header className="page-header motion-page-heading" key={visiblePage}>
           <div className="page-eyebrow">
             <span className="page-eyebrow-dot" aria-hidden />
             {meta.group}
@@ -804,7 +790,7 @@ export default function App() {
           </div>
         </header>
 
-        <div className="page-content page-enter" key={`${contentKey}-${visiblePage}-${(visiblePage === "admin-returns") ? 0 : revision}`}>
+        <div className="page-content page-enter" key={`${visiblePage}-${(visiblePage === "admin-returns") ? 0 : revision}`}>
           <PageErrorBoundary><Suspense fallback={<ToolSkeleton />}><ActivePage /></Suspense></PageErrorBoundary>
         </div>
       </main>

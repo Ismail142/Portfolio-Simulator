@@ -321,7 +321,7 @@ export default function SafeWithdrawalRate() {
             <div style={{ fontSize: 12, color: "var(--legacy-888)", marginBottom: 5 }}>HIGHEST QUALIFYING WITHDRAWAL RATE</div>
             {recommended ? (
               <>
-                <div className="financial-number" style={{ fontSize: 18, color: "var(--legacy-00ff87)" }}>{recommended.rate}%</div>
+                <div className="financial-number motion-number" key={recommended.rate} style={{ fontSize: 18, color: "var(--legacy-00ff87)" }}>{recommended.rate}%</div>
                 <div style={{ fontSize: 12, color: "var(--legacy-aaa)" }}>
                   {recommended.successPct.toFixed(1)}% historical success · {recommended.successes}/{recommended.total} periods
                 </div>
@@ -336,7 +336,7 @@ export default function SafeWithdrawalRate() {
           {summary.map((s) => (
             <div key={s.rate} style={{ background: "var(--legacy-0e0e18)", border: "1px solid var(--legacy-1a1a28)", borderRadius: 10, padding: "14px 12px", textAlign: "center" }}>
               <div style={{ color: "var(--legacy-888)", fontSize: 12 }}>{s.rate}% withdrawal</div>
-              <div className="financial-number" style={{ color: colorFor(s.successPct), fontSize: 19, margin: "6px 0", fontVariantNumeric: "tabular-nums" }}>{s.successPct.toFixed(1)}%</div>
+              <div className="financial-number motion-number" key={s.successPct} style={{ color: colorFor(s.successPct), fontSize: 19, margin: "6px 0", fontVariantNumeric: "tabular-nums" }}>{s.successPct.toFixed(1)}%</div>
               <div style={{ color: "var(--legacy-888)", fontSize: 12 }}>{s.successes}/{s.total} periods</div>
             </div>
           ))}

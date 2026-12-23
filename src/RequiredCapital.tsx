@@ -1,3 +1,4 @@
+import { useChartMotion } from "./hooks/use-motion";
 import CalculationBar from "./components/CalculationBar";
 import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useCalculationFeedback } from "./Feedback";
@@ -100,6 +101,7 @@ function ChartTooltip({ active, payload, label }: any) {
 }
 
 export default function RequiredCapital() {
+  const chartMotion = useChartMotion();
   const calculationUpdated = useCalculationFeedback();
   const [draftWithdrawal, setDraftWithdrawal] = useState<number | "">(2500);
   const [draftReturn, setDraftReturn] = useState<number | "">(7);
@@ -330,13 +332,12 @@ export default function RequiredCapital() {
               width={88} tickCount={5} minTickGap={14}
               />
               <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-              <Area
+              <Area {...chartMotion}
                 type="monotone"
                 dataKey="value"
                 stroke="var(--legacy-00ff87)"
                 strokeWidth={2}
                 fill="url(#reqGrad)"
-                isAnimationActive={false}
               />
             </AreaChart>
           </ResponsiveContainer>

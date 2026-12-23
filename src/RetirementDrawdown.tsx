@@ -1,3 +1,4 @@
+import { useChartMotion } from "./hooks/use-motion";
 import CalculationBar from "./components/CalculationBar";
 import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useMoney } from "./Preferences";
@@ -94,6 +95,7 @@ const CustomTooltip = ({
 
 export default function RetirementDrawdown() {
   const { fmt, fmtFull: fmtExact, other, exchangeRate, pairText } = useMoney();
+  const chartMotion = useChartMotion();
   const calculationUpdated = useCalculationFeedback();
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
   const [draftRate, setDraftRate] = useState<number | "">(6);
@@ -317,7 +319,7 @@ export default function RetirementDrawdown() {
                   <div style={{ fontSize: 12, color: "var(--legacy-666)", letterSpacing: 0.52, marginBottom: 6 }}>
                     {label}
                   </div>
-                  <div
+                  <div className="motion-number" key={value}
                     style={{
                       fontFamily: "var(--app-font-numeric)", fontWeight: 700,
                       fontSize: big ? 24 : 20,
@@ -380,7 +382,7 @@ export default function RetirementDrawdown() {
                       label={{ value: `Age ${age + y}`, position: "top", fill: "var(--legacy-555)", fontSize: 12 }}
                     />
                   ))}
-                  <Area
+                  <Area {...chartMotion}
                     type="monotone"
                     dataKey="balance"
                     name="Portfolio Balance"

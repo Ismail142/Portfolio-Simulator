@@ -1,3 +1,4 @@
+import { useChartMotion } from "./hooks/use-motion";
 import CalculationBar from "./components/CalculationBar";
 import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useMoney } from "./Preferences";
@@ -139,6 +140,7 @@ const MultiTooltip = ({
 
 export default function DynamicWithdrawal() {
   const { exchangeRate } = useMoney();
+  const chartMotion = useChartMotion();
   const calculationUpdated = useCalculationFeedback();
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
   const [draftStartYear, setDraftStartYear] = useState<number>(Math.max(MIN_YEAR, Math.min(MAX_YEAR, 2000)));
@@ -552,7 +554,7 @@ export default function DynamicWithdrawal() {
                         />
                       ))}
                       {RATES.map((r) => (
-                        <Line
+                        <Line {...chartMotion}
                           key={r}
                           type="monotone"
                           dataKey={`rate${r}`}
@@ -671,7 +673,7 @@ export default function DynamicWithdrawal() {
                         formatter={(value) => `${value} RATE`}
                       />
                       {RATES.map((r) => (
-                        <Area
+                        <Area {...chartMotion}
                           key={r}
                           type="monotone"
                           dataKey={`wd${r}`}

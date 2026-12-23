@@ -6,6 +6,7 @@ import { PreferencesProvider, usePreferences } from "./Preferences";
 import { CloudSession } from "./CloudSession";
 import "./cloud.css";
 import "./feedback.css";
+import "./motion.css";
 import { FeedbackToaster, PageErrorBoundary } from "./Feedback";
 
 function ThemedApp() {

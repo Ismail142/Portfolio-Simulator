@@ -1,3 +1,4 @@
+import { useChartMotion } from "./hooks/use-motion";
 import CalculationBar from "./components/CalculationBar";
 import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useCalculationFeedback } from "./Feedback";
@@ -145,6 +146,7 @@ function ChartTooltip({ active, payload, label }: any) {
 }
 
 export default function PortfolioLongevity() {
+  const chartMotion = useChartMotion();
   const calculationUpdated = useCalculationFeedback();
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
   const [draftReturn, setDraftReturn] = useState<number | "">(7);
@@ -467,7 +469,7 @@ export default function PortfolioLongevity() {
       {/* Primary result */}
       <div className="longevity-result">
         <div className="longevity-result-label">Portfolio will last</div>
-        <div className="longevity-result-value">{durationLabel}</div>
+        <div className="longevity-result-value motion-number" key={durationLabel}>{durationLabel}</div>
         <div className="longevity-result-sub">{statusText}</div>
         {depletionAge != null && (
           <div className="longevity-result-sub" style={{ marginTop: 6, color: "var(--legacy-00ff87)" }}>
@@ -542,7 +544,7 @@ export default function PortfolioLongevity() {
               width={88} tickCount={5} minTickGap={14}
               />
               <Tooltip position={{ y: 10 }} content={<ChartTooltip />} />
-              <Area
+              <Area {...chartMotion}
                 type="monotone"
                 dataKey="value"
                 stroke="var(--legacy-00ff87)"
