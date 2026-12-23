@@ -35,14 +35,14 @@ export function ToolSkeleton() {
   return <section aria-busy="true" className="ux-tool-loading"><div role="status" className="ux-loading-label"><Spinner /> Loading tool…</div><SkeletonCards /></section>;
 }
 
-export function AppSkeleton() {
+export function AppSkeleton({ label = "Loading tools and market data…" }: { label?: string }) {
   const heading = useId();
   return <main className="ux-loading-shell" aria-busy="true" aria-labelledby={heading}>
     <div className="ux-loading-top" aria-hidden="true">
       <div className="ux-loading-nav"><Bone className="ux-skeleton-brand" /><div className="ux-loading-links"><Bone /><Bone /><Bone /></div><Bone className="ux-skeleton-avatar" /></div>
     </div>
     <div className="ux-loading-body">
-      <div className="ux-loading-label" role="status" id={heading}><Spinner /> Loading your account and saved data…</div>
+      <div className="ux-loading-label" role="status" id={heading}><Spinner /> {label}</div>
       <div aria-hidden="true">
         <Bone className="ux-skeleton-heading" />
         <Bone className="ux-skeleton-subtitle" />

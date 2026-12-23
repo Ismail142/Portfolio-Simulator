@@ -235,7 +235,7 @@ export default function DynamicWithdrawal() {
     }
   }, []);
 
-  // Scroll full-history charts to the most recent year on mount
+  // Scroll the full-history annual returns chart to the most recent year on mount
   useEffect(() => {
     const scrollToEnd = () => {
       const scrollers = document.querySelectorAll('[data-full-history-scroll]');
@@ -529,7 +529,7 @@ export default function DynamicWithdrawal() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gridTemplateColumns: "minmax(0, 1fr)",
           gap: 18,
           marginTop: 22,
           marginBottom: 22,
@@ -541,6 +541,7 @@ export default function DynamicWithdrawal() {
             border: "1px solid #15151f",
             borderRadius: 14,
             padding: 20,
+            minWidth: 0,
           }}
         >
           <h2

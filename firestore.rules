@@ -8,19 +8,15 @@ service cloud.firestore {
   match /users/{uid} {
    allow read: if owner(uid);
    allow create, update: if owner(uid) && request.resource.data.keys().hasOnly(['name','email','photoURL']) && request.resource.data.name is string && request.resource.data.email == request.auth.token.email && request.resource.data.photoURL is string;
-   match /portfolioReturns/{id} {
-    allow get: if owner(uid) && id == 'annual';
-    allow create, update: if owner(uid) && id == 'annual' && request.resource.data.keys().hasOnly(['currency','returns','updatedAt']) && request.resource.data.keys().hasAll(['currency','returns','updatedAt']) && request.resource.data.currency in ['USD','GHS'] && request.resource.data.returns is map && request.resource.data.returns.size() <= 300 && request.resource.data.updatedAt == request.time;
-    allow list, delete: if false;
-   }
    match /settings/{key} {
     allow read: if owner(uid);
-    allow create, update: if owner(uid) && key in ['compound-growth-inputs','portfolio-longevity-inputs','retirement-drawdown-inputs','portfolio-yield-inputs','dynamic-withdrawal-inputs','swr-explorer-inputs','required-capital-inputs','sp500-returns-duration','crypto-returns-duration','usdghs-returns-duration','sp500-ghs-returns-duration','portfolio-benchmark','portfolio-benchmark-preference'] && request.resource.data.keys().hasOnly(['value']) && request.resource.data.value is string && request.resource.data.value.size() <= 100000;
-    allow delete: if owner(uid);
+    allow create, update: if owner(uid) && key in ['compound-growth-inputs','portfolio-longevity-inputs','retirement-drawdown-inputs','portfolio-yield-inputs','dynamic-withdrawal-inputs','swr-explorer-inputs','required-capital-inputs','sp500-returns-duration','crypto-returns-duration','usdghs-returns-duration','sp500-ghs-returns-duration'] && request.resource.data.keys().hasOnly(['value']) && request.resource.data.value is string && request.resource.data.value.size() <= 100000;
+    allow delete: if owner(uid) && key in ['compound-growth-inputs','portfolio-longevity-inputs','retirement-drawdown-inputs','portfolio-yield-inputs','dynamic-withdrawal-inputs','swr-explorer-inputs','required-capital-inputs','sp500-returns-duration','crypto-returns-duration','usdghs-returns-duration','sp500-ghs-returns-duration'];
    }
   }
   match /marketReturns/{id} {
-   allow read: if signedIn();
+   allow get: if id in ['sp500','bitcoin','usdghs'];
+   allow list: if false;
    allow create, update: if admin() && id in ['sp500','bitcoin','usdghs'] && request.resource.data.keys().hasOnly(['returns','updatedAt']) && request.resource.data.returns is map && request.resource.data.returns.size() > 0 && request.resource.data.returns.size() <= 300 && request.resource.data.updatedAt == request.time;
    allow delete: if false;
   }

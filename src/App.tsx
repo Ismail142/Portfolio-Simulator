@@ -63,7 +63,7 @@ const NAV_GROUPS: {
 
 
 const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string }> = {
-  "admin-returns": {title:"Historical Data",subtitle:"Manage personal and historical market returns",group:"Markets"},
+  "admin-returns": {title:"Historical Data",subtitle:"Explore historical market returns",group:"Markets"},
   "portfolio-longevity": {
     title: "Portfolio Longevity",
     subtitle: "See how long your portfolio will last with a fixed monthly withdrawal",
@@ -144,7 +144,7 @@ function loadInitialPage(): PageId {
   if (typeof window === "undefined") return "portfolio-longevity";
   try {
     const raw = window.localStorage.getItem(PAGE_STORAGE_KEY);
-    if (raw === "admin-portal" || raw === "portfolio-benchmark") return "admin-returns";
+    if (raw === "admin-portal") return "admin-returns";
     if (isPageId(raw)) return raw;
   } catch {
     /* ignore */
@@ -170,6 +170,9 @@ export default function App() {
   const [page, setPage] = useState<PageId>(loadInitialPage);
   const [menuOpen, setMenuOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const menuClose = useRef<HTMLButtonElement>(null);
+  const menuDialog = useRef<HTMLDivElement>(null);
   const [contentKey, setContentKey] = useState(0);
   const scrollPositions = useRef<Record<string, number>>(loadScrollPositions());
   const prevPageRef = useRef<PageId>(page);
@@ -253,14 +256,24 @@ export default function App() {
     return () => desktop.removeEventListener("change", onChange);
   }, []);
 
-  // Close mobile menu on Escape
+  // Keep keyboard focus inside the full-screen dialog and return it to the trigger.
   useEffect(() => {
     if (!menuOpen) return;
+    menuClose.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") { e.preventDefault(); setMenuOpen(false); return; }
+      if (e.key !== "Tab") return;
+      const focusable = menuDialog.current?.querySelectorAll<HTMLElement>("button:not(:disabled)");
+      if (!focusable?.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.requestAnimationFrame(() => menuTrigger.current?.focus({preventScroll:true}));
+    };
   }, [menuOpen]);
 
   // Keep the selected page visible inside the menu without scrolling the document.
@@ -278,9 +291,12 @@ export default function App() {
   useEffect(() => {
     if (!menuOpen) return;
     const prev = document.body.style.overflow;
+    const rootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
+      document.documentElement.style.overflow = rootOverflow;
     };
   }, [menuOpen]);
 
@@ -387,27 +403,60 @@ export default function App() {
         .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
         .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-        .menu-backdrop {
+        .mobile-menu {
           position: fixed;
           inset: 0;
-          top: var(--app-topbar-h);
-          background: rgba(0, 0, 0, 0.55);
-          z-index: 48;
-          animation: fadeIn 0.18s ease;
-        }
-        .mobile-menu {
-          position: absolute;
-          top: var(--app-topbar-h);
-          left: 0;
-          right: 0;
-          max-height: min(72vh, 520px);
-          overflow-y: auto;
+          width: 100%;
+          height: 100vh;
+          height: 100dvh;
+          display: flex;
+          flex-direction: column;
           background: var(--app-bg-elevated);
-          border-bottom: 1px solid var(--app-border);
-          z-index: 49;
-          box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+          z-index: 100;
           animation: menuSlide 0.2s ease;
-          padding: 8px 0 16px;
+          padding-top: env(safe-area-inset-top, 0px);
+          padding-bottom: env(safe-area-inset-bottom, 0px);
+          overscroll-behavior: contain;
+        }
+        .mobile-menu-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          padding: 10px 20px;
+          flex: 0 0 auto;
+          border-bottom: 1px solid var(--app-border);
+        }
+        .mobile-menu-title {
+          font-family: var(--app-font-display);
+          font-size: 23px;
+          letter-spacing: 2px;
+          color: #fff;
+        }
+        .mobile-menu-close {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          min-height: 44px;
+          padding: 8px 13px;
+          border: 1px solid var(--app-border);
+          border-radius: 8px;
+          background: transparent;
+          color: var(--app-accent);
+          font: inherit;
+          font-size: 12px;
+          cursor: pointer;
+        }
+        .mobile-menu-close:focus-visible,.mobile-menu-item:focus-visible {
+          outline: 2px solid var(--app-accent);
+          outline-offset: -2px;
+        }
+        .mobile-menu-scroll {
+          flex: 1;
+          min-height: 0;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          padding: 8px 0 24px;
         }
         @keyframes menuSlide {
           from { opacity: 0; transform: translateY(-8px); }
@@ -527,12 +576,12 @@ export default function App() {
           .nav-pills { display:flex; flex:1; justify-content:center; gap:12px; flex-wrap:nowrap; }
           .topbar-account { margin-left:0; }
           .hamburger { display:none; }
-          .mobile-menu,.menu-backdrop { display:none!important; }
+          .mobile-menu { display:none!important; }
           .page-wrap { padding:36px 24px 96px; }
         }
       `}</style>
 
-      <header className="topbar">
+      <header className="topbar" inert={menuOpen}>
         <div className="topbar-inner">
           <button
             type="button"
@@ -557,10 +606,12 @@ export default function App() {
           <div className="topbar-account"><AccountMenu /></div>
           <button
             type="button"
+            ref={menuTrigger}
             className={`hamburger ${menuOpen ? "open" : ""}`}
             onClick={() => setMenuOpen((o) => !o)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
+            aria-controls="mobile-tools-menu"
           >
             <span />
             <span />
@@ -568,38 +619,39 @@ export default function App() {
           </button>
         </div>
 
-        {menuOpen && (
-          <>
-            <div
-              className="menu-backdrop"
-              onClick={() => setMenuOpen(false)}
-              aria-hidden
-            />
-            <div ref={mobileMenuRef} className="mobile-menu" role="menu" aria-label="Tools">
-              {navGroups.map((group) => (
-                <div key={group.label}>
-                  <div className="mobile-group-label">{group.label}</div>
-                  {group.items.map(({ id, label }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      role="menuitem"
-                      className={`mobile-menu-item ${page === id ? "active" : ""}`}
-                      onClick={() => goTo(id)}
-                      aria-current={page === id ? "page" : undefined}
-                    >
-                      <span className="dot" />
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </>
-        )}
       </header>
 
-      <main className="page-wrap">
+      {menuOpen && (
+        <div ref={menuDialog} id="mobile-tools-menu" className="mobile-menu" role="dialog" aria-modal="true" aria-labelledby="mobile-menu-title">
+          <div className="mobile-menu-header">
+            <span id="mobile-menu-title" className="mobile-menu-title">Navigation</span>
+            <button ref={menuClose} className="mobile-menu-close" type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu">
+              <span aria-hidden="true">✕</span> Close
+            </button>
+          </div>
+          <div ref={mobileMenuRef} className="mobile-menu-scroll" role="navigation" aria-label="Tools">
+            {navGroups.map((group) => (
+              <div key={group.label}>
+                <div className="mobile-group-label">{group.label}</div>
+                {group.items.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`mobile-menu-item ${page === id ? "active" : ""}`}
+                    onClick={() => goTo(id)}
+                    aria-current={page === id ? "page" : undefined}
+                  >
+                    <span className="dot" aria-hidden="true" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <main className="page-wrap" inert={menuOpen}>
         <ConnectionNotice />
         <header className="page-header">
           <div className="page-eyebrow">

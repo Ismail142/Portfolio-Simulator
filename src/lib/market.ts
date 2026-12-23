@@ -1,4 +1,4 @@
-import { collection, doc, getDocsFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { doc, getDocFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 import { requireOnline, withDeadline } from './connectivity';
 import { RETURNS } from '../data/historicalReturns';
@@ -17,12 +17,14 @@ export const labels: Record<MarketId,string> = {sp500:'S&P 500',bitcoin:'Bitcoin
 const ids = Object.keys(markets) as MarketId[];
 const seed = Object.fromEntries(ids.map(id=>[id,{...markets[id]}])) as Record<MarketId,Returns>;
 export let cloudMarkets = new Set<MarketId>();
+export function validYear(year:number){return Number.isInteger(year)&&year>=1900&&year<=new Date().getFullYear();}
+export function validReturn(value:number){return Number.isFinite(value)&&value>=-100&&value<=1000000;}
 export function validReturns(data:unknown):data is Returns {
   if(!data || typeof data!=='object' || Array.isArray(data)) return false;
   const entries=Object.entries(data);
   if(!entries.length || entries.length>300) return false;
   const years=entries.map(([y])=>Number(y)).sort((a,b)=>a-b);
-  return entries.every(([y,r])=>/^\d{4}$/.test(y) && Number(y)>=1900 && Number(y)<=new Date().getFullYear() && typeof r==='number' && Number.isFinite(r) && r>=-100 && r<=1000000) && years.every((y,i)=>i===0 || y===years[i-1]+1);
+  return entries.every(([y,r])=>/^\d{4}$/.test(y) && validYear(Number(y)) && typeof r==='number' && validReturn(r)) && years.every((y,i)=>i===0 || y===years[i-1]+1);
 }
 function apply(data:Record<MarketId,Returns>) {
   for(const id of ids) { for(const y of Object.keys(markets[id])) delete markets[id][Number(y)]; Object.assign(markets[id],data[id]); }
@@ -30,9 +32,9 @@ function apply(data:Record<MarketId,Returns>) {
 }
 export async function fetchMarkets() {
   requireOnline();
-  const snap=await withDeadline(getDocsFromServer(collection(db!, 'marketReturns')));
+  const snaps=await withDeadline(Promise.all(ids.map(id=>getDocFromServer(doc(db!,'marketReturns',id)))));
   const data={...seed}; const found=new Set<MarketId>();
-  for(const d of snap.docs) { const id=d.id as MarketId; if(!ids.includes(id)) continue; const returns=d.data().returns; if(!validReturns(returns)) throw new Error(`Invalid market dataset: ${id}`); data[id]=returns; found.add(id); }
+  for(const d of snaps) { const id=d.id as MarketId; if(!d.exists()) continue; const returns=d.data().returns; if(!validReturns(returns)) throw new Error(`Invalid market dataset: ${id}`); data[id]=returns; found.add(id); }
   return {missing:ids.filter(id=>!found.has(id)), apply:()=>{apply(data); cloudMarkets=found;}};
 }
 export function marketSnapshot(){return Object.fromEntries(ids.filter(id=>cloudMarkets.has(id)).map(id=>[id,{...markets[id]}]));}

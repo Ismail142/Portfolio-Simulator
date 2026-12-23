@@ -1,5 +1,5 @@
 import { localStorageWarning } from '../Feedback';
-import { collection, doc, getDocsFromServer, setDoc } from 'firebase/firestore';
+import { collection, doc, documentId, getDocsFromServer, query, setDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { cacheKey, readCache, writeCache, requireOnline, isOnline, withDeadline } from './connectivity';
 
@@ -30,14 +30,16 @@ function persist() {
 }
 export function resetSettings(){generation++;uid=null;values=new Map();pending=new Map();clearTimeout(timer);inflight=null;syncFailed=false;publish();}
 function hydrate(id:string,data:Map<string,string>,onError:(message:string)=>void) {
- resetSettings();uid=id;notify=onError;values=data;pending=cached(id).pending;
+ const queued=cached(id).pending;
+ if(uid===id)for(const [key,value] of pending)queued.set(key,value);
+ resetSettings();uid=id;notify=onError;values=data;pending=queued;
  for(const [key,value] of pending) values.set(key,value);
  persist();
 }
 export function loadCachedSettings(id:string,onError:(message:string)=>void){hydrate(id,cached(id).values,onError);}
 export async function loadSettings(id:string,onError:(message:string)=>void) {
  requireOnline();
- const snap=await withDeadline(getDocsFromServer(collection(db!,'users',id,'settings')));
+ const snap=await withDeadline(getDocsFromServer(query(collection(db!,'users',id,'settings'),where(documentId(),'in',settingKeys))));
  const data=new Map<string,string>();
  snap.forEach(d=>{const value=d.data().value;if(settingKeys.includes(d.id)&&typeof value==='string')data.set(d.id,value);});
  return ()=>hydrate(id,data,onError);

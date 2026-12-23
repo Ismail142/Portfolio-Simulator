@@ -131,7 +131,7 @@ function buildBins(returns: number[]) {
 export default function SP500Returns() {
   const calculationUpdated = useCalculationFeedback();
 
-  // Scroll full-history charts to the current (most recent) year on mount
+  // Scroll the full-history annual returns chart to the current (most recent) year on mount
   useEffect(() => {
     const scrollToEnd = () => {
       const scrollers = document.querySelectorAll('[data-full-history-scroll]');
@@ -375,11 +375,11 @@ export default function SP500Returns() {
         </div>
       </div>
 
-      {/* Full history charts */}
+      {/* Full history annual returns */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gridTemplateColumns: "minmax(0, 1fr)",
           gap: 18,
           marginBottom: 22,
         }}
@@ -390,6 +390,7 @@ export default function SP500Returns() {
             border: "1px solid #15151f",
             borderRadius: 14,
             padding: 20,
+            minWidth: 0,
           }}
         >
           <h2
@@ -431,61 +432,6 @@ export default function SP500Returns() {
                 </Bar>
               </BarChart>
               </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-
-        <div
-          style={{
-            background: "#0a0a14",
-            border: "1px solid #15151f",
-            borderRadius: 14,
-            padding: 20,
-          }}
-        >
-          <h2
-            style={{
-              fontFamily: "'Bebas Neue', sans-serif",
-              fontSize: 14,
-              letterSpacing: 3,
-              color: "#888",
-              margin: "0 0 6px",
-            }}
-          >
-            FULL HISTORY LINE · {MIN_YEAR}–{MAX_YEAR}
-          </h2>
-          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
-            Year-by-year S&P 500 return across the entire available history
-          </p>
-          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-            <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
-              <ResponsiveContainer>
-              <LineChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="year"
-                  stroke="#555"
-                  tick={{ fill: "#666", fontSize: 10 }}
-                  interval={Math.max(0, Math.floor(YEARS.length / 10) - 1)}
-                />
-                <YAxis
-                  stroke="#555"
-                  tick={{ fill: "#666", fontSize: 11 }}
-                  tickFormatter={(v) => `${v}%`}
-                />
-                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-                <ReferenceLine y={0} stroke="#444" />
-                <Line
-                  type="monotone"
-                  dataKey="return"
-                  name="Return"
-                  stroke="#00ff87"
-                  strokeWidth={2}
-                  dot={{ r: 3, fill: "#00ff87" }}
-                  activeDot={{ r: 5 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
             </div>
           </div>
         </div>

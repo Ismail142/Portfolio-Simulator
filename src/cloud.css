@@ -20,3 +20,10 @@
 .connection-notice{max-width:var(--app-max);margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #755a30;border-radius:9px;background:#2b2418;color:#ffd89a;font:inherit;font-size:12px;line-height:1.5}
 .connection-notice button{background:transparent;border:1px solid currentColor;border-radius:6px;padding:6px 10px;color:inherit;cursor:pointer;flex-shrink:0}
 @media(max-width:500px){.account-menu .account-popover{right:-52px}.account-local{font-size:10px}}
+
+/* Sign-in is a voluntary action; guests retain access to the tools. */
+.account-sign-in{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:8px 12px;border:1px solid #385545;border-radius:8px;background:#101c17;color:var(--app-accent);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}
+.account-sign-in:hover:not(:disabled){background:#172d23;border-color:var(--app-accent)}
+.account-sign-in:focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+.account-sign-in:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:500px){.account-sign-in{padding:7px 9px;font-size:11px}}

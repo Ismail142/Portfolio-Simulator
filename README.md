@@ -82,7 +82,7 @@ src/
 └── styles.css
 ```
 
-All calculations run in the browser. With Firebase configured, calculator settings and historical datasets sync to Firestore, with account-scoped local caching. Without Firebase, the tools run locally. See `FIREBASE_SETUP.md` for account and offline behavior.
+All calculations run in the browser. Guest users save settings locally without signing in. With Firebase configured, public market data is available to guests and signed-in users; optional Google sign-in enables account-scoped calculator setting sync. Without Firebase, the tools run locally using bundled market data. See `FIREBASE_SETUP.md` for account and offline behavior.
 
 ---
 
