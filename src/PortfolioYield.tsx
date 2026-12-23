@@ -217,7 +217,7 @@ export default function PortfolioYield() {
               <div style={{ fontSize: 12, color: "var(--legacy-555)", letterSpacing: 0.7, fontFamily: "var(--app-font-ui)", marginBottom: 10 }}>
                 TOTAL PORTFOLIO — USD
               </div>
-              <div style={{ fontFamily: "var(--app-font-display)", fontWeight: 700, fontSize: 24, color: "var(--legacy-00ff87)", letterSpacing: 0.7 }}>
+              <div style={{ fontFamily: "var(--app-font-numeric)", fontWeight: 700, fontSize: 24, color: "var(--legacy-00ff87)", letterSpacing: 0.7 }}>
                 {fmtFull(calculated.usd, "USD")}
               </div>
               <div style={{ fontSize: 12, color: "var(--legacy-444)", letterSpacing: 0.35, marginTop: 4 }}>
@@ -229,7 +229,7 @@ export default function PortfolioYield() {
               <div style={{ fontSize: 12, color: "var(--legacy-555)", letterSpacing: 0.7, fontFamily: "var(--app-font-ui)", marginBottom: 10 }}>
                 TOTAL PORTFOLIO — GHS
               </div>
-              <div style={{ fontFamily: "var(--app-font-display)", fontWeight: 700, fontSize: 24, color: "var(--legacy-00d4ff)", letterSpacing: 0.7 }}>
+              <div style={{ fontFamily: "var(--app-font-numeric)", fontWeight: 700, fontSize: 24, color: "var(--legacy-00d4ff)", letterSpacing: 0.7 }}>
                 {calcGHSDisplay !== null ? fmtFull(calcGHSDisplay, "GHS") : "—"}
               </div>
               <div style={{ fontSize: 12, color: "var(--legacy-444)", letterSpacing: 0.35, marginTop: 4 }}>

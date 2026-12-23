@@ -194,7 +194,7 @@ export default function RequiredCapital() {
         .req-result-value {
           font-size: clamp(22px, 4vw, 30px);
           font-weight: 600;
-          font-family: var(--app-font-ui);
+          font-family: var(--app-font-numeric);
           color: var(--legacy-00ff87);
           line-height: 1.1;
         }
@@ -222,7 +222,7 @@ export default function RequiredCapital() {
         }
         .req-stat-value {
           font-size: 16px;
-          font-family: var(--app-font-ui);
+          font-family: var(--app-font-numeric);
           color: var(--legacy-fff);
         }
         .req-chart-wrap {

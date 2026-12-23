@@ -479,8 +479,8 @@ export default function UsdGhsReturns({
             >
               {card.title}
             </div>
-            <div style={{ fontSize: 20, color: card.color, fontWeight: 500, marginBottom: 4 }}>
-              {card.value} <span style={{ fontSize: 13, color: "var(--legacy-888)" }}>CAGR</span>
+            <div className="financial-number" style={{ fontSize: 20, color: card.color, fontWeight: 500, marginBottom: 4 }}>
+              {card.value} <span className="financial-unit" style={{ fontSize: 13, color: "var(--legacy-888)" }}>CAGR</span>
             </div>
             <div style={{ fontSize: 13, color: "var(--legacy-888)" }}>
               {card.period} · {card.sub}
@@ -648,7 +648,7 @@ export default function UsdGhsReturns({
             <div style={{ fontSize: 12, color: "var(--legacy-666)", letterSpacing: 0.35, marginBottom: 4 }}>
               {s.label}
             </div>
-            <div style={{ fontSize: 16, color: s.color }}>{s.value}</div>
+            <div className="financial-number" style={{ fontSize: 16, color: s.color }}>{s.value}</div>
           </div>
         ))}
       </div>

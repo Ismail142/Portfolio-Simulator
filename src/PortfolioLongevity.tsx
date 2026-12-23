@@ -294,7 +294,7 @@ export default function PortfolioLongevity() {
           font-size: clamp(1.5rem, 3.8vw, 2.4rem);
           font-weight: 700;
           color: var(--legacy-00ff87);
-          font-family: var(--app-font-display);
+          font-family: var(--app-font-numeric);
           letter-spacing: -0.035em;
           line-height: 1.1;
         }
@@ -327,7 +327,7 @@ export default function PortfolioLongevity() {
         .longevity-forever-value {
           font-size: 1.25rem;
           color: var(--legacy-00d4ff);
-          font-family: var(--app-font-ui);
+          font-family: var(--app-font-numeric);
           font-weight: 500;
         }
         .longevity-forever-hint {
@@ -361,7 +361,7 @@ export default function PortfolioLongevity() {
         .longevity-stat-value {
           font-size: 1.15rem;
           color: var(--legacy-fff);
-          font-family: var(--app-font-ui);
+          font-family: var(--app-font-numeric);
           font-weight: 500;
         }
         .longevity-chart-wrap {

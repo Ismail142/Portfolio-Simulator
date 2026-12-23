@@ -327,7 +327,7 @@ export default function RetirementDrawdown() {
                   </div>
                   <div
                     style={{
-                      fontFamily: "var(--app-font-display)", fontWeight: 700,
+                      fontFamily: "var(--app-font-numeric)", fontWeight: 700,
                       fontSize: big ? 30 : 24,
                       color,
                       lineHeight: 1,
@@ -336,7 +336,7 @@ export default function RetirementDrawdown() {
                     {value}
                   </div>
                   {ghsValue && (
-                    <div style={{ fontSize: 13, color: "var(--legacy-888)", marginTop: 4, fontFamily: "var(--app-font-ui)", letterSpacing: 0.17 }}>
+                    <div style={{ fontSize: 13, color: "var(--legacy-888)", marginTop: 4, fontFamily: "var(--app-font-numeric)", letterSpacing: 0.17 }}>
                       {ghsValue}
                     </div>
                   )}
