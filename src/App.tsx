@@ -1,3 +1,4 @@
+import { PreferenceControls, usePreferences } from "./Preferences";
 import { PageErrorBoundary, ToolSkeleton } from "./Feedback";
 import { useSession, AccountMenu, ConnectionNotice } from "./CloudSession";
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
@@ -166,6 +167,7 @@ function loadScrollPositions(): Record<string, number> {
 
 export default function App() {
   const { revision } = useSession();
+  const { currency, exchangeRate } = usePreferences();
   const navGroups = NAV_GROUPS;
   const [page, setPage] = useState<PageId>(loadInitialPage);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -311,7 +313,7 @@ export default function App() {
         .app-shell {
           min-height: 100vh;
           background:
-            radial-gradient(ellipse 80% 50% at 50% -20%, #0a1a14 0%, transparent 55%),
+            radial-gradient(ellipse 80% 50% at 50% -20%, var(--legacy-0a1a14) 0%, transparent 55%),
             var(--app-bg);
           color: var(--app-text);
           font-family: var(--app-font-mono);
@@ -322,7 +324,7 @@ export default function App() {
           top: 0;
           z-index: 50;
           height: var(--app-topbar-h);
-          background: rgba(7, 7, 16, 0.78);
+          background: color-mix(in srgb, var(--app-bg) 92%, transparent);
           backdrop-filter: blur(18px) saturate(1.2);
           -webkit-backdrop-filter: blur(18px) saturate(1.2);
           border-bottom: 1px solid var(--app-border);
@@ -341,7 +343,7 @@ export default function App() {
           font-family: var(--app-font-display);
           font-size: 18px;
           letter-spacing: 3px;
-          color: #fff;
+          color: var(--legacy-fff);
           white-space: nowrap;
           flex-shrink: 0;
           background: none;
@@ -388,12 +390,12 @@ export default function App() {
           min-width: 42px;
           min-height: 42px;
         }
-        .hamburger:hover { border-color: #333; background: #ffffff06; }
+        .hamburger:hover { border-color: var(--legacy-333); background: color-mix(in srgb, var(--app-text) 2.35%, transparent); }
         .hamburger span {
           display: block;
           width: 18px;
           height: 2px;
-          background: #aaa;
+          background: var(--legacy-aaa);
           border-radius: 2px;
           transition: all 0.25s ease;
         }
@@ -431,7 +433,7 @@ export default function App() {
           font-family: var(--app-font-display);
           font-size: 23px;
           letter-spacing: 2px;
-          color: #fff;
+          color: var(--legacy-fff);
         }
         .mobile-menu-close {
           display: flex;
@@ -483,7 +485,7 @@ export default function App() {
           width: 100%;
           background: transparent;
           border: none;
-          color: #888;
+          color: var(--legacy-888);
           padding: 14px 24px;
           min-height: 48px;
           font-family: var(--app-font-mono);
@@ -495,11 +497,11 @@ export default function App() {
         }
         .mobile-menu-item.active {
           color: var(--app-accent);
-          background: linear-gradient(90deg, #00ff8712 0%, transparent 100%);
+          background: linear-gradient(90deg, color-mix(in srgb, var(--legacy-00ff87) 7.06%, transparent) 0%, transparent 100%);
         }
         .mobile-menu-item:hover:not(.active) {
-          color: #ccc;
-          background: #ffffff06;
+          color: var(--legacy-ccc);
+          background: color-mix(in srgb, var(--app-text) 2.35%, transparent);
         }
         .mobile-menu-item .dot {
           display: inline-block;
@@ -545,7 +547,7 @@ export default function App() {
           font-size: clamp(30px, 5vw, 46px);
           letter-spacing: 2.5px;
           margin: 0;
-          color: #fff;
+          color: var(--legacy-fff);
           line-height: 1.05;
           font-weight: 400;
         }
@@ -565,7 +567,7 @@ export default function App() {
         }
 
         .topbar-account { margin-left:auto; flex-shrink:0; }
-        .nav-select-wrap select { width: 220px; max-width: 24vw; min-height:38px; padding:8px 12px; border:1px solid var(--app-border); border-radius:8px; background:#101019; color:var(--app-text); font:inherit; font-size:12px; cursor:pointer; }
+        .nav-select-wrap select { width: 220px; max-width: 24vw; min-height:38px; padding:8px 12px; border:1px solid var(--app-border); border-radius:8px; background:var(--legacy-101019); color:var(--app-text); font:inherit; font-size:12px; cursor:pointer; }
         .nav-select-wrap select:focus-visible { outline:2px solid var(--app-accent); outline-offset:2px; }
         @media (max-width: 500px) {
           .topbar-inner { padding:0 12px; gap:8px; }
@@ -603,6 +605,7 @@ export default function App() {
               </label>
             ))}
           </nav>
+          <PreferenceControls />
           <div className="topbar-account"><AccountMenu /></div>
           <button
             type="button"
@@ -660,6 +663,7 @@ export default function App() {
           </div>
           <h1 className="page-title">{meta.title}</h1>
           <p className="page-subtitle">{meta.subtitle}</p>
+          {meta.group === "Planners" && <p className="page-currency-note">{currency} · Assumed rate: 1 USD = {exchangeRate} GHS (Settings)</p>}
           <div
             style={{
               marginTop: 14,
@@ -673,7 +677,7 @@ export default function App() {
               style={{
                 fontSize: 11,
                 letterSpacing: 0.8,
-                color: "#888",
+                color: "var(--legacy-888)",
                 background: "rgba(0,255,135,0.08)",
                 border: "1px solid rgba(0,255,135,0.25)",
                 borderRadius: 20,
@@ -684,7 +688,7 @@ export default function App() {
             >
               {freshnessSummary()}
             </span>
-            <span style={{ fontSize: 11, color: "#555", fontFamily: "'DM Mono', monospace" }}>
+            <span style={{ fontSize: 11, color: "var(--legacy-555)", fontFamily: "'DM Mono', monospace" }}>
               S&P {DATA_FRESHNESS.sp500.through} · BTC {DATA_FRESHNESS.bitcoin.through} · GHS{" "}
               {DATA_FRESHNESS.usdghs.through}
             </span>

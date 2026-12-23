@@ -1,3 +1,4 @@
+import { useMoney } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
@@ -14,18 +15,7 @@ import {
 const STORAGE_KEY = "portfolio-longevity-inputs";
 const MAX_MONTHS = 1200; // 100 years safety cap
 
-const fmt = (n: number) =>
-  n >= 1_000_000
-    ? `${(n / 1_000_000).toFixed(2)}M`
-    : n >= 1000
-      ? `${(n / 1000).toFixed(2)}K`
-      : `${n.toFixed(2)}`;
 
-const fmtFull = (n: number) =>
-  n.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
 type SimPoint = { year: number; value: number };
 
@@ -130,23 +120,24 @@ function simulateLongevity(
 }
 
 function ChartTooltip({ active, payload, label }: any) {
+  const { fmtFull } = useMoney();
   if (!active || !payload?.length) return null;
   const value = Number(payload[0].value);
   return (
     <div
       style={{
-        background: "rgba(10, 10, 18, 0.95)",
-        border: "1px solid rgba(255,255,255,0.12)",
+        background: "color-mix(in srgb, var(--app-surface) 95%, transparent)",
+        border: "1px solid color-mix(in srgb, var(--app-text) 12.0%, transparent)",
         borderRadius: 8,
         padding: "10px 14px",
         fontSize: 13,
         fontFamily: "DM Mono, monospace",
       }}
     >
-      <div style={{ color: "rgba(255,255,255,0.5)", marginBottom: 4 }}>
+      <div style={{ color: "color-mix(in srgb, var(--app-text) 50.0%, transparent)", marginBottom: 4 }}>
         Age {Number(label).toFixed(0)}
       </div>
-      <div style={{ color: "#00ff87" }}>
+      <div style={{ color: "var(--legacy-00ff87)" }}>
         Portfolio: {fmtFull(value)}
       </div>
     </div>
@@ -154,6 +145,7 @@ function ChartTooltip({ active, payload, label }: any) {
 }
 
 export default function PortfolioLongevity() {
+  const { fmt, fmtFull, currency, input, parse } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   const [draftPortfolio, setDraftPortfolio] = useState<number | "">(500000);
   const [draftReturn, setDraftReturn] = useState<number | "">(7);
@@ -296,14 +288,14 @@ export default function PortfolioLongevity() {
           font-size: 13px;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: rgba(255,255,255,0.45);
+          color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           margin-bottom: 8px;
           font-family: "DM Mono", monospace;
         }
         .longevity-result-value {
           font-size: clamp(2rem, 5vw, 3.2rem);
           font-weight: 500;
-          color: #00ff87;
+          color: var(--legacy-00ff87);
           font-family: "Bebas Neue", sans-serif;
           letter-spacing: 0.02em;
           line-height: 1.1;
@@ -311,7 +303,7 @@ export default function PortfolioLongevity() {
         .longevity-result-sub {
           margin-top: 10px;
           font-size: 14px;
-          color: rgba(255,255,255,0.55);
+          color: color-mix(in srgb, var(--app-text) 55.00000000000001%, transparent);
           font-family: "DM Mono", monospace;
         }
         .longevity-forever {
@@ -330,19 +322,19 @@ export default function PortfolioLongevity() {
           font-size: 12px;
           letter-spacing: 0.07em;
           text-transform: uppercase;
-          color: rgba(255,255,255,0.45);
+          color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           font-family: "DM Mono", monospace;
           margin-bottom: 4px;
         }
         .longevity-forever-value {
           font-size: 1.5rem;
-          color: #00d4ff;
+          color: var(--legacy-00d4ff);
           font-family: "DM Mono", monospace;
           font-weight: 500;
         }
         .longevity-forever-hint {
           font-size: 13px;
-          color: rgba(255,255,255,0.45);
+          color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           font-family: "DM Mono", monospace;
           max-width: 320px;
           line-height: 1.45;
@@ -354,8 +346,8 @@ export default function PortfolioLongevity() {
           margin-bottom: 28px;
         }
         .longevity-stat {
-          background: rgba(255,255,255,0.03);
-          border: 1px solid rgba(255,255,255,0.08);
+          background: color-mix(in srgb, var(--app-text) 3.0%, transparent);
+          border: 1px solid color-mix(in srgb, var(--app-text) 8.0%, transparent);
           border-radius: 10px;
           padding: 16px 18px;
         }
@@ -363,19 +355,19 @@ export default function PortfolioLongevity() {
           font-size: 11px;
           letter-spacing: 0.07em;
           text-transform: uppercase;
-          color: rgba(255,255,255,0.4);
+          color: color-mix(in srgb, var(--app-text) 40.0%, transparent);
           font-family: "DM Mono", monospace;
           margin-bottom: 6px;
         }
         .longevity-stat-value {
           font-size: 1.15rem;
-          color: #fff;
+          color: var(--legacy-fff);
           font-family: "DM Mono", monospace;
           font-weight: 500;
         }
         .longevity-chart-wrap {
-          background: rgba(255,255,255,0.02);
-          border: 1px solid rgba(255,255,255,0.06);
+          background: color-mix(in srgb, var(--app-text) 2.0%, transparent);
+          border: 1px solid color-mix(in srgb, var(--app-text) 6.0%, transparent);
           border-radius: 12px;
           padding: 18px 16px 8px;
           height: 380px;
@@ -384,14 +376,14 @@ export default function PortfolioLongevity() {
           font-size: 12px;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: rgba(255,255,255,0.45);
+          color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           font-family: "DM Mono", monospace;
           margin-bottom: 8px;
           padding-left: 4px;
         }
         .stat-card {
-          background: rgba(255,255,255,0.03);
-          border: 1px solid rgba(255,255,255,0.08);
+          background: color-mix(in srgb, var(--app-text) 3.0%, transparent);
+          border: 1px solid color-mix(in srgb, var(--app-text) 8.0%, transparent);
           border-radius: 10px;
           padding: 16px 18px;
         }
@@ -399,31 +391,31 @@ export default function PortfolioLongevity() {
           display: flex;
           justify-content: space-between;
           font-size: 12px;
-          color: rgba(255,255,255,0.55);
+          color: color-mix(in srgb, var(--app-text) 55.00000000000001%, transparent);
           margin-bottom: 8px;
           font-family: "DM Mono", monospace;
         }
         .slider-val {
-          color: #00ff87;
+          color: var(--legacy-00ff87);
           font-weight: 500;
         }
         .num-input {
           width: 100%;
           background: rgba(0,0,0,0.3);
-          border: 1px solid rgba(255,255,255,0.1);
+          border: 1px solid color-mix(in srgb, var(--app-text) 10.0%, transparent);
           border-radius: 6px;
           padding: 10px 12px;
-          color: #fff;
+          color: var(--legacy-fff);
           font-family: "DM Mono", monospace;
           font-size: 14px;
           outline: none;
         }
         .num-input:focus {
-          border-color: #00ff87;
+          border-color: var(--legacy-00ff87);
         }
         .calc-btn {
-          background: linear-gradient(135deg, #00ff87, #00d4ff);
-          color: #070710;
+          background: linear-gradient(135deg, var(--legacy-00ff87), var(--legacy-00d4ff));
+          color: var(--on-accent);
           border: none;
           border-radius: 8px;
           padding: 12px 28px;
@@ -443,11 +435,11 @@ export default function PortfolioLongevity() {
         }
       `}</style>
 
-      <p style={{ color: "#888", fontSize: 12, marginBottom: 12 }}>Use the same currency for the starting portfolio and monthly withdrawal.</p>
+      <p style={{ color: "var(--legacy-888)", fontSize: 12, marginBottom: 12 }}>All amounts use your preferred currency ({currency}).</p>
       <div className="longevity-grid">
         <div className="stat-card slider-wrap">
           <div className="slider-label">
-            <span>Starting Portfolio</span>
+            <span>Starting Portfolio ({currency})</span>
             <span className="slider-val">
               {typeof draftPortfolio === "number" ? fmt(draftPortfolio) : "—"}
             </span>
@@ -456,12 +448,10 @@ export default function PortfolioLongevity() {
             className="num-input"
             type="number"
             min={0}
-            step={1000}
-            placeholder="500000"
-            value={draftPortfolio === "" ? "" : draftPortfolio}
+            step={input(1000)}
+            value={input(draftPortfolio)}
             onChange={(e) => {
-              const v = e.target.value === "" ? "" : Number(e.target.value);
-              setDraftPortfolio(v);
+              setDraftPortfolio(parse(e.target.value));
             }}
           />
         </div>
@@ -487,7 +477,7 @@ export default function PortfolioLongevity() {
 
         <div className="stat-card slider-wrap">
           <div className="slider-label">
-            <span>Monthly Withdrawal</span>
+            <span>Monthly Withdrawal ({currency})</span>
             <span className="slider-val">
               {typeof draftWithdrawal === "number" && draftWithdrawal >= 0
                 ? fmt(draftWithdrawal)
@@ -498,12 +488,10 @@ export default function PortfolioLongevity() {
             className="num-input"
             type="number"
             min={0}
-            step={100}
-            placeholder="2500"
-            value={draftWithdrawal === "" ? "" : draftWithdrawal}
+            step={input(100)}
+            value={input(draftWithdrawal)}
             onChange={(e) => {
-              const v = e.target.value === "" ? "" : Number(e.target.value);
-              setDraftWithdrawal(v);
+              setDraftWithdrawal(parse(e.target.value));
             }}
           />
         </div>
@@ -547,7 +535,7 @@ export default function PortfolioLongevity() {
         <div className="longevity-result-value">{durationLabel}</div>
         <div className="longevity-result-sub">{statusText}</div>
         {depletionAge != null && (
-          <div className="longevity-result-sub" style={{ marginTop: 6, color: "#00ff87" }}>
+          <div className="longevity-result-sub" style={{ marginTop: 6, color: "var(--legacy-00ff87)" }}>
             Runs out at age {depletionAge}
           </div>
         )}
@@ -602,20 +590,20 @@ export default function PortfolioLongevity() {
             <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="longevityGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#00ff87" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="#00ff87" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="var(--legacy-00ff87)" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="var(--legacy-00ff87)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+              <CartesianGrid stroke="color-mix(in srgb, var(--app-text) 6.0%, transparent)" strokeDasharray="3 3" />
               <XAxis
                 dataKey="age"
-                stroke="#555"
-                tick={{ fill: "#888", fontSize: 11 }}
+                stroke="var(--legacy-555)"
+                tick={{ fill: "var(--legacy-888)", fontSize: 11 }}
                 tickFormatter={(v) => `${v}`}
               />
               <YAxis
-                stroke="#555"
-                tick={{ fill: "#888", fontSize: 11 }}
+                stroke="var(--legacy-555)"
+                tick={{ fill: "var(--legacy-888)", fontSize: 11 }}
                 tickFormatter={(v) => fmt(v)}
                 width={72}
               />
@@ -623,7 +611,7 @@ export default function PortfolioLongevity() {
               <Area
                 type="monotone"
                 dataKey="value"
-                stroke="#00ff87"
+                stroke="var(--legacy-00ff87)"
                 strokeWidth={2}
                 fill="url(#longevityGrad)"
                 dot={false}

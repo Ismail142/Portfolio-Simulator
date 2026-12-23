@@ -1,3 +1,4 @@
+import AnnualReturnsHeatmap from "./components/AnnualReturnsHeatmap";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -86,19 +87,19 @@ const ChartTooltip = ({
   return (
     <div
       style={{
-        background: "#0a0a12",
-        border: "1px solid #1a1a28",
+        background: "var(--legacy-0a0a12)",
+        border: "1px solid var(--legacy-1a1a28)",
         borderRadius: 8,
         padding: "10px 14px",
         fontFamily: "'DM Mono', monospace",
         fontSize: 12,
       }}
     >
-      <div style={{ color: "#888", marginBottom: 6, fontSize: 11, letterSpacing: 1 }}>
+      <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 11, letterSpacing: 1 }}>
         {label}
       </div>
       {payload.map((p, i) => (
-        <div key={i} style={{ color: p.color ?? "#00ff87", lineHeight: 1.7 }}>
+        <div key={i} style={{ color: p.color ?? "var(--legacy-00ff87)", lineHeight: 1.7 }}>
           {p.name}: {typeof p.value === "number" ? fmtPct(p.value) : p.value}
         </div>
       ))}
@@ -132,22 +133,6 @@ function buildBins(returns: number[]) {
 export default function CryptoReturns() {
   const calculationUpdated = useCalculationFeedback();
 
-  // Scroll the full-history annual returns chart to the current (most recent) year on mount
-  useEffect(() => {
-    const scrollToEnd = () => {
-      const scrollers = document.querySelectorAll('[data-full-history-scroll]');
-      scrollers.forEach((el) => {
-        (el as HTMLElement).scrollLeft = (el as HTMLElement).scrollWidth;
-      });
-    };
-    // Run after layout so scrollWidth is accurate
-    const id = requestAnimationFrame(scrollToEnd);
-    const t = setTimeout(scrollToEnd, 100);
-    return () => {
-      cancelAnimationFrame(id);
-      clearTimeout(t);
-    };
-  }, []);
   const defaultDuration = Math.min(5, MAX_DURATION);
   const [draftDuration, setDraftDuration] = useState<number | "">(defaultDuration);
   const [duration, setDuration] = useState(defaultDuration);
@@ -270,7 +255,7 @@ export default function CryptoReturns() {
 
   if (!selected || !best || !worst || !average) {
     return (
-      <div style={{ fontFamily: "'DM Mono', monospace", color: "#888", padding: 24 }}>
+      <div style={{ fontFamily: "'DM Mono', monospace", color: "var(--legacy-888)", padding: 24 }}>
         Not enough historical data for a {duration}-year window.
       </div>
     );
@@ -281,8 +266,8 @@ export default function CryptoReturns() {
       {/* Duration input + Calculate */}
       <div
         style={{
-          background: "#0e0e18",
-          border: "1px solid #1a1a28",
+          background: "var(--legacy-0e0e18)",
+          border: "1px solid var(--legacy-1a1a28)",
           borderRadius: 12,
           padding: "18px 20px",
           marginBottom: 22,
@@ -296,7 +281,7 @@ export default function CryptoReturns() {
           <label
             style={{
               fontSize: 12,
-              color: "#888",
+              color: "var(--legacy-888)",
               letterSpacing: 0.5,
             }}
           >
@@ -320,9 +305,9 @@ export default function CryptoReturns() {
             }}
             style={{
               width: 120,
-              background: "#07070d",
-              border: "1px solid #1a1a28",
-              color: "#00ff87",
+              background: "var(--legacy-07070d)",
+              border: "1px solid var(--legacy-1a1a28)",
+              color: "var(--legacy-00ff87)",
               fontFamily: "'DM Mono', monospace",
               fontSize: 15,
               padding: "8px 10px",
@@ -331,22 +316,22 @@ export default function CryptoReturns() {
               textAlign: "right",
             }}
             onFocus={(e) => {
-              e.currentTarget.style.borderColor = "#00ff87";
-              e.currentTarget.style.boxShadow = "0 0 0 2px #00ff8722";
+              e.currentTarget.style.borderColor = "var(--legacy-00ff87)";
+              e.currentTarget.style.boxShadow = "0 0 0 2px color-mix(in srgb, var(--legacy-00ff87) 13.33%, transparent)";
             }}
             onBlur={(e) => {
-              e.currentTarget.style.borderColor = "#1a1a28";
+              e.currentTarget.style.borderColor = "var(--legacy-1a1a28)";
               e.currentTarget.style.boxShadow = "none";
             }}
           />
-          <span style={{ fontSize: 11, color: "#555" }}>
+          <span style={{ fontSize: 11, color: "var(--legacy-555)" }}>
             1 – {MAX_DURATION} (data {MIN_YEAR}–{MAX_YEAR})
           </span>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           {isDirty && (
-            <span style={{ fontSize: 12, color: "#ffbe0b", letterSpacing: 0.5 }}>
+            <span style={{ fontSize: 12, color: "var(--legacy-ffbe0b)", letterSpacing: 0.5 }}>
               Inputs changed — click Calculate
             </span>
           )}
@@ -355,8 +340,8 @@ export default function CryptoReturns() {
             onClick={handleCalculate}
             disabled={!isDirty}
             style={{
-              background: isDirty ? "#00ff87" : "#1a1a28",
-              color: isDirty ? "#050510" : "#555",
+              background: isDirty ? "var(--legacy-00ff87)" : "var(--legacy-1a1a28)",
+              color: isDirty ? "var(--on-accent)" : "var(--legacy-555)",
               border: "none",
               padding: "12px 28px",
               borderRadius: 8,
@@ -364,7 +349,7 @@ export default function CryptoReturns() {
               fontSize: 16,
               letterSpacing: 3,
               cursor: isDirty ? "pointer" : "not-allowed",
-              boxShadow: isDirty ? "0 0 20px #00ff8744" : "none",
+              boxShadow: isDirty ? "0 0 20px color-mix(in srgb, var(--legacy-00ff87) 26.67%, transparent)" : "none",
               transition: "all 0.15s",
             }}
           >
@@ -382,57 +367,8 @@ export default function CryptoReturns() {
           marginBottom: 22,
         }}
       >
-        <div
-          style={{
-            background: "#0a0a14",
-            border: "1px solid #15151f",
-            borderRadius: 14,
-            padding: 20,
-            minWidth: 0,
-          }}
-        >
-          <h2
-            style={{
-              fontFamily: "'Bebas Neue', sans-serif",
-              fontSize: 14,
-              letterSpacing: 3,
-              color: "#888",
-              margin: "0 0 6px",
-            }}
-          >
-            FULL HISTORY ANNUAL RETURNS · {MIN_YEAR}–{MAX_YEAR}
-          </h2>
-          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
-            Year-by-year Bitcoin total return for the entire available history
-          </p>
-          <div data-full-history-scroll style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-            <div style={{ minWidth: Math.max(640, YEARS.length * 8), height: 280 }}>
-              <ResponsiveContainer>
-                <BarChart data={fullAnnualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="year"
-                  stroke="#555"
-                  tick={{ fill: "#666", fontSize: 10 }}
-                  interval={Math.max(0, Math.floor(YEARS.length / 10) - 1)}
-                />
-                <YAxis
-                  stroke="#555"
-                  tick={{ fill: "#666", fontSize: 11 }}
-                  tickFormatter={(v) => `${v}%`}
-                />
-                <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-                <ReferenceLine y={0} stroke="#444" />
-                <Bar dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
-                  {fullAnnualBars.map((d, i) => (
-                    <Cell key={i} fill={d.return >= 0 ? "#00ff87" : "#ff6b6b"} />
-                  ))}
-                </Bar>
-              </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
+        <AnnualReturnsHeatmap data={fullAnnualBars} />
+
       </div>
 
       {/* Summary cards */}
@@ -451,7 +387,7 @@ export default function CryptoReturns() {
             period: `${best.start}–${best.end}`,
             value: fmtPct(best.cagr),
             sub: `${fmtMult(best.cumulative)} cumulative`,
-            color: "#00ff87",
+            color: "var(--legacy-00ff87)",
             isAllTime: false,
           },
           {
@@ -460,7 +396,7 @@ export default function CryptoReturns() {
             period: `${average.start}–${average.end}`,
             value: fmtPct(average.cagr),
             sub: `${fmtMult(average.cumulative)} cumulative`,
-            color: "#00d4ff",
+            color: "var(--legacy-00d4ff)",
             isAllTime: false,
           },
           {
@@ -469,7 +405,7 @@ export default function CryptoReturns() {
             period: `${worst.start}–${worst.end}`,
             value: fmtPct(worst.cagr),
             sub: `${fmtMult(worst.cumulative)} cumulative`,
-            color: "#ff6b6b",
+            color: "var(--legacy-ff6b6b)",
             isAllTime: false,
           },
           {
@@ -478,7 +414,7 @@ export default function CryptoReturns() {
             period: `${allTime.start}–${allTime.end}`,
             value: fmtPct(allTime.cagr),
             sub: `${fmtMult(allTime.cumulative)} cumulative`,
-            color: "#ffbe0b",
+            color: "var(--legacy-ffbe0b)",
             isAllTime: true,
           },
         ].map((card) => (
@@ -486,8 +422,8 @@ export default function CryptoReturns() {
             key={card.title}
             className="stat-card"
             style={{
-              background: "#0e0e18",
-              border: "1px solid #1a1a28",
+              background: "var(--legacy-0e0e18)",
+              border: "1px solid var(--legacy-1a1a28)",
               borderRadius: 12,
               padding: "18px 20px",
               cursor: "pointer",
@@ -511,7 +447,7 @@ export default function CryptoReturns() {
               (e.currentTarget as HTMLDivElement).style.borderColor = card.color;
             }}
             onMouseLeave={(e) => {
-              (e.currentTarget as HTMLDivElement).style.borderColor = "#1a1a28";
+              (e.currentTarget as HTMLDivElement).style.borderColor = "var(--legacy-1a1a28)";
             }}
           >
             <div
@@ -519,16 +455,16 @@ export default function CryptoReturns() {
                 fontFamily: "'Bebas Neue', sans-serif",
                 fontSize: 12,
                 letterSpacing: 2,
-                color: "#666",
+                color: "var(--legacy-666)",
                 marginBottom: 8,
               }}
             >
               {card.title}
             </div>
             <div style={{ fontSize: 22, color: card.color, fontWeight: 500, marginBottom: 4 }}>
-              {card.value} <span style={{ fontSize: 13, color: "#888" }}>CAGR</span>
+              {card.value} <span style={{ fontSize: 13, color: "var(--legacy-888)" }}>CAGR</span>
             </div>
-            <div style={{ fontSize: 12, color: "#888" }}>
+            <div style={{ fontSize: 12, color: "var(--legacy-888)" }}>
               {card.period} · {card.sub}
             </div>
           </div>
@@ -539,8 +475,8 @@ export default function CryptoReturns() {
       <div
         className="section"
         style={{
-          background: "#0a0a14",
-          border: "1px solid #15151f",
+          background: "var(--legacy-0a0a14)",
+          border: "1px solid var(--legacy-15151f)",
           borderRadius: 14,
           padding: 22,
           marginBottom: 22,
@@ -551,13 +487,13 @@ export default function CryptoReturns() {
             fontFamily: "'Bebas Neue', sans-serif",
             fontSize: 14,
             letterSpacing: 3,
-            color: "#888",
+            color: "var(--legacy-888)",
             margin: "0 0 6px",
           }}
         >
           ROLLING {duration}-YEAR CAGR · ALL START YEARS
         </h2>
-        <p style={{ color: "#666", fontSize: 12, margin: "0 0 16px" }}>
+        <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 16px" }}>
           Each point is the annualized return of the {windowLabelLong} window beginning that year
           ({MIN_YEAR}–{maxStart}). Click a point or use the selector below to inspect a period.
         </p>
@@ -573,29 +509,29 @@ export default function CryptoReturns() {
                 }
               }}
             >
-              <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+              <CartesianGrid stroke="var(--legacy-1a1a28)" strokeDasharray="3 3" />
               <XAxis
                 dataKey="start"
-                stroke="#555"
-                tick={{ fill: "#666", fontSize: 11 }}
+                stroke="var(--legacy-555)"
+                tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
                 tickFormatter={(v) => String(v)}
               />
               <YAxis
-                stroke="#555"
-                tick={{ fill: "#666", fontSize: 11 }}
+                stroke="var(--legacy-555)"
+                tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
                 tickFormatter={(v) => `${v}%`}
                 domain={["auto", "auto"]}
               />
               <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-              <ReferenceLine y={average.cagr} stroke="#00d4ff44" strokeDasharray="4 4" />
+              <ReferenceLine y={average.cagr} stroke="color-mix(in srgb, var(--legacy-00d4ff) 26.67%, transparent)" strokeDasharray="4 4" />
               <Line
                 type="monotone"
                 dataKey="cagr"
                 name={`${duration}-yr CAGR`}
-                stroke="#00ff87"
+                stroke="var(--legacy-00ff87)"
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 5, fill: "#00ff87" }}
+                activeDot={{ r: 5, fill: "var(--legacy-00ff87)" }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -612,16 +548,16 @@ export default function CryptoReturns() {
           marginBottom: 18,
         }}
       >
-        <span style={{ fontSize: 12, color: "#888", letterSpacing: 1.5 }}>
+        <span style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 1.5 }}>
           SELECT {duration}-YR WINDOW
         </span>
         <select
           value={selectedStart}
           onChange={(e) => setSelectedStart(Number(e.target.value))}
           style={{
-            background: "#0e0e18",
-            border: "1px solid #1a1a28",
-            color: "#00ff87",
+            background: "var(--legacy-0e0e18)",
+            border: "1px solid var(--legacy-1a1a28)",
+            color: "var(--legacy-00ff87)",
             fontFamily: "'DM Mono', monospace",
             fontSize: 14,
             padding: "8px 12px",
@@ -647,9 +583,9 @@ export default function CryptoReturns() {
               type="button"
               onClick={() => setSelectedStart(b.start)}
               style={{
-                background: selectedStart === b.start ? "#00ff8722" : "transparent",
-                border: `1px solid ${selectedStart === b.start ? "#00ff87" : "#333"}`,
-                color: selectedStart === b.start ? "#00ff87" : "#888",
+                background: selectedStart === b.start ? "color-mix(in srgb, var(--legacy-00ff87) 13.33%, transparent)" : "transparent",
+                border: `1px solid ${selectedStart === b.start ? "var(--legacy-00ff87)" : "var(--legacy-333)"}`,
+                color: selectedStart === b.start ? "var(--legacy-00ff87)" : "var(--legacy-888)",
                 padding: "6px 12px",
                 borderRadius: 6,
                 fontFamily: "'DM Mono', monospace",
@@ -673,25 +609,25 @@ export default function CryptoReturns() {
         }}
       >
         {[
-          { label: "CAGR", value: fmtPct(selected.cagr), color: "#00ff87" },
-          { label: "CUMULATIVE", value: fmtMult(selected.cumulative), color: "#00d4ff" },
-          { label: "AVG ANNUAL", value: fmtPct(selected.avgAnnual), color: "#ffbe0b" },
+          { label: "CAGR", value: fmtPct(selected.cagr), color: "var(--legacy-00ff87)" },
+          { label: "CUMULATIVE", value: fmtMult(selected.cumulative), color: "var(--legacy-00d4ff)" },
+          { label: "AVG ANNUAL", value: fmtPct(selected.avgAnnual), color: "var(--legacy-ffbe0b)" },
           {
             label: "UP YEARS",
             value: `${positiveCount}/${duration}`,
-            color: positiveCount >= Math.ceil(duration * 0.67) ? "#00ff87" : "#ff6b6b",
+            color: positiveCount >= Math.ceil(duration * 0.67) ? "var(--legacy-00ff87)" : "var(--legacy-ff6b6b)",
           },
         ].map((s) => (
           <div
             key={s.label}
             style={{
-              background: "#0e0e18",
-              border: "1px solid #1a1a28",
+              background: "var(--legacy-0e0e18)",
+              border: "1px solid var(--legacy-1a1a28)",
               borderRadius: 10,
               padding: "14px 16px",
             }}
           >
-            <div style={{ fontSize: 11, color: "#666", letterSpacing: 1, marginBottom: 4 }}>
+            <div style={{ fontSize: 11, color: "var(--legacy-666)", letterSpacing: 1, marginBottom: 4 }}>
               {s.label}
             </div>
             <div style={{ fontSize: 18, color: s.color }}>{s.value}</div>
@@ -710,8 +646,8 @@ export default function CryptoReturns() {
         {/* Annual returns bar chart (year by year) */}
         <div
           style={{
-            background: "#0a0a14",
-            border: "1px solid #15151f",
+            background: "var(--legacy-0a0a14)",
+            border: "1px solid var(--legacy-15151f)",
             borderRadius: 14,
             padding: 20,
           }}
@@ -721,35 +657,35 @@ export default function CryptoReturns() {
               fontFamily: "'Bebas Neue', sans-serif",
               fontSize: 14,
               letterSpacing: 3,
-              color: "#888",
+              color: "var(--legacy-888)",
               margin: "0 0 6px",
             }}
           >
             ANNUAL RETURNS · {selected.start}–{selected.end}
           </h2>
-          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+          <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year S&amp;P 500 total return in this window
           </p>
           <div style={{ width: "100%", height: 260 }}>
             <ResponsiveContainer>
               <BarChart data={annualBars} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <CartesianGrid stroke="var(--legacy-1a1a28)" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="year"
-                  stroke="#555"
-                  tick={{ fill: "#666", fontSize: 10 }}
+                  stroke="var(--legacy-555)"
+                  tick={{ fill: "var(--legacy-666)", fontSize: 10 }}
                   interval={Math.max(0, Math.floor(duration / 8) - 1)}
                 />
                 <YAxis
-                  stroke="#555"
-                  tick={{ fill: "#666", fontSize: 11 }}
+                  stroke="var(--legacy-555)"
+                  tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
                   tickFormatter={(v) => `${v}%`}
                 />
                 <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-                <ReferenceLine y={0} stroke="#444" />
+                <ReferenceLine y={0} stroke="var(--legacy-444)" />
                 <Bar dataKey="return" name="Return" radius={[2, 2, 0, 0]}>
                   {annualBars.map((d, i) => (
-                    <Cell key={i} fill={d.return >= 0 ? "#00ff87" : "#ff6b6b"} />
+                    <Cell key={i} fill={d.return >= 0 ? "var(--legacy-00ff87)" : "var(--legacy-ff6b6b)"} />
                   ))}
                 </Bar>
               </BarChart>
@@ -760,8 +696,8 @@ export default function CryptoReturns() {
         {/* Distribution histogram */}
         <div
           style={{
-            background: "#0a0a14",
-            border: "1px solid #15151f",
+            background: "var(--legacy-0a0a14)",
+            border: "1px solid var(--legacy-15151f)",
             borderRadius: 14,
             padding: 20,
           }}
@@ -771,31 +707,31 @@ export default function CryptoReturns() {
               fontFamily: "'Bebas Neue', sans-serif",
               fontSize: 14,
               letterSpacing: 3,
-              color: "#888",
+              color: "var(--legacy-888)",
               margin: "0 0 6px",
             }}
           >
             RETURN DISTRIBUTION · {selected.start}–{selected.end}
           </h2>
-          <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+          <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
             How many years fell into each return bucket
           </p>
           <div style={{ width: "100%", height: 260 }}>
             <ResponsiveContainer>
               <BarChart data={bins} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                <CartesianGrid stroke="var(--legacy-1a1a28)" strokeDasharray="3 3" />
                 <XAxis
                   dataKey="label"
-                  stroke="#555"
-                  tick={{ fill: "#666", fontSize: 10 }}
+                  stroke="var(--legacy-555)"
+                  tick={{ fill: "var(--legacy-666)", fontSize: 10 }}
                   interval={0}
                   angle={-25}
                   textAnchor="end"
                   height={50}
                 />
                 <YAxis
-                  stroke="#555"
-                  tick={{ fill: "#666", fontSize: 11 }}
+                  stroke="var(--legacy-555)"
+                  tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
                   allowDecimals={false}
                 />
                 <Tooltip
@@ -806,16 +742,16 @@ export default function CryptoReturns() {
                     return (
                       <div
                         style={{
-                          background: "#0a0a12",
-                          border: "1px solid #1a1a28",
+                          background: "var(--legacy-0a0a12)",
+                          border: "1px solid var(--legacy-1a1a28)",
                           borderRadius: 8,
                           padding: "10px 14px",
                           fontFamily: "'DM Mono', monospace",
                           fontSize: 12,
                         }}
                       >
-                        <div style={{ color: "#888", marginBottom: 4 }}>{d.label}</div>
-                        <div style={{ color: "#00ff87" }}>
+                        <div style={{ color: "var(--legacy-888)", marginBottom: 4 }}>{d.label}</div>
+                        <div style={{ color: "var(--legacy-00ff87)" }}>
                           {d.count} year{d.count !== 1 ? "s" : ""}
                         </div>
                       </div>
@@ -826,7 +762,7 @@ export default function CryptoReturns() {
                   {bins.map((b, i) => (
                     <Cell
                       key={i}
-                      fill={b.hi <= 0 ? "#ff6b6b" : b.lo >= 20 ? "#00ff87" : "#00d4ff"}
+                      fill={b.hi <= 0 ? "var(--legacy-ff6b6b)" : b.lo >= 20 ? "var(--legacy-00ff87)" : "var(--legacy-00d4ff)"}
                     />
                   ))}
                 </Bar>
@@ -839,7 +775,7 @@ export default function CryptoReturns() {
       <p
         style={{
           textAlign: "center",
-          color: "#444",
+          color: "var(--legacy-444)",
           fontSize: 11,
           marginTop: 32,
           letterSpacing: 1,

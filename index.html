@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#070710" />
     <meta name="color-scheme" content="dark" />
+    <script>
+      try {
+        const p = JSON.parse(localStorage.getItem("finance-tools-preferences") || "{}");
+        const dark = p.theme === "light" ? false : p.theme === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : true;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch {}
+    </script>
     <title>Finance Tools · Portfolio Longevity</title>
     <meta
       name="description"

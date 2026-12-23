@@ -1,3 +1,4 @@
+import { useMoney } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
@@ -13,20 +14,7 @@ import {
 
 const STORAGE_KEY = "required-capital-inputs";
 
-const fmt = (n: number) =>
-  n >= 1_000_000
-    ? `$${(n / 1_000_000).toFixed(2)}M`
-    : n >= 1000
-      ? `$${(n / 1000).toFixed(2)}K`
-      : `$${n.toFixed(2)}`;
 
-const fmtFull = (n: number) =>
-  n.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
 type Point = { year: number; value: number };
 
@@ -88,22 +76,23 @@ function requiredCapital(
 }
 
 function ChartTooltip({ active, payload, label }: any) {
+  const { fmtFull } = useMoney();
   if (!active || !payload?.length) return null;
   return (
     <div
       style={{
-        background: "rgba(10, 10, 18, 0.95)",
-        border: "1px solid rgba(255,255,255,0.12)",
+        background: "color-mix(in srgb, var(--app-surface) 95%, transparent)",
+        border: "1px solid color-mix(in srgb, var(--app-text) 12.0%, transparent)",
         borderRadius: 8,
         padding: "10px 14px",
         fontSize: 13,
         fontFamily: "DM Mono, monospace",
       }}
     >
-      <div style={{ color: "rgba(255,255,255,0.5)", marginBottom: 4 }}>
+      <div style={{ color: "color-mix(in srgb, var(--app-text) 50.0%, transparent)", marginBottom: 4 }}>
         Year {Number(label).toFixed(1)}
       </div>
-      <div style={{ color: "#00ff87" }}>
+      <div style={{ color: "var(--legacy-00ff87)" }}>
         Portfolio: {fmtFull(Number(payload[0].value))}
       </div>
     </div>
@@ -111,6 +100,7 @@ function ChartTooltip({ active, payload, label }: any) {
 }
 
 export default function RequiredCapital() {
+  const { fmt, fmtFull, currency, input, parse } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   const [draftWithdrawal, setDraftWithdrawal] = useState<number | "">(2500);
   const [draftReturn, setDraftReturn] = useState<number | "">(7);
@@ -204,20 +194,20 @@ export default function RequiredCapital() {
           font-size: 13px;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: rgba(255,255,255,0.5);
+          color: color-mix(in srgb, var(--app-text) 50.0%, transparent);
           margin-bottom: 6px;
         }
         .req-result-value {
           font-size: 36px;
           font-weight: 600;
           font-family: "DM Mono", monospace;
-          color: #00ff87;
+          color: var(--legacy-00ff87);
           line-height: 1.1;
         }
         .req-result-sub {
           margin-top: 8px;
           font-size: 14px;
-          color: rgba(255,255,255,0.65);
+          color: color-mix(in srgb, var(--app-text) 65.0%, transparent);
         }
         .req-stats {
           display: grid;
@@ -226,31 +216,31 @@ export default function RequiredCapital() {
           margin-bottom: 24px;
         }
         .req-stat {
-          background: rgba(255,255,255,0.03);
-          border: 1px solid rgba(255,255,255,0.06);
+          background: color-mix(in srgb, var(--app-text) 3.0%, transparent);
+          border: 1px solid color-mix(in srgb, var(--app-text) 6.0%, transparent);
           border-radius: 10px;
           padding: 14px 16px;
         }
         .req-stat-label {
           font-size: 12px;
-          color: rgba(255,255,255,0.45);
+          color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           margin-bottom: 4px;
         }
         .req-stat-value {
           font-size: 18px;
           font-family: "DM Mono", monospace;
-          color: #fff;
+          color: var(--legacy-fff);
         }
         .req-chart-wrap {
           height: 320px;
           background: rgba(0,0,0,0.2);
           border-radius: 12px;
           padding: 12px 8px 4px;
-          border: 1px solid rgba(255,255,255,0.05);
+          border: 1px solid color-mix(in srgb, var(--app-text) 5.0%, transparent);
         }
         .req-chart-title {
           font-size: 13px;
-          color: rgba(255,255,255,0.5);
+          color: color-mix(in srgb, var(--app-text) 50.0%, transparent);
           margin: 0 12px 8px;
         }
       `}</style>
@@ -258,7 +248,7 @@ export default function RequiredCapital() {
       <div className="req-grid">
         <div className="stat-card slider-wrap">
           <div className="slider-label">
-            Desired monthly withdrawal
+            Desired monthly withdrawal ({currency})
             <span className="slider-val">
               {draftWithdrawal === "" ? "—" : fmtFull(Number(draftWithdrawal) || 0)}
             </span>
@@ -267,10 +257,9 @@ export default function RequiredCapital() {
             className="num-input"
             type="number"
             min={0}
-            step={100}
-            value={draftWithdrawal}
-            onChange={(e) => setDraftWithdrawal(e.target.value === "" ? "" : Number(e.target.value))}
-            placeholder="2500"
+            step={input(100)}
+            value={input(draftWithdrawal)}
+            onChange={(e) => setDraftWithdrawal(parse(e.target.value))}
           />
         </div>
 
@@ -350,20 +339,20 @@ export default function RequiredCapital() {
             <AreaChart data={result.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="reqGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#00ff87" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="#00ff87" stopOpacity={0} />
+                  <stop offset="0%" stopColor="var(--legacy-00ff87)" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="var(--legacy-00ff87)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="color-mix(in srgb, var(--app-text) 6.0%, transparent)" />
               <XAxis
                 dataKey="year"
-                tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11, fontFamily: "DM Mono" }}
-                axisLine={{ stroke: "rgba(255,255,255,0.1)" }}
+                tick={{ fill: "color-mix(in srgb, var(--app-text) 40.0%, transparent)", fontSize: 11, fontFamily: "DM Mono" }}
+                axisLine={{ stroke: "color-mix(in srgb, var(--app-text) 10.0%, transparent)" }}
                 tickLine={false}
                 tickFormatter={(v) => `${v}y`}
               />
               <YAxis
-                tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11, fontFamily: "DM Mono" }}
+                tick={{ fill: "color-mix(in srgb, var(--app-text) 40.0%, transparent)", fontSize: 11, fontFamily: "DM Mono" }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v) => fmt(v)}
@@ -373,7 +362,7 @@ export default function RequiredCapital() {
               <Area
                 type="monotone"
                 dataKey="value"
-                stroke="#00ff87"
+                stroke="var(--legacy-00ff87)"
                 strokeWidth={2}
                 fill="url(#reqGrad)"
                 isAnimationActive={false}

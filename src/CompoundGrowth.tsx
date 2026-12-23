@@ -1,3 +1,4 @@
+import { useMoney } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
@@ -22,14 +23,8 @@ const FREQ_OPTIONS: { label: string; value: Frequency; perYear: number }[] = [
   { label: "Weekly", value: "weekly", perYear: 52 },
 ];
 
-const MILESTONE_COLORS = ["#00d4ff", "#ffbe0b", "#ff6b6b", "#8338ec"];
+const MILESTONE_COLORS = ["var(--legacy-00d4ff)", "var(--legacy-ffbe0b)", "var(--legacy-ff6b6b)", "var(--legacy-8338ec)"];
 
-const fmt = (n: number) =>
-  n >= 1_000_000
-    ? `$${(n / 1_000_000).toFixed(2)}M`
-    : n >= 1000
-      ? `$${(n / 1000).toFixed(2)}K`
-      : `$${n.toFixed(2)}`;
 
 function monthlyWithdrawal(value: number, withdrawalRate: number) {
   return (value * (withdrawalRate / 100)) / 12;
@@ -75,6 +70,7 @@ const CustomTooltip = ({
   currentAge: number;
   withdrawalRate: number;
 }) => {
+  const { fmt } = useMoney();
   if (!active || !payload?.length) return null;
   const year = Number(label ?? 0);
   const futureAge = currentAge + year;
@@ -85,15 +81,15 @@ const CustomTooltip = ({
   return (
     <div
       style={{
-        background: "#0a0a12",
-        border: "1px solid #1a1a28",
+        background: "var(--legacy-0a0a12)",
+        border: "1px solid var(--legacy-1a1a28)",
         borderRadius: 8,
         padding: "10px 14px",
         fontFamily: "'DM Mono', monospace",
         fontSize: 12,
       }}
     >
-      <div style={{ color: "#888", marginBottom: 6, fontSize: 11, letterSpacing: 1 }}>
+      <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 11, letterSpacing: 1 }}>
         YEAR {label} · AGE {futureAge}
       </div>
       {payload.map((p, i) => (
@@ -102,7 +98,7 @@ const CustomTooltip = ({
         </div>
       ))}
       {withdrawalRate > 0 && (
-        <div style={{ color: "#ffbe0b", lineHeight: 1.7, marginTop: 4 }}>
+        <div style={{ color: "var(--legacy-ffbe0b)", lineHeight: 1.7, marginTop: 4 }}>
           Monthly @ {withdrawalRate}%: {fmt(monthly)}
         </div>
       )}
@@ -113,6 +109,7 @@ const CustomTooltip = ({
 const CG_STORAGE_KEY = "compound-growth-inputs";
 
 export default function CompoundGrowth() {
+  const { fmt, currency, input, parse } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   const [draftPrincipal, setDraftPrincipal] = useState<number | "">(10000);
   const [draftRate, setDraftRate] = useState<number | "">(8);
@@ -251,16 +248,16 @@ export default function CompoundGrowth() {
       >
         <div className="stat-card slider-wrap">
           <div className="slider-label">
-            <span>Starting Amount ($)</span>
+            <span>Starting Amount ({currency})</span>
             <span className="slider-val">{fmt(Number(draftPrincipal) || 0)}</span>
           </div>
           <input
             className="num-input"
             type="number"
             min={0}
-            step={1000}
-            value={draftPrincipal}
-            onChange={(e) => setDraftPrincipal(e.target.value === "" ? "" : +e.target.value)}
+            step={input(1000)}
+            value={input(draftPrincipal)}
+            onChange={(e) => setDraftPrincipal(parse(e.target.value))}
           />
         </div>
 
@@ -281,16 +278,16 @@ export default function CompoundGrowth() {
 
         <div className="stat-card slider-wrap">
           <div className="slider-label">
-            <span>Contribution ({draftFreqInfo.label})</span>
+            <span>Contribution ({draftFreqInfo.label}) ({currency})</span>
             <span className="slider-val">{fmt(Number(draftContribution) || 0)}</span>
           </div>
           <input
             className="num-input"
             type="number"
             min={0}
-            step={50}
-            value={draftContribution}
-            onChange={(e) => setDraftContribution(e.target.value === "" ? "" : +e.target.value)}
+            step={input(50)}
+            value={input(draftContribution)}
+            onChange={(e) => setDraftContribution(parse(e.target.value))}
           />
         </div>
 
@@ -305,7 +302,7 @@ export default function CompoundGrowth() {
                 type="button"
                 className={`rate-btn ${draftFrequency === f.value ? "active" : ""}`}
                 style={{
-                  color: draftFrequency === f.value ? "#00ff87" : undefined,
+                  color: draftFrequency === f.value ? "var(--legacy-00ff87)" : undefined,
                   fontSize: 11,
                   padding: "5px 10px",
                 }}
@@ -381,7 +378,7 @@ export default function CompoundGrowth() {
         <>
           <div className="section">
             <h2 className="section-title">GROWTH MILESTONES</h2>
-            <p style={{ color: "#666", fontSize: 12, marginTop: -8, marginBottom: 16 }}>
+            <p style={{ color: "var(--legacy-666)", fontSize: 12, marginTop: -8, marginBottom: 16 }}>
               Portfolio value at ages divisible by 10 · starting age {age} · ending age {age + years} ·{" "}
               {freqInfo.label.toLowerCase()} contributions of {fmt(contribution)} · {rate}% annual
               rate
@@ -395,7 +392,7 @@ export default function CompoundGrowth() {
               }}
             >
               {milestoneData.length === 0 && (
-                <p style={{ color: "#888", fontSize: 12 }}>No decade-age milestones within this duration.</p>
+                <p style={{ color: "var(--legacy-888)", fontSize: 12 }}>No decade-age milestones within this duration.</p>
               )}
               {milestoneData.map((m, i) => {
                 const color = MILESTONE_COLORS[i % MILESTONE_COLORS.length];
@@ -403,8 +400,8 @@ export default function CompoundGrowth() {
                   <div
                     key={m.year}
                     style={{
-                      background: "#0e0e18",
-                      border: `1px solid ${color}33`,
+                      background: "var(--legacy-0e0e18)",
+                      border: `1px solid color-mix(in srgb, ${color} 20%, transparent)`,
                       borderRadius: 12,
                       padding: "16px 18px",
                     }}
@@ -422,7 +419,7 @@ export default function CompoundGrowth() {
                     <div
                       style={{
                         fontSize: 11,
-                        color: "#888",
+                        color: "var(--legacy-888)",
                         letterSpacing: 1.5,
                         marginTop: 4,
                         marginBottom: 10,
@@ -431,14 +428,14 @@ export default function CompoundGrowth() {
                       YEAR {m.year}
                       {" "}· AGE {m.age}
                     </div>
-                    <div style={{ fontSize: 11, color: "#555", lineHeight: 1.8 }}>
+                    <div style={{ fontSize: 11, color: "var(--legacy-555)", lineHeight: 1.8 }}>
                       <div>
                         Invested:{" "}
-                        <span style={{ color: "#aaa" }}>{fmt(m.contributed)}</span>
+                        <span style={{ color: "var(--legacy-aaa)" }}>{fmt(m.contributed)}</span>
                       </div>
                       <div>
                         Growth:{" "}
-                        <span style={{ color: "#00ff87" }}>+{fmt(Math.max(0, m.interest))}</span>
+                        <span style={{ color: "var(--legacy-00ff87)" }}>+{fmt(Math.max(0, m.interest))}</span>
                       </div>
                       <div>
                         Return:{" "}
@@ -451,7 +448,7 @@ export default function CompoundGrowth() {
                       {withdrawalRate > 0 && (
                         <div>
                           Monthly @ {withdrawalRate}%:{" "}
-                          <span style={{ color: "#ffbe0b" }}>{fmt(m.monthly)}</span>
+                          <span style={{ color: "var(--legacy-ffbe0b)" }}>{fmt(m.monthly)}</span>
                         </div>
                       )}
                     </div>
@@ -466,16 +463,16 @@ export default function CompoundGrowth() {
             <div style={{ width: "100%", height: 360 }}>
               <ResponsiveContainer>
                 <LineChart data={growthData} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
-                  <CartesianGrid stroke="#1a1a28" strokeDasharray="3 3" />
+                  <CartesianGrid stroke="var(--legacy-1a1a28)" strokeDasharray="3 3" />
                   <XAxis
                     dataKey="year"
-                    stroke="#555"
-                    tick={{ fill: "#666", fontSize: 11 }}
-                    label={{ value: "Year", position: "insideBottom", offset: -5, fill: "#555" }}
+                    stroke="var(--legacy-555)"
+                    tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
+                    label={{ value: "Year", position: "insideBottom", offset: -5, fill: "var(--legacy-555)" }}
                   />
                   <YAxis
-                    stroke="#555"
-                    tick={{ fill: "#666", fontSize: 11 }}
+                    stroke="var(--legacy-555)"
+                    tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
                     tickFormatter={(v) => fmt(Number(v))}
                   />
                   <Tooltip
@@ -484,7 +481,7 @@ export default function CompoundGrowth() {
                       <CustomTooltip currentAge={age} withdrawalRate={withdrawalRate} />
                     }
                   />
-                  <Legend wrapperStyle={{ fontSize: 12, color: "#888" }} />
+                  <Legend wrapperStyle={{ fontSize: 12, color: "var(--legacy-888)" }} />
                   {milestoneData.map((m, i) => (
                     <ReferenceLine
                       key={m.year}
@@ -498,7 +495,7 @@ export default function CompoundGrowth() {
                     type="monotone"
                     dataKey="value"
                     name="Total Value"
-                    stroke="#00ff87"
+                    stroke="var(--legacy-00ff87)"
                     strokeWidth={2.5}
                     dot={false}
                     activeDot={{ r: 4 }}
@@ -507,7 +504,7 @@ export default function CompoundGrowth() {
                     type="monotone"
                     dataKey="contributed"
                     name="Amount Invested"
-                    stroke="#444"
+                    stroke="var(--legacy-444)"
                     strokeWidth={1.5}
                     strokeDasharray="5 5"
                     dot={false}
@@ -548,7 +545,7 @@ export default function CompoundGrowth() {
                           : "0.00";
                       const isCustom = d.year === years && (age + d.year) % 10 !== 0;
                       const milestoneIdx = milestoneData.findIndex((m) => m.year === d.year);
-                      const color = d.year === 0 ? "#888" : isCustom ? "#00ff87" : MILESTONE_COLORS[milestoneIdx % MILESTONE_COLORS.length];
+                      const color = d.year === 0 ? "var(--legacy-888)" : isCustom ? "var(--legacy-00ff87)" : MILESTONE_COLORS[milestoneIdx % MILESTONE_COLORS.length];
                       const futureAge = age + d.year;
                       const monthly = monthlyWithdrawal(d.value, withdrawalRate);
                       return (
@@ -556,16 +553,16 @@ export default function CompoundGrowth() {
                           <td style={{ color, fontWeight: 500 }}>
                             {d.year === 0 ? "Start" : `Year ${d.year}${isCustom ? " ★" : ""}`}
                           </td>
-                          <td style={{ color: "#00d4ff" }}>{futureAge}</td>
-                          <td style={{ color: "#00ff87" }}>{fmt(d.value)}</td>
-                          <td style={{ color: "#aaa" }}>{fmt(d.contributed)}</td>
-                          <td style={{ color: interest >= 0 ? "#00ff87" : "#ff6b6b" }}>
+                          <td style={{ color: "var(--legacy-00d4ff)" }}>{futureAge}</td>
+                          <td style={{ color: "var(--legacy-00ff87)" }}>{fmt(d.value)}</td>
+                          <td style={{ color: "var(--legacy-aaa)" }}>{fmt(d.contributed)}</td>
+                          <td style={{ color: interest >= 0 ? "var(--legacy-00ff87)" : "var(--legacy-ff6b6b)" }}>
                             {interest >= 0 ? "+" : ""}
                             {fmt(interest)}
                           </td>
-                          <td style={{ color: "#ffbe0b" }}>{pct}%</td>
+                          <td style={{ color: "var(--legacy-ffbe0b)" }}>{pct}%</td>
                           {withdrawalRate > 0 && (
-                            <td style={{ color: "#ffbe0b" }}>{fmt(monthly)}</td>
+                            <td style={{ color: "var(--legacy-ffbe0b)" }}>{fmt(monthly)}</td>
                           )}
                         </tr>
                       );
@@ -580,7 +577,7 @@ export default function CompoundGrowth() {
       {!calculated && isDirty && (
         <div
           className="section"
-          style={{ textAlign: "center", padding: "40px 22px", color: "#444" }}
+          style={{ textAlign: "center", padding: "40px 22px", color: "var(--legacy-444)" }}
         >
           <div style={{ fontSize: 36, marginBottom: 12 }}>📈</div>
           <div style={{ fontSize: 14, letterSpacing: 1 }}>

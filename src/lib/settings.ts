@@ -3,7 +3,7 @@ import { collection, doc, documentId, getDocsFromServer, query, setDoc, where } 
 import { db } from './firebase';
 import { cacheKey, readCache, writeCache, requireOnline, isOnline, withDeadline } from './connectivity';
 
-export const settingKeys = ['compound-growth-inputs','portfolio-longevity-inputs','retirement-drawdown-inputs','portfolio-yield-inputs','dynamic-withdrawal-inputs','swr-explorer-inputs','required-capital-inputs','sp500-returns-duration','crypto-returns-duration','usdghs-returns-duration','sp500-ghs-returns-duration'];
+export const settingKeys = ['compound-growth-inputs','portfolio-longevity-inputs','retirement-drawdown-inputs','portfolio-yield-inputs','dynamic-withdrawal-inputs','swr-explorer-inputs','required-capital-inputs','sp500-returns-duration','crypto-returns-duration','usdghs-returns-duration','sp500-ghs-returns-duration','finance-tools-preferences'];
 let uid:string|null=null;
 let values=new Map<string,string>();
 let pending=new Map<string,string>();

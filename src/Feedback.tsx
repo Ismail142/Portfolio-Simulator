@@ -2,8 +2,8 @@ import { Component, useEffect, useId, useState, type ReactNode } from "react";
 import { AlertCircle, AlertTriangle, CheckCircle2, LoaderCircle, RefreshCw } from "lucide-react";
 import { Toaster, toast } from "sonner";
 
-export function FeedbackToaster() {
-  return <Toaster theme="dark" position="top-right" offset={{ top: 72, right: 20 }} mobileOffset={{ top: 72, left: 12, right: 12 }} richColors closeButton
+export function FeedbackToaster({ theme = "dark" }: { theme?: "dark" | "light" }) {
+  return <Toaster theme={theme} position="top-right" offset={{ top: 72, right: 20 }} mobileOffset={{ top: 72, left: 12, right: 12 }} richColors closeButton
     duration={4000} visibleToasts={3} toastOptions={{ className: "finance-toast" }} />;
 }
 

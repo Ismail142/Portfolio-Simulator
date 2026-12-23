@@ -1,3 +1,4 @@
+import { useMoney, money } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
 import { useEffect, useMemo, useState } from "react";
@@ -17,12 +18,6 @@ const isValidDuration = (value: unknown): value is number =>
 const SUCCESS_THRESHOLDS = [90, 95, 99, 100];
 const STORAGE_KEY = "swr-explorer-inputs";
 
-const fmt = (n: number) =>
-  n >= 1_000_000
-    ? `$${(n / 1_000_000).toFixed(2)}M`
-    : n >= 1000
-      ? `$${(n / 1000).toFixed(2)}K`
-      : `$${n.toFixed(2)}`;
 
 const fmtGHS = (n: number, er: number | null): string | null => {
   if (!er || er <= 0) return null;
@@ -124,6 +119,7 @@ function loadInputs(): SavedInputs {
 }
 
 export default function SafeWithdrawalRate() {
+  const { fmt, other, currency, exchangeRate } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   // Restore before the first render so the persistence effect never saves
   // default values over existing inputs during Strict Mode initialization.
@@ -132,8 +128,8 @@ export default function SafeWithdrawalRate() {
   const [draftSelectedRate, setSelectedRate] = useState(initialInputs.selectedRate);
   const [draftMinimumSuccessRate, setMinimumSuccessRate] = useState(initialInputs.minimumSuccessRate);
   const [startingAmount, setStartingAmount] = useState(initialInputs.startingAmount);
-  const [startingAmountGHS, setStartingAmountGHS] = useState(initialInputs.startingAmountGHS);
-  const [exchangeRate, setExchangeRate] = useState(initialInputs.exchangeRate);
+  const startingAmountGHS = startingAmount === "" ? "" : startingAmount * exchangeRate;
+
   const [lastEdited, setLastEdited] = useState(initialInputs.lastEdited);
 
   // Keep results tied to the last explicit calculation, like the other planners.
@@ -164,7 +160,7 @@ export default function SafeWithdrawalRate() {
   }, [applied]);
 
   const startValue = typeof applied.startingAmount === "number" && applied.startingAmount > 0 ? applied.startingAmount : 0;
-  const er = typeof applied.exchangeRate === "number" && applied.exchangeRate > 0 ? applied.exchangeRate : null;
+  const er = exchangeRate;
 
   const summary = useMemo(
     () => RATES.map((r) => computeSuccessRate(duration, r)),
@@ -184,7 +180,7 @@ export default function SafeWithdrawalRate() {
   );
 
   const colorFor = (pct: number) =>
-    pct >= 95 ? "#00ff87" : pct >= 85 ? "#00d4ff" : pct >= 70 ? "#ffbe0b" : "#ff6b6b";
+    pct >= 95 ? "var(--legacy-00ff87)" : pct >= 85 ? "var(--legacy-00d4ff)" : pct >= 70 ? "var(--legacy-ffbe0b)" : "var(--legacy-ff6b6b)";
 
   return (
     <div style={{ fontFamily: "'DM Mono', monospace" }}>
@@ -194,20 +190,20 @@ export default function SafeWithdrawalRate() {
         .swr-field label { display: flex; min-height: 36px; align-items: flex-end; line-height: 1.4; }
         .swr-field label span:last-child { white-space: nowrap; }
         .swr-number { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; }
-        .swr-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; border-top: 1px solid #1a1a28; padding-top: 16px; }
+        .swr-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; border-top: 1px solid var(--legacy-1a1a28); padding-top: 16px; }
         .swr-options { display: flex; flex-wrap: wrap; gap: 6px; }
         .swr-option { flex: 1 1 44px; min-height: 44px; transition: filter .15s ease; }
         .swr-option:hover { filter: brightness(1.15); }
-        .swr-option:focus-visible, .swr-actions button:focus-visible { outline: 2px solid #00d4ff; outline-offset: 3px; }
-        .swr-help { font-size: 11px; color: #888; line-height: 1.5; }
-        .swr-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid #1a1a28; padding-top: 16px; }
+        .swr-option:focus-visible, .swr-actions button:focus-visible { outline: 2px solid var(--legacy-00d4ff); outline-offset: 3px; }
+        .swr-help { font-size: 11px; color: var(--legacy-888); line-height: 1.5; }
+        .swr-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--legacy-1a1a28); padding-top: 16px; }
         @media (max-width: 540px) { .swr-field label { min-height: 0; } .swr-number { font-size: 16px; } .swr-actions .calc-btn { width: 100%; } }
       `}</style>
       {/* Controls */}
       <div
         style={{
-          background: "#0e0e18",
-          border: "1px solid #1a1a28",
+          background: "var(--legacy-0e0e18)",
+          border: "1px solid var(--legacy-1a1a28)",
           borderRadius: 12,
           padding: "18px 20px",
           marginBottom: 22,
@@ -217,10 +213,10 @@ export default function SafeWithdrawalRate() {
       >
         <div className="swr-field-grid">
         <div className="swr-field">
-          <label htmlFor="swr-usd" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
+          <label htmlFor="swr-usd" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
             <span>STARTING PORTFOLIO (USD)</span>
-            <span style={{ color: "#00ff87" }}>
-              {typeof startingAmount === "number" && startingAmount >= 0 ? fmt(startingAmount) : "—"}
+            <span style={{ color: "var(--legacy-00ff87)" }}>
+              {typeof startingAmount === "number" && startingAmount >= 0 ? money(startingAmount, "USD") : "—"}
             </span>
           </label>
           <input
@@ -234,18 +230,15 @@ export default function SafeWithdrawalRate() {
               const v = e.target.value === "" ? "" : Number(e.target.value);
               setStartingAmount(v);
               setLastEdited("usd");
-              if (typeof v === "number" && draftEr) {
-                setStartingAmountGHS(Math.round(v * draftEr * 100) / 100);
-              }
             }}
-            style={{ color: "#00ff87" }}
+            style={{ color: "var(--legacy-00ff87)" }}
           />
         </div>
 
-        <div className="swr-field">
-          <label htmlFor="swr-ghs" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
+        <div className="swr-field" style={{ order: currency === "GHS" ? -1 : 0 }}>
+          <label htmlFor="swr-ghs" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
             <span>STARTING PORTFOLIO (GHS)</span>
-            <span style={{ color: "#00d4ff" }}>
+            <span style={{ color: "var(--legacy-00d4ff)" }}>
               {typeof startingAmountGHS === "number" && startingAmountGHS >= 0
                 ? fmtGHS(startingAmountGHS, 1)
                 : "—"}
@@ -260,45 +253,17 @@ export default function SafeWithdrawalRate() {
             value={startingAmountGHS === "" ? "" : startingAmountGHS}
             onChange={(e) => {
               const v = e.target.value === "" ? "" : Number(e.target.value);
-              setStartingAmountGHS(v);
               setLastEdited("ghs");
-              if (typeof v === "number" && draftEr) {
-                setStartingAmount(Math.round((v / draftEr) * 100) / 100);
-              }
+              setStartingAmount(v === "" ? "" : v / exchangeRate);
             }}
-            style={{ color: "#00d4ff" }}
+            style={{ color: "var(--legacy-00d4ff)" }}
           />
         </div>
 
-        <div className="swr-field">
-          <label htmlFor="swr-exchange" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
-            USD/GHS RATE
-          </label>
-          <input
-            id="swr-exchange"
-            className="num-input swr-number"
-            type="number"
-            min={0}
-            step={0.1}
-            value={exchangeRate === "" ? "" : exchangeRate}
-            onChange={(e) => {
-              const v = e.target.value === "" ? "" : Number(e.target.value);
-              setExchangeRate(v);
-              const rate = typeof v === "number" && v > 0 ? v : null;
-              if (rate) {
-                if (lastEdited === "usd" && typeof startingAmount === "number") {
-                  setStartingAmountGHS(Math.round(startingAmount * rate * 100) / 100);
-                } else if (lastEdited === "ghs" && typeof startingAmountGHS === "number") {
-                  setStartingAmount(Math.round((startingAmountGHS / rate) * 100) / 100);
-                }
-              }
-            }}
-            style={{ color: "#fff" }}
-          />
-        </div>
+
 
         <div className="swr-field">
-          <label htmlFor="swr-duration" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
+          <label htmlFor="swr-duration" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.5 }}>
             RETIREMENT DURATION (YEARS)
           </label>
           <input
@@ -312,9 +277,9 @@ export default function SafeWithdrawalRate() {
             aria-invalid={!validDuration}
             aria-describedby="swr-duration-help"
             onChange={(e) => setDuration(e.target.value === "" ? "" : Number(e.target.value))}
-            style={{ color: "#fff", borderColor: validDuration ? undefined : "#ff6b6b" }}
+            style={{ color: "var(--legacy-fff)", borderColor: validDuration ? undefined : "var(--legacy-ff6b6b)" }}
           />
-          <span id="swr-duration-help" style={{ fontSize: 11, color: validDuration ? "#888" : "#ff6b6b" }}>
+          <span id="swr-duration-help" style={{ fontSize: 11, color: validDuration ? "var(--legacy-888)" : "var(--legacy-ff6b6b)" }}>
             Enter a whole number from 1 to {MAX_DURATION}.
           </span>
         </div>
@@ -322,7 +287,7 @@ export default function SafeWithdrawalRate() {
         </div>
         <div className="swr-choice-grid">
         <div className="swr-field">
-          <span id="swr-rate-label" style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
+          <span id="swr-rate-label" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.5 }}>
             ANNUAL WITHDRAWAL RATE
           </span>
           <div className="swr-options" role="group" aria-labelledby="swr-rate-label">
@@ -334,8 +299,8 @@ export default function SafeWithdrawalRate() {
                 aria-pressed={draftSelectedRate === r}
                 onClick={() => setSelectedRate(r)}
                 style={{
-                  background: draftSelectedRate === r ? "#00d4ff" : "#1a1a28",
-                  color: draftSelectedRate === r ? "#050510" : "#aaa",
+                  background: draftSelectedRate === r ? "var(--legacy-00d4ff)" : "var(--legacy-1a1a28)",
+                  color: draftSelectedRate === r ? "var(--on-accent)" : "var(--legacy-aaa)",
                   border: "none",
                   padding: "8px 12px",
                   borderRadius: 6,
@@ -351,7 +316,7 @@ export default function SafeWithdrawalRate() {
           <span className="swr-help">Percentage of current portfolio each year.</span>
         </div>
           <div className="swr-field">
-            <span style={{ fontSize: 12, color: "#888", letterSpacing: 0.5 }}>
+            <span style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.5 }}>
               MINIMUM ACCEPTABLE SUCCESS RATE
             </span>
             <div role="group" aria-label="Minimum acceptable success rate" className="swr-options">
@@ -363,8 +328,8 @@ export default function SafeWithdrawalRate() {
                   aria-pressed={draftMinimumSuccessRate === threshold}
                   onClick={() => setMinimumSuccessRate(threshold)}
                   style={{
-                    background: draftMinimumSuccessRate === threshold ? "#00ff87" : "#1a1a28",
-                    color: draftMinimumSuccessRate === threshold ? "#050510" : "#aaa",
+                    background: draftMinimumSuccessRate === threshold ? "var(--legacy-00ff87)" : "var(--legacy-1a1a28)",
+                    color: draftMinimumSuccessRate === threshold ? "var(--on-accent)" : "var(--legacy-aaa)",
                     border: "none",
                     padding: "8px 12px",
                     borderRadius: 6,
@@ -381,7 +346,7 @@ export default function SafeWithdrawalRate() {
           </div>
         </div>
       <div className="swr-actions">
-        <span role="status" style={{ fontSize: 12, color: !validDuration ? "#ff6b6b" : isDirty ? "#ffbe0b" : "#888" }}>
+        <span role="status" style={{ fontSize: 12, color: !validDuration ? "var(--legacy-ff6b6b)" : isDirty ? "var(--legacy-ffbe0b)" : "var(--legacy-888)" }}>
           {!validDuration ? "Enter a valid retirement duration." : isDirty ? "Unapplied changes — press Calculate" : "Results are up to date"}
         </span>
         <button type="button" className="calc-btn" onClick={handleCalculate} disabled={!validDuration || !isDirty}>
@@ -393,8 +358,8 @@ export default function SafeWithdrawalRate() {
       {/* Success rate overview */}
       <div
         style={{
-          background: "#0a0a14",
-          border: "1px solid #15151f",
+          background: "var(--legacy-0a0a14)",
+          border: "1px solid var(--legacy-15151f)",
           borderRadius: 14,
           padding: 20,
           marginBottom: 22,
@@ -405,40 +370,40 @@ export default function SafeWithdrawalRate() {
             fontFamily: "'Bebas Neue', sans-serif",
             fontSize: 14,
             letterSpacing: 3,
-            color: "#888",
+            color: "var(--legacy-888)",
             margin: "0 0 6px",
           }}
         >
           HISTORICAL SUCCESS RATE · {duration}-YEAR PERIODS
         </h2>
-        <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+        <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
           Percentage of historical starting years ({MIN_YEAR}–{MAX_YEAR - duration + 1}) where each tested
           withdrawal rate preserved or grew the starting portfolio over {duration} years. Withdrawals are
           recalculated from the current portfolio at the beginning of each year, before applying S&P 500 total returns.
           Capital preservation is nominal (not inflation-adjusted).
         </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", marginBottom: 18, padding: 14, border: "1px solid #1a1a28", borderRadius: 8 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", marginBottom: 18, padding: 14, border: "1px solid var(--legacy-1a1a28)", borderRadius: 8 }}>
           <div aria-live="polite" style={{ flex: "1 1 200px" }}>
-            <div style={{ fontSize: 12, color: "#888", marginBottom: 5 }}>HIGHEST QUALIFYING WITHDRAWAL RATE</div>
+            <div style={{ fontSize: 12, color: "var(--legacy-888)", marginBottom: 5 }}>HIGHEST QUALIFYING WITHDRAWAL RATE</div>
             {recommended ? (
               <>
-                <div style={{ fontSize: 24, color: "#00ff87" }}>{recommended.rate}%</div>
-                <div style={{ fontSize: 12, color: "#aaa" }}>
+                <div style={{ fontSize: 24, color: "var(--legacy-00ff87)" }}>{recommended.rate}%</div>
+                <div style={{ fontSize: 12, color: "var(--legacy-aaa)" }}>
                   {recommended.successPct.toFixed(1)}% historical success · {recommended.successes}/{recommended.total} periods
                 </div>
               </>
             ) : (
-              <div style={{ fontSize: 13, color: "#ffbe0b" }}>No tested withdrawal rate meets the {minimumSuccessRate}% target.</div>
+              <div style={{ fontSize: 13, color: "var(--legacy-ffbe0b)" }}>No tested withdrawal rate meets the {minimumSuccessRate}% target.</div>
             )}
-            <div style={{ fontSize: 11, color: "#888", marginTop: 6 }}>Based on historical results, not a guarantee of future success.</div>
+            <div style={{ fontSize: 11, color: "var(--legacy-888)", marginTop: 6 }}>Based on historical results, not a guarantee of future success.</div>
           </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 140px), 1fr))", gap: 10 }}>
           {summary.map((s) => (
-            <div key={s.rate} style={{ background: "#0e0e18", border: "1px solid #1a1a28", borderRadius: 10, padding: "14px 12px", textAlign: "center" }}>
-              <div style={{ color: "#888", fontSize: 12 }}>{s.rate}% withdrawal</div>
+            <div key={s.rate} style={{ background: "var(--legacy-0e0e18)", border: "1px solid var(--legacy-1a1a28)", borderRadius: 10, padding: "14px 12px", textAlign: "center" }}>
+              <div style={{ color: "var(--legacy-888)", fontSize: 12 }}>{s.rate}% withdrawal</div>
               <div style={{ color: colorFor(s.successPct), fontSize: 26, margin: "6px 0", fontVariantNumeric: "tabular-nums" }}>{s.successPct.toFixed(1)}%</div>
-              <div style={{ color: "#888", fontSize: 11 }}>{s.successes}/{s.total} periods</div>
+              <div style={{ color: "var(--legacy-888)", fontSize: 11 }}>{s.successes}/{s.total} periods</div>
             </div>
           ))}
         </div>
@@ -447,9 +412,9 @@ export default function SafeWithdrawalRate() {
       {/* All-rate withdrawal comparison */}
       <section
         aria-labelledby="swr-comparison-heading"
-        style={{ background: "#0a0a14", border: "1px solid #15151f", borderRadius: 14, padding: 20, marginBottom: 22 }}
+        style={{ background: "var(--legacy-0a0a14)", border: "1px solid var(--legacy-15151f)", borderRadius: 14, padding: 20, marginBottom: 22 }}
       >
-        <h2 id="swr-comparison-heading" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 14, letterSpacing: 3, color: "#888", margin: "0 0 6px" }}>
+        <h2 id="swr-comparison-heading" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 14, letterSpacing: 3, color: "var(--legacy-888)", margin: "0 0 6px" }}>
           WITHDRAWAL RATE COMPARISON
         </h2>
         <p className="swr-help" style={{ margin: "0 0 14px" }}>
@@ -459,10 +424,10 @@ export default function SafeWithdrawalRate() {
         </p>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, tableLayout: "fixed" }}>
           <thead>
-            <tr style={{ borderBottom: "1px solid #1a1a28" }}>
-              <th scope="col" style={{ textAlign: "left", padding: "8px 4px", color: "#888", width: "20%" }}>Rate</th>
-              <th scope="col" title="Average monthly withdrawal" style={{ textAlign: "right", padding: "8px 4px", color: "#888", width: "45%" }}>Avg. Monthly W/D</th>
-              <th scope="col" style={{ textAlign: "right", padding: "8px 4px", color: "#888", width: "35%" }}>Success Rate</th>
+            <tr style={{ borderBottom: "1px solid var(--legacy-1a1a28)" }}>
+              <th scope="col" style={{ textAlign: "left", padding: "8px 4px", color: "var(--legacy-888)", width: "20%" }}>Rate</th>
+              <th scope="col" title="Average monthly withdrawal" style={{ textAlign: "right", padding: "8px 4px", color: "var(--legacy-888)", width: "45%" }}>Avg. Monthly W/D</th>
+              <th scope="col" style={{ textAlign: "right", padding: "8px 4px", color: "var(--legacy-888)", width: "35%" }}>Success Rate</th>
             </tr>
           </thead>
           <tbody>
@@ -471,13 +436,13 @@ export default function SafeWithdrawalRate() {
                 ? s.results.reduce((sum, r) => sum + r.totalWithdrawn, 0) * startValue / (s.total * duration * 12)
                 : 0;
               return (
-                <tr key={s.rate} style={{ borderBottom: "1px solid #111" }}>
-                  <th scope="row" style={{ textAlign: "left", padding: "10px 4px", color: "#aaa", fontWeight: 500 }}>{s.rate}%</th>
-                  <td style={{ textAlign: "right", padding: "10px 4px", color: "#ccc", overflowWrap: "anywhere" }}>
+                <tr key={s.rate} style={{ borderBottom: "1px solid var(--legacy-111)" }}>
+                  <th scope="row" style={{ textAlign: "left", padding: "10px 4px", color: "var(--legacy-aaa)", fontWeight: 500 }}>{s.rate}%</th>
+                  <td style={{ textAlign: "right", padding: "10px 4px", color: "var(--legacy-ccc)", overflowWrap: "anywhere" }}>
                     {startValue > 0 ? (
                       <>
                         {fmt(avgMonthly)}
-                        {er && <div style={{ fontSize: 10, color: "#888" }}>{fmtGHS(avgMonthly, er)}</div>}
+                        {er && <div style={{ fontSize: 10, color: "var(--legacy-888)" }}>{other(avgMonthly)}</div>}
                       </>
                     ) : "—"}
                   </td>
@@ -492,8 +457,8 @@ export default function SafeWithdrawalRate() {
       {/* Selected rate detail */}
       <div
         style={{
-          background: "#0a0a14",
-          border: "1px solid #15151f",
+          background: "var(--legacy-0a0a14)",
+          border: "1px solid var(--legacy-15151f)",
           borderRadius: 14,
           padding: 20,
           marginBottom: 22,
@@ -504,14 +469,14 @@ export default function SafeWithdrawalRate() {
             fontFamily: "'Bebas Neue', sans-serif",
             fontSize: 14,
             letterSpacing: 3,
-            color: "#888",
+            color: "var(--legacy-888)",
             margin: "0 0 6px",
           }}
         >
           {selectedRate}% DYNAMIC ANNUAL WITHDRAWAL · {duration} YEARS ·{" "}
           {detail.successPct.toFixed(1)}% SUCCESS
         </h2>
-        <p style={{ color: "#666", fontSize: 12, margin: "0 0 14px" }}>
+        <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
           {detail.successes} successes · {detail.failures} failures out of {detail.total} historical
           periods
           {startValue > 0 && ` · Starting amount: ${fmt(startValue)}`}
@@ -522,17 +487,17 @@ export default function SafeWithdrawalRate() {
         <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 640 }}>
             <thead>
-              <tr style={{ borderBottom: "1px solid #1a1a28" }}>
-                <th style={{ textAlign: "left", padding: "8px 10px", color: "#666" }}>Start Year</th>
-                <th style={{ textAlign: "left", padding: "8px 10px", color: "#666" }}>End Year</th>
-                <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>Result</th>
-                <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>
+              <tr style={{ borderBottom: "1px solid var(--legacy-1a1a28)" }}>
+                <th style={{ textAlign: "left", padding: "8px 10px", color: "var(--legacy-666)" }}>Start Year</th>
+                <th style={{ textAlign: "left", padding: "8px 10px", color: "var(--legacy-666)" }}>End Year</th>
+                <th style={{ textAlign: "right", padding: "8px 10px", color: "var(--legacy-666)" }}>Result</th>
+                <th style={{ textAlign: "right", padding: "8px 10px", color: "var(--legacy-666)" }}>
                   Ending Value
                 </th>
-                <th title="Average monthly withdrawal" style={{ textAlign: "right", padding: "8px 6px", color: "#666", width: 100 }}>
+                <th title="Average monthly withdrawal" style={{ textAlign: "right", padding: "8px 6px", color: "var(--legacy-666)", width: 100 }}>
                   Avg. Monthly W/D
                 </th>
-                <th style={{ textAlign: "right", padding: "8px 10px", color: "#666" }}>
+                <th style={{ textAlign: "right", padding: "8px 10px", color: "var(--legacy-666)" }}>
                   Multiple
                 </th>
               </tr>
@@ -544,16 +509,16 @@ export default function SafeWithdrawalRate() {
                 const totalWd = startValue > 0 ? r.totalWithdrawn * startValue : 0;
                 const avgMonthly = duration > 0 ? totalWd / (duration * 12) : 0;
                 return (
-                  <tr key={r.startYear} style={{ borderBottom: "1px solid #111" }}>
-                    <td style={{ padding: "7px 10px", color: "#aaa" }}>{r.startYear}</td>
-                    <td style={{ padding: "7px 10px", color: "#666" }}>
+                  <tr key={r.startYear} style={{ borderBottom: "1px solid var(--legacy-111)" }}>
+                    <td style={{ padding: "7px 10px", color: "var(--legacy-aaa)" }}>{r.startYear}</td>
+                    <td style={{ padding: "7px 10px", color: "var(--legacy-666)" }}>
                       {r.startYear + duration - 1}
                     </td>
                     <td
                       style={{
                         padding: "7px 10px",
                         textAlign: "right",
-                        color: r.success ? "#00ff87" : "#ff6b6b",
+                        color: r.success ? "var(--legacy-00ff87)" : "var(--legacy-ff6b6b)",
                         fontWeight: 500,
                       }}
                     >
@@ -567,7 +532,7 @@ export default function SafeWithdrawalRate() {
                       style={{
                         padding: "7px 10px",
                         textAlign: "right",
-                        color: grew ? "#00ff87" : "#ccc",
+                        color: grew ? "var(--legacy-00ff87)" : "var(--legacy-ccc)",
                         fontWeight: grew ? 600 : 400,
                       }}
                     >
@@ -575,10 +540,10 @@ export default function SafeWithdrawalRate() {
                         <>
                           {fmt(ending)}
                           {er && (
-                            <div style={{ fontSize: 10, color: "#666" }}>{fmtGHS(ending, er)}</div>
+                            <div style={{ fontSize: 10, color: "var(--legacy-666)" }}>{other(ending)}</div>
                           )}
                           {grew && (
-                            <span style={{ color: "#00ff87", marginLeft: 6, fontSize: 11 }}>
+                            <span style={{ color: "var(--legacy-00ff87)", marginLeft: 6, fontSize: 11 }}>
                               ↑
                             </span>
                           )}
@@ -587,13 +552,13 @@ export default function SafeWithdrawalRate() {
                         "—"
                       )}
                     </td>
-                    <td style={{ padding: "7px 6px", textAlign: "right", color: "#aaa", whiteSpace: "nowrap" }}>
+                    <td style={{ padding: "7px 6px", textAlign: "right", color: "var(--legacy-aaa)", whiteSpace: "nowrap" }}>
                       {startValue > 0 ? (
                         <>
                           {fmt(avgMonthly)}/mo
                           {er && (
-                            <div style={{ fontSize: 10, color: "#666" }}>
-                              {fmtGHS(avgMonthly, er)}/mo
+                            <div style={{ fontSize: 10, color: "var(--legacy-666)" }}>
+                              {other(avgMonthly)}/mo
                             </div>
                           )}
                         </>
@@ -601,7 +566,7 @@ export default function SafeWithdrawalRate() {
                         "—"
                       )}
                     </td>
-                    <td style={{ padding: "7px 10px", textAlign: "right", color: "#888" }}>
+                    <td style={{ padding: "7px 10px", textAlign: "right", color: "var(--legacy-888)" }}>
                       {`${r.endBalance.toFixed(2)}×`}
                     </td>
                   </tr>
@@ -612,7 +577,7 @@ export default function SafeWithdrawalRate() {
         </div>
       </div>
 
-      <p style={{ textAlign: "center", color: "#444", fontSize: 11, marginTop: 12, letterSpacing: 1 }}>
+      <p style={{ textAlign: "center", color: "var(--legacy-444)", fontSize: 11, marginTop: 12, letterSpacing: 1 }}>
         S&P 500 total returns {MIN_YEAR}–{MAX_YEAR} · Dynamic % of current portfolio each year ·
         Success = ending portfolio value ≥ starting value · Illustrative only · Not financial advice
       </p>

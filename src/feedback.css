@@ -6,8 +6,8 @@
 .ux-loading-links .ux-skeleton{width:88px;height:12px}
 .ux-loading-body{max-width:var(--app-max);margin:auto;padding:40px 16px}
 .ux-loading-label{display:flex;align-items:center;gap:9px;margin-bottom:22px;color:var(--app-accent);font-size:13px}
-.ux-skeleton{position:relative;overflow:hidden;background:#191925;border-radius:7px;min-height:12px}
-.ux-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,#ffffff0b 50%,transparent);animation:ux-shimmer 1.5s ease-in-out infinite}
+.ux-skeleton{position:relative;overflow:hidden;background:var(--legacy-191925);border-radius:7px;min-height:12px}
+.ux-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb, var(--app-text) 4.31%, transparent) 50%,transparent);animation:ux-shimmer 1.5s ease-in-out infinite}
 .ux-skeleton-brand{width:150px;height:20px}
 .ux-skeleton-avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0}
 .ux-skeleton-heading{width:min(420px,80%);height:52px;margin-bottom:14px}
@@ -22,7 +22,7 @@
 .ux-skeleton-chart>.ux-skeleton:first-child{width:210px;max-width:80%;height:16px}
 .ux-skeleton-chart>.ux-skeleton:nth-child(2){width:150px;max-width:60%;height:12px}
 .ux-skeleton-bars{height:150px;display:flex;gap:clamp(8px,3vw,32px);align-items:end;padding:8px 0;border-bottom:1px solid var(--app-border)}
-.ux-skeleton-bars .ux-skeleton{flex:1;height:50%;border-radius:5px 5px 0 0;background:#14251f}
+.ux-skeleton-bars .ux-skeleton{flex:1;height:50%;border-radius:5px 5px 0 0;background:var(--legacy-14251f)}
 .ux-skeleton-bars .ux-bar-0{height:36%}.ux-skeleton-bars .ux-bar-1{height:55%}.ux-skeleton-bars .ux-bar-2{height:42%}.ux-skeleton-bars .ux-bar-3{height:64%}.ux-skeleton-bars .ux-bar-4{height:72%}.ux-skeleton-bars .ux-bar-5{height:60%}.ux-skeleton-bars .ux-bar-6{height:84%}.ux-skeleton-bars .ux-bar-7{height:94%}.ux-skeleton-bars .ux-bar-8{height:83%}.ux-skeleton-bars .ux-bar-9{height:100%}
 @keyframes ux-shimmer{to{transform:translateX(100%)}}
 @keyframes ux-spin{to{transform:rotate(360deg)}}
@@ -33,18 +33,18 @@
 .ux-progress span{display:block;width:30%;height:100%;background:var(--app-accent);animation:ux-progress 1.3s ease-in-out infinite}
 .ux-feedback{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.6;padding:12px 14px;border:1px solid;border-radius:8px;animation:ux-appear .2s ease-out}
 .ux-feedback svg{flex-shrink:0;margin-top:1px}
-.ux-feedback-error{color:#ffabab;background:#321b22;border-color:#74333e}
-.ux-feedback-success{color:#a3ffd0;background:#152a23;border-color:#29513f}
-.ux-feedback-warning{color:#ffd89a;background:#2b2418;border-color:#755a30}
-.ux-feedback-loading{color:#a7eaff;background:#13252c;border-color:#28515f}
-.ux-error-panel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:36px 20px;border:1px solid #74333e;border-radius:12px;background:#16121b;color:var(--app-text);font-family:var(--app-font-mono)}
+.ux-feedback-error{color:var(--legacy-ffabab);background:var(--legacy-321b22);border-color:var(--legacy-74333e)}
+.ux-feedback-success{color:var(--legacy-a3ffd0);background:var(--legacy-152a23);border-color:var(--legacy-29513f)}
+.ux-feedback-warning{color:var(--legacy-ffd89a);background:var(--legacy-2b2418);border-color:var(--legacy-755a30)}
+.ux-feedback-loading{color:var(--legacy-a7eaff);background:var(--legacy-13252c);border-color:var(--legacy-28515f)}
+.ux-error-panel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:36px 20px;border:1px solid var(--legacy-74333e);border-radius:12px;background:var(--legacy-16121b);color:var(--app-text);font-family:var(--app-font-mono)}
 .ux-error-panel>svg{color:var(--app-danger)}
 .ux-error-panel h2{font-size:20px;font-weight:700}
 .ux-error-panel p{max-width:420px;color:var(--app-text-muted);font-size:13px;line-height:1.6}
 .ux-error-full{margin:12vh auto;max-width: min(480px, 92vw)}
-.ux-retry-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--app-accent);color:#050510;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.ux-retry-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--app-accent);color:var(--on-accent);border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer}
 .cloud-panel button,.account-trigger,.account-popover button,.connection-notice button,.ux-retry-button{transition:background .15s ease,border-color .15s ease,transform .15s ease,box-shadow .15s ease,opacity .15s ease}
-.cloud-panel button:not(:disabled):hover{background:#182722;border-color:#3b6953}
+.cloud-panel button:not(:disabled):hover{background:var(--legacy-182722);border-color:var(--legacy-3b6953)}
 .cloud-panel button:not(:disabled):active,.account-trigger:not(:disabled):active,.ux-retry-button:active{transform:scale(.98)}
 .cloud-panel button:focus-visible,.cloud-form input:focus-visible,.cloud-form select:focus-visible,.connection-notice button:focus-visible,.ux-retry-button:focus-visible{outline:2px solid var(--app-accent);outline-offset:3px}
 .cloud-panel button .ux-spinner,.connection-notice button .ux-spinner{display:inline-block;vertical-align:middle;margin-right:6px}
@@ -53,7 +53,7 @@
 .cloud-login .cloud-panel{animation:ux-appear .25s ease-out;width:min(420px,100%)}
 .finance-toast{font-family:var(--app-font-mono)!important}
 .ux-sync-text{display:flex;align-items:center;gap:6px}
-.connection-notice.ux-notice-error{color:#ffabab;background:#321b22;border-color:#74333e}
+.connection-notice.ux-notice-error{color:var(--legacy-ffabab);background:var(--legacy-321b22);border-color:var(--legacy-74333e)}
 @media(max-width:640px){.ux-loading-links{display:none}.ux-loading-body{padding-top:28px}.ux-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ux-skeleton-card{padding:14px}.ux-skeleton-heading{height:38px}.ux-loading-label{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.ux-skeleton::after,.ux-progress span,.ux-spinner{animation:none!important}.ux-progress span{width:100%;opacity:.5}.account-popover,.cloud-login .cloud-panel,.ux-feedback{animation:none!important}}
 .ux-tool-loading{padding-top:8px}
