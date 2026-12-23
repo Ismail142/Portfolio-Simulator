@@ -128,8 +128,8 @@ function ChartTooltip({ active, payload, label }: any) {
         background: "color-mix(in srgb, var(--app-surface) 95%, transparent)",
         border: "1px solid color-mix(in srgb, var(--app-text) 12.0%, transparent)",
         borderRadius: 8,
-        padding: "10px 14px",
-        fontSize: 15,
+        padding: "8px 12px",
+        fontSize: 13,
         fontFamily: "var(--app-font-ui)",
       }}
     >
@@ -271,19 +271,19 @@ export default function PortfolioLongevity() {
         .longevity-grid {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-          gap: 16px;
-          margin-bottom: 24px;
+          gap: 12px;
+          margin-bottom: 18px;
         }
         .longevity-result {
           background: linear-gradient(135deg, rgba(0,255,135,0.08), rgba(0,212,255,0.06));
           border: 1px solid rgba(0,255,135,0.25);
           border-radius: 12px;
-          padding: 28px 32px;
-          margin-bottom: 28px;
+          padding: 20px 24px;
+          margin-bottom: 22px;
           text-align: center;
         }
         .longevity-result-label {
-          font-size: 15px;
+          font-size: 13px;
           letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
@@ -291,7 +291,7 @@ export default function PortfolioLongevity() {
           font-family: var(--app-font-ui);
         }
         .longevity-result-value {
-          font-size: clamp(1.65rem, 4.5vw, 3rem);
+          font-size: clamp(1.5rem, 3.8vw, 2.4rem);
           font-weight: 700;
           color: var(--legacy-00ff87);
           font-family: var(--app-font-display);
@@ -300,7 +300,7 @@ export default function PortfolioLongevity() {
         }
         .longevity-result-sub {
           margin-top: 10px;
-          font-size: 16px;
+          font-size: 14px;
           color: color-mix(in srgb, var(--app-text) 55.00000000000001%, transparent);
           font-family: var(--app-font-ui);
         }
@@ -308,8 +308,8 @@ export default function PortfolioLongevity() {
           background: rgba(0, 212, 255, 0.06);
           border: 1px solid rgba(0, 212, 255, 0.22);
           border-radius: 12px;
-          padding: 20px 28px;
-          margin-bottom: 28px;
+          padding: 14px 20px;
+          margin-bottom: 22px;
           display: flex;
           flex-wrap: wrap;
           align-items: center;
@@ -317,7 +317,7 @@ export default function PortfolioLongevity() {
           gap: 12px 24px;
         }
         .longevity-forever-label {
-          font-size: 14px;
+          font-size: 13px;
           letter-spacing: 0.028em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
@@ -325,13 +325,13 @@ export default function PortfolioLongevity() {
           margin-bottom: 4px;
         }
         .longevity-forever-value {
-          font-size: 1.5rem;
+          font-size: 1.25rem;
           color: var(--legacy-00d4ff);
           font-family: var(--app-font-ui);
           font-weight: 500;
         }
         .longevity-forever-hint {
-          font-size: 15px;
+          font-size: 13px;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           font-family: var(--app-font-ui);
           max-width: 320px;
@@ -341,17 +341,17 @@ export default function PortfolioLongevity() {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
           gap: 12px;
-          margin-bottom: 28px;
+          margin-bottom: 22px;
         }
         .longevity-stat {
           min-width: 0;
           background: color-mix(in srgb, var(--app-text) 3.0%, transparent);
           border: 1px solid color-mix(in srgb, var(--app-text) 8.0%, transparent);
           border-radius: 10px;
-          padding: 16px 18px;
+          padding: 12px 14px;
         }
         .longevity-stat-label {
-          font-size: 13px;
+          font-size: 12px;
           letter-spacing: 0.028em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 40.0%, transparent);
@@ -372,7 +372,7 @@ export default function PortfolioLongevity() {
           height: 380px;
         }
         .longevity-chart-title {
-          font-size: 14px;
+          font-size: 13px;
           letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
@@ -384,12 +384,12 @@ export default function PortfolioLongevity() {
           background: color-mix(in srgb, var(--app-text) 3.0%, transparent);
           border: 1px solid color-mix(in srgb, var(--app-text) 8.0%, transparent);
           border-radius: 10px;
-          padding: 16px 18px;
+          padding: 12px 14px;
         }
         .slider-wrap .slider-label {
           display: flex;
           justify-content: space-between;
-          font-size: 14px;
+          font-size: 13px;
           color: color-mix(in srgb, var(--app-text) 55.00000000000001%, transparent);
           margin-bottom: 8px;
           font-family: var(--app-font-ui);
@@ -406,7 +406,7 @@ export default function PortfolioLongevity() {
           padding: 10px 12px;
           color: var(--legacy-fff);
           font-family: var(--app-font-ui);
-          font-size: 16px;
+          font-size: 14px;
           outline: none;
         }
         .num-input:focus {
@@ -417,10 +417,10 @@ export default function PortfolioLongevity() {
           color: var(--on-accent);
           border: none;
           border-radius: 8px;
-          padding: 12px 28px;
+          padding: 10px 22px;
           font-family: var(--app-font-ui);
           font-weight: 600;
-          font-size: 16px;
+          font-size: 14px;
           letter-spacing: 0.17px;
           cursor: pointer;
           transition: opacity 0.15s;
@@ -481,7 +481,7 @@ export default function PortfolioLongevity() {
         </div>
       </div>
 
-      <div style={{ marginBottom: 28 }}>
+      <div style={{ marginBottom: 22 }}>
         <button
           type="button"
           className="calc-btn"

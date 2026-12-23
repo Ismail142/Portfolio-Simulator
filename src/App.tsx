@@ -341,7 +341,7 @@ export default function App() {
         }
         .topbar-brand {
           font-family: var(--app-font-display);
-          font-size: 16px;
+          font-size: 14px;
           font-weight: 700;
           letter-spacing: -0.02em;
           color: var(--legacy-fff);
@@ -426,13 +426,13 @@ export default function App() {
           justify-content: space-between;
           align-items: center;
           gap: 12px;
-          padding: 10px 20px;
+          padding: 8px 16px;
           flex: 0 0 auto;
           border-bottom: 1px solid var(--app-border);
         }
         .mobile-menu-title {
           font-family: var(--app-font-display);
-          font-size: 21px;
+          font-size: 19px;
           font-weight: 700;
           letter-spacing: -0.02em;
           color: var(--legacy-fff);
@@ -448,7 +448,7 @@ export default function App() {
           background: transparent;
           color: var(--app-accent);
           font: inherit;
-          font-size: 14px;
+          font-size: 13px;
           cursor: pointer;
         }
         .mobile-menu-close:focus-visible,.mobile-menu-item:focus-visible {
@@ -479,7 +479,7 @@ export default function App() {
           letter-spacing: 0.7px;
           color: var(--app-text-dim);
           text-transform: uppercase;
-          padding: 14px 24px 6px;
+          padding: 12px 20px 5px;
         }
         .mobile-menu-item {
           display: flex;
@@ -488,10 +488,10 @@ export default function App() {
           background: transparent;
           border: none;
           color: var(--legacy-888);
-          padding: 14px 24px;
-          min-height: 48px;
+          padding: 10px 20px;
+          min-height: 44px;
           font-family: var(--app-font-ui);
-          font-size: 16px;
+          font-size: 14px;
           letter-spacing: 0.28px;
           cursor: pointer;
           text-align: left;
@@ -521,17 +521,17 @@ export default function App() {
         }
 
         .page-wrap {
-          padding: 28px 20px 80px;
+          padding: 20px 16px 72px;
         }
         .page-header {
           max-width: var(--app-max);
-          margin: 0 auto 28px;
+          margin: 0 auto 20px;
         }
         .page-eyebrow {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          font-size: 13px;
+          font-size: 12px;
           letter-spacing: 0.7px;
           color: var(--app-text-dim);
           text-transform: uppercase;
@@ -546,7 +546,7 @@ export default function App() {
         }
         .page-title {
           font-family: var(--app-font-display);
-          font-size: clamp(29px, 4.5vw, 42px);
+          font-size: clamp(25px, 4vw, 34px);
           letter-spacing: -0.035em;
           margin: 0;
           color: var(--legacy-fff);
@@ -555,8 +555,8 @@ export default function App() {
         }
         .page-subtitle {
           color: var(--app-text-muted);
-          margin: 10px 0 0;
-          font-size: 15px;
+          margin: 7px 0 0;
+          font-size: 13px;
           line-height: 1.55;
           max-width: 54ch;
         }
@@ -569,7 +569,7 @@ export default function App() {
         }
 
         .topbar-account { margin-left:auto; flex-shrink:0; }
-        .nav-select-wrap select { width: 220px; max-width: 24vw; min-height:38px; padding:8px 12px; border:1px solid var(--app-border); border-radius:8px; background:var(--legacy-101019); color:var(--app-text); font:inherit; font-size:14px; cursor:pointer; }
+        .nav-select-wrap select { width: 220px; max-width: 24vw; min-height:38px; padding:8px 12px; border:1px solid var(--app-border); border-radius:8px; background:var(--legacy-101019); color:var(--app-text); font:inherit; font-size:13px; cursor:pointer; }
         .nav-select-wrap select:focus-visible { outline:2px solid var(--app-accent); outline-offset:2px; }
         @media (max-width: 500px) {
           .topbar-inner { padding:0 12px; gap:8px; }
@@ -581,7 +581,7 @@ export default function App() {
           .topbar-account { margin-left:0; }
           .hamburger { display:none; }
           .mobile-menu { display:none!important; }
-          .page-wrap { padding:36px 24px 96px; }
+          .page-wrap { padding:24px 20px 80px; }
         }
       `}</style>
 
@@ -676,7 +676,7 @@ export default function App() {
           >
             <span
               style={{
-                fontSize: 13,
+                fontSize: 12,
                 letterSpacing: 0.28,
                 color: "var(--legacy-888)",
                 background: "rgba(0,255,135,0.08)",
@@ -689,7 +689,7 @@ export default function App() {
             >
               {freshnessSummary()}
             </span>
-            <span style={{ fontSize: 13, color: "var(--legacy-555)", fontFamily: "var(--app-font-ui)" }}>
+            <span style={{ fontSize: 12, color: "var(--legacy-555)", fontFamily: "var(--app-font-ui)" }}>
               S&P {DATA_FRESHNESS.sp500.through} · BTC {DATA_FRESHNESS.bitcoin.through} · GHS{" "}
               {DATA_FRESHNESS.usdghs.through}
             </span>

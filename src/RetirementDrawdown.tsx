@@ -78,12 +78,12 @@ const CustomTooltip = ({
         background: "var(--legacy-0a0a12)",
         border: "1px solid var(--legacy-1a1a28)",
         borderRadius: 8,
-        padding: "10px 14px",
+        padding: "8px 12px",
         fontFamily: "var(--app-font-ui)",
-        fontSize: 14,
+        fontSize: 13,
       }}
     >
-      <div style={{ color: "var(--legacy-888)", marginBottom: 4, fontSize: 13, letterSpacing: 0.35 }}>
+      <div style={{ color: "var(--legacy-888)", marginBottom: 4, fontSize: 12, letterSpacing: 0.35 }}>
         YEAR {label} · AGE {age}
       </div>
       <div style={{ color: "var(--legacy-00d4ff)" }}>Balance: <MoneyPair value={Number(payload[0]?.value ?? 0)} /></div>
@@ -193,7 +193,7 @@ export default function RetirementDrawdown() {
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
-          gap: 16,
+          gap: 12,
         }}
       >
         <MoneyInput label="Current portfolio" value={draftPortfolio} onChange={setDraftPortfolio} minUSD={1} />
@@ -266,7 +266,7 @@ export default function RetirementDrawdown() {
         <>
           <div className="section">
             <h2 className="section-title">RETIREMENT DRAWDOWN RESULTS</h2>
-            <p style={{ color: "var(--legacy-666)", fontSize: 14, marginTop: -8, marginBottom: 20 }}>
+            <p style={{ color: "var(--legacy-666)", fontSize: 13, marginTop: -8, marginBottom: 16 }}>
               Exact monthly withdrawal to reach {pairText(0,false)} at age {lifeExpectancy} · {years}-year horizon ·{" "}
               {rate}% annual return{contribution > 0 ? ` · +${pairText(contribution)}/mo contribution` : ""}
             </p>
@@ -319,16 +319,16 @@ export default function RetirementDrawdown() {
                     background: "var(--legacy-0e0e18)",
                     border: `1px solid color-mix(in srgb, ${color} 20%, transparent)`,
                     borderRadius: 12,
-                    padding: "18px 20px",
+                    padding: "12px 14px",
                   }}
                 >
-                  <div style={{ fontSize: 13, color: "var(--legacy-666)", letterSpacing: 0.52, marginBottom: 6 }}>
+                  <div style={{ fontSize: 12, color: "var(--legacy-666)", letterSpacing: 0.52, marginBottom: 6 }}>
                     {label}
                   </div>
                   <div
                     style={{
                       fontFamily: "var(--app-font-display)", fontWeight: 700,
-                      fontSize: big ? 36 : 28,
+                      fontSize: big ? 30 : 24,
                       color,
                       lineHeight: 1,
                     }}
@@ -336,11 +336,11 @@ export default function RetirementDrawdown() {
                     {value}
                   </div>
                   {ghsValue && (
-                    <div style={{ fontSize: 14, color: "var(--legacy-888)", marginTop: 4, fontFamily: "var(--app-font-ui)", letterSpacing: 0.17 }}>
+                    <div style={{ fontSize: 13, color: "var(--legacy-888)", marginTop: 4, fontFamily: "var(--app-font-ui)", letterSpacing: 0.17 }}>
                       {ghsValue}
                     </div>
                   )}
-                  <div style={{ fontSize: 13, color: "var(--legacy-555)", marginTop: 6 }}>{sub}</div>
+                  <div style={{ fontSize: 12, color: "var(--legacy-555)", marginTop: 6 }}>{sub}</div>
                 </div>
               ))}
             </div>
@@ -348,7 +348,7 @@ export default function RetirementDrawdown() {
 
           <div className="section">
             <h2 className="section-title">PORTFOLIO BALANCE DECAY</h2>
-            <p style={{ color: "var(--legacy-666)", fontSize: 14, marginTop: -8, marginBottom: 14 }}>
+            <p style={{ color: "var(--legacy-666)", fontSize: 13, marginTop: -8, marginBottom: 14 }}>
               Balance declines to exactly {pairText(0,false)} at age {lifeExpectancy}
             </p>
             <div style={{ width: "100%", height: 360 }}>
@@ -366,7 +366,7 @@ export default function RetirementDrawdown() {
                     stroke="var(--legacy-555)"
                     tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
                     tickFormatter={(v) => `Yr ${v}\nAge ${age + v}`}
-                    label={{ value: "Years into retirement", position: "insideBottom", offset: -5, fill: "var(--legacy-555)", fontSize: 13 }}
+                    label={{ value: "Years into retirement", position: "insideBottom", offset: -5, fill: "var(--legacy-555)", fontSize: 12 }}
                   />
                   <YAxis
                     stroke="var(--legacy-555)"
@@ -448,7 +448,7 @@ export default function RetirementDrawdown() {
                                 transition: "width 0.3s",
                               }}
                             />
-                            <span style={{ color: "var(--legacy-666)", fontSize: 13 }}>{pct}%</span>
+                            <span style={{ color: "var(--legacy-666)", fontSize: 12 }}>{pct}%</span>
                           </div>
                         </td>
                       </tr>
@@ -461,9 +461,9 @@ export default function RetirementDrawdown() {
 
           <div
             className="section"
-            style={{ background: "var(--legacy-0a0a14)", border: "1px solid var(--legacy-1a1a28)", borderRadius: 12, padding: "16px 20px" }}
+            style={{ background: "var(--legacy-0a0a14)", border: "1px solid var(--legacy-1a1a28)", borderRadius: 12, padding: "12px 16px" }}
           >
-            <div style={{ display: "flex", gap: 24, flexWrap: "wrap", fontSize: 14 }}>
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13 }}>
               <div>
                 <span style={{ color: "var(--legacy-555)", letterSpacing: 0.35 }}>DRAWDOWN PERIOD</span>
                 <span style={{ color: "var(--legacy-aaa)", marginLeft: 10 }}>{years} years ({months.toLocaleString()} months)</span>
@@ -482,9 +482,9 @@ export default function RetirementDrawdown() {
       )}
 
       {!calculated && (
-        <div className="section" style={{ textAlign: "center", padding: "40px 22px", color: "var(--legacy-444)" }}>
-          <div style={{ fontSize: 36, marginBottom: 12 }}>🏦</div>
-          <div style={{ fontSize: 16, letterSpacing: 0.35 }}>
+        <div className="section" style={{ textAlign: "center", padding: "30px 16px", color: "var(--legacy-444)" }}>
+          <div style={{ fontSize: 30, marginBottom: 12 }}>🏦</div>
+          <div style={{ fontSize: 14, letterSpacing: 0.35 }}>
             Enter your details above and press CALCULATE to see your retirement drawdown plan
           </div>
         </div>

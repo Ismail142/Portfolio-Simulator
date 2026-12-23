@@ -83,8 +83,8 @@ function ChartTooltip({ active, payload, label }: any) {
         background: "color-mix(in srgb, var(--app-surface) 95%, transparent)",
         border: "1px solid color-mix(in srgb, var(--app-text) 12.0%, transparent)",
         borderRadius: 8,
-        padding: "10px 14px",
-        fontSize: 15,
+        padding: "8px 12px",
+        fontSize: 13,
         fontFamily: "var(--app-font-ui)",
       }}
     >
@@ -174,25 +174,25 @@ export default function RequiredCapital() {
         .req-grid {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-          gap: 16px;
-          margin-bottom: 20px;
+          gap: 12px;
+          margin-bottom: 16px;
         }
         .req-result {
           background: linear-gradient(135deg, rgba(0,255,135,0.08), rgba(0,212,255,0.05));
           border: 1px solid rgba(0,255,135,0.2);
           border-radius: 12px;
-          padding: 24px 28px;
-          margin-bottom: 20px;
+          padding: 18px 20px;
+          margin-bottom: 16px;
         }
         .req-result-label {
-          font-size: 15px;
+          font-size: 13px;
           letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 50.0%, transparent);
           margin-bottom: 6px;
         }
         .req-result-value {
-          font-size: clamp(24px, 5vw, 36px);
+          font-size: clamp(22px, 4vw, 30px);
           font-weight: 600;
           font-family: var(--app-font-ui);
           color: var(--legacy-00ff87);
@@ -200,28 +200,28 @@ export default function RequiredCapital() {
         }
         .req-result-sub {
           margin-top: 8px;
-          font-size: 16px;
+          font-size: 14px;
           color: color-mix(in srgb, var(--app-text) 65.0%, transparent);
         }
         .req-stats {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
           gap: 12px;
-          margin-bottom: 24px;
+          margin-bottom: 18px;
         }
         .req-stat {
           background: color-mix(in srgb, var(--app-text) 3.0%, transparent);
           border: 1px solid color-mix(in srgb, var(--app-text) 6.0%, transparent);
           border-radius: 10px;
-          padding: 14px 16px;
+          padding: 10px 12px;
         }
         .req-stat-label {
-          font-size: 14px;
+          font-size: 13px;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           margin-bottom: 4px;
         }
         .req-stat-value {
-          font-size: 18px;
+          font-size: 16px;
           font-family: var(--app-font-ui);
           color: var(--legacy-fff);
         }
@@ -233,7 +233,7 @@ export default function RequiredCapital() {
           border: 1px solid color-mix(in srgb, var(--app-text) 5.0%, transparent);
         }
         .req-chart-title {
-          font-size: 15px;
+          font-size: 13px;
           color: color-mix(in srgb, var(--app-text) 50.0%, transparent);
           margin: 0 12px 8px;
         }
@@ -274,7 +274,7 @@ export default function RequiredCapital() {
         </div>
       </div>
 
-      <div style={{ marginBottom: 28 }}>
+      <div style={{ marginBottom: 22 }}>
         <button
           className="calc-btn"
           onClick={handleCalculate}

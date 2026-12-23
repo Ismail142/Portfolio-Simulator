@@ -90,12 +90,12 @@ const ChartTooltip = ({
         background: "var(--legacy-0a0a12)",
         border: "1px solid var(--legacy-1a1a28)",
         borderRadius: 8,
-        padding: "10px 14px",
+        padding: "8px 12px",
         fontFamily: "var(--app-font-ui)",
-        fontSize: 14,
+        fontSize: 13,
       }}
     >
-      <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 13, letterSpacing: 0.35 }}>
+      <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 12, letterSpacing: 0.35 }}>
         {label}
       </div>
       {payload.map((p, i) => (
@@ -255,7 +255,7 @@ export default function CryptoReturns() {
 
   if (!selected || !best || !worst || !average) {
     return (
-      <div style={{ fontFamily: "var(--app-font-ui)", color: "var(--legacy-888)", padding: 24 }}>
+      <div style={{ fontFamily: "var(--app-font-ui)", color: "var(--legacy-888)", padding: 18 }}>
         Not enough historical data for a {duration}-year window.
       </div>
     );
@@ -269,18 +269,18 @@ export default function CryptoReturns() {
           background: "var(--legacy-0e0e18)",
           border: "1px solid var(--legacy-1a1a28)",
           borderRadius: 12,
-          padding: "18px 20px",
-          marginBottom: 22,
+          padding: "12px 14px",
+          marginBottom: 18,
           display: "flex",
           flexWrap: "wrap",
           alignItems: "flex-end",
-          gap: 16,
+          gap: 12,
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 160 }}>
           <label
             style={{
-              fontSize: 14,
+              fontSize: 13,
               color: "var(--legacy-888)",
               letterSpacing: 0.17,
             }}
@@ -309,7 +309,7 @@ export default function CryptoReturns() {
               border: "1px solid var(--legacy-1a1a28)",
               color: "var(--legacy-00ff87)",
               fontFamily: "var(--app-font-ui)",
-              fontSize: 15,
+              fontSize: 13,
               padding: "8px 10px",
               borderRadius: 6,
               outline: "none",
@@ -324,14 +324,14 @@ export default function CryptoReturns() {
               e.currentTarget.style.boxShadow = "none";
             }}
           />
-          <span style={{ fontSize: 13, color: "var(--legacy-555)" }}>
+          <span style={{ fontSize: 12, color: "var(--legacy-555)" }}>
             1 – {MAX_DURATION} (data {MIN_YEAR}–{MAX_YEAR})
           </span>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           {isDirty && (
-            <span style={{ fontSize: 14, color: "var(--legacy-ffbe0b)", letterSpacing: 0.17 }}>
+            <span style={{ fontSize: 13, color: "var(--legacy-ffbe0b)", letterSpacing: 0.17 }}>
               Inputs changed — click Calculate
             </span>
           )}
@@ -343,10 +343,10 @@ export default function CryptoReturns() {
               background: isDirty ? "var(--legacy-00ff87)" : "var(--legacy-1a1a28)",
               color: isDirty ? "var(--on-accent)" : "var(--legacy-555)",
               border: "none",
-              padding: "12px 28px",
+              padding: "10px 22px",
               borderRadius: 8,
               fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 16,
+              fontSize: 14,
               letterSpacing: 1.05,
               cursor: isDirty ? "pointer" : "not-allowed",
               boxShadow: isDirty ? "0 0 20px color-mix(in srgb, var(--legacy-00ff87) 26.67%, transparent)" : "none",
@@ -363,8 +363,8 @@ export default function CryptoReturns() {
         style={{
           display: "grid",
           gridTemplateColumns: "minmax(0, 1fr)",
-          gap: 18,
-          marginBottom: 22,
+          gap: 14,
+          marginBottom: 18,
         }}
       >
         <AnnualReturnsHeatmap data={fullAnnualBars} />
@@ -377,7 +377,7 @@ export default function CryptoReturns() {
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
           gap: 14,
-          marginBottom: 22,
+          marginBottom: 18,
         }}
       >
         {[
@@ -425,7 +425,7 @@ export default function CryptoReturns() {
               background: "var(--legacy-0e0e18)",
               border: "1px solid var(--legacy-1a1a28)",
               borderRadius: 12,
-              padding: "18px 20px",
+              padding: "12px 14px",
               cursor: "pointer",
               transition: "border-color 0.15s",
             }}
@@ -453,7 +453,7 @@ export default function CryptoReturns() {
             <div
               style={{
                 fontFamily: "var(--app-font-display)", fontWeight: 700,
-                fontSize: 14,
+                fontSize: 13,
                 letterSpacing: 0.7,
                 color: "var(--legacy-666)",
                 marginBottom: 8,
@@ -461,10 +461,10 @@ export default function CryptoReturns() {
             >
               {card.title}
             </div>
-            <div style={{ fontSize: 22, color: card.color, fontWeight: 500, marginBottom: 4 }}>
-              {card.value} <span style={{ fontSize: 15, color: "var(--legacy-888)" }}>CAGR</span>
+            <div style={{ fontSize: 20, color: card.color, fontWeight: 500, marginBottom: 4 }}>
+              {card.value} <span style={{ fontSize: 13, color: "var(--legacy-888)" }}>CAGR</span>
             </div>
-            <div style={{ fontSize: 14, color: "var(--legacy-888)" }}>
+            <div style={{ fontSize: 13, color: "var(--legacy-888)" }}>
               {card.period} · {card.sub}
             </div>
           </div>
@@ -478,14 +478,14 @@ export default function CryptoReturns() {
           background: "var(--legacy-0a0a14)",
           border: "1px solid var(--legacy-15151f)",
           borderRadius: 14,
-          padding: 22,
-          marginBottom: 22,
+          padding: 18,
+          marginBottom: 18,
         }}
       >
         <h2
           style={{
             fontFamily: "var(--app-font-display)", fontWeight: 700,
-            fontSize: 16,
+            fontSize: 14,
             letterSpacing: 1.05,
             color: "var(--legacy-888)",
             margin: "0 0 6px",
@@ -493,7 +493,7 @@ export default function CryptoReturns() {
         >
           ROLLING {duration}-YEAR CAGR · ALL START YEARS
         </h2>
-        <p style={{ color: "var(--legacy-666)", fontSize: 14, margin: "0 0 16px" }}>
+        <p style={{ color: "var(--legacy-666)", fontSize: 13, margin: "0 0 16px" }}>
           Each point is the annualized return of the {windowLabelLong} window beginning that year
           ({MIN_YEAR}–{maxStart}). Click a point or use the selector below to inspect a period.
         </p>
@@ -545,10 +545,10 @@ export default function CryptoReturns() {
           flexWrap: "wrap",
           alignItems: "center",
           gap: 12,
-          marginBottom: 18,
+          marginBottom: 14,
         }}
       >
-        <span style={{ fontSize: 14, color: "var(--legacy-888)", letterSpacing: 0.52 }}>
+        <span style={{ fontSize: 13, color: "var(--legacy-888)", letterSpacing: 0.52 }}>
           SELECT {duration}-YR WINDOW
         </span>
         <select
@@ -559,7 +559,7 @@ export default function CryptoReturns() {
             border: "1px solid var(--legacy-1a1a28)",
             color: "var(--legacy-00ff87)",
             fontFamily: "var(--app-font-ui)",
-            fontSize: 16,
+            fontSize: 14,
             padding: "8px 12px",
             borderRadius: 8,
             outline: "none",
@@ -589,7 +589,7 @@ export default function CryptoReturns() {
                 padding: "6px 12px",
                 borderRadius: 6,
                 fontFamily: "var(--app-font-ui)",
-                fontSize: 14,
+                fontSize: 13,
                 cursor: "pointer",
               }}
             >
@@ -605,7 +605,7 @@ export default function CryptoReturns() {
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 140px), 1fr))",
           gap: 12,
-          marginBottom: 22,
+          marginBottom: 18,
         }}
       >
         {[
@@ -624,13 +624,13 @@ export default function CryptoReturns() {
               background: "var(--legacy-0e0e18)",
               border: "1px solid var(--legacy-1a1a28)",
               borderRadius: 10,
-              padding: "14px 16px",
+              padding: "12px 14px",
             }}
           >
-            <div style={{ fontSize: 13, color: "var(--legacy-666)", letterSpacing: 0.35, marginBottom: 4 }}>
+            <div style={{ fontSize: 12, color: "var(--legacy-666)", letterSpacing: 0.35, marginBottom: 4 }}>
               {s.label}
             </div>
-            <div style={{ fontSize: 18, color: s.color }}>{s.value}</div>
+            <div style={{ fontSize: 16, color: s.color }}>{s.value}</div>
           </div>
         ))}
       </div>
@@ -640,7 +640,7 @@ export default function CryptoReturns() {
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
-          gap: 18,
+          gap: 14,
         }}
       >
         {/* Annual returns bar chart (year by year) */}
@@ -649,13 +649,13 @@ export default function CryptoReturns() {
             background: "var(--legacy-0a0a14)",
             border: "1px solid var(--legacy-15151f)",
             borderRadius: 14,
-            padding: 20,
+            padding: 16,
           }}
         >
           <h2
             style={{
               fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 16,
+              fontSize: 14,
               letterSpacing: 1.05,
               color: "var(--legacy-888)",
               margin: "0 0 6px",
@@ -663,7 +663,7 @@ export default function CryptoReturns() {
           >
             ANNUAL RETURNS · {selected.start}–{selected.end}
           </h2>
-          <p style={{ color: "var(--legacy-666)", fontSize: 14, margin: "0 0 14px" }}>
+          <p style={{ color: "var(--legacy-666)", fontSize: 13, margin: "0 0 14px" }}>
             Year-by-year S&amp;P 500 total return in this window
           </p>
           <div style={{ width: "100%", height: 260 }}>
@@ -699,13 +699,13 @@ export default function CryptoReturns() {
             background: "var(--legacy-0a0a14)",
             border: "1px solid var(--legacy-15151f)",
             borderRadius: 14,
-            padding: 20,
+            padding: 16,
           }}
         >
           <h2
             style={{
               fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 16,
+              fontSize: 14,
               letterSpacing: 1.05,
               color: "var(--legacy-888)",
               margin: "0 0 6px",
@@ -713,7 +713,7 @@ export default function CryptoReturns() {
           >
             RETURN DISTRIBUTION · {selected.start}–{selected.end}
           </h2>
-          <p style={{ color: "var(--legacy-666)", fontSize: 14, margin: "0 0 14px" }}>
+          <p style={{ color: "var(--legacy-666)", fontSize: 13, margin: "0 0 14px" }}>
             How many years fell into each return bucket
           </p>
           <div style={{ width: "100%", height: 260 }}>
@@ -745,9 +745,9 @@ export default function CryptoReturns() {
                           background: "var(--legacy-0a0a12)",
                           border: "1px solid var(--legacy-1a1a28)",
                           borderRadius: 8,
-                          padding: "10px 14px",
+                          padding: "8px 12px",
                           fontFamily: "var(--app-font-ui)",
-                          fontSize: 14,
+                          fontSize: 13,
                         }}
                       >
                         <div style={{ color: "var(--legacy-888)", marginBottom: 4 }}>{d.label}</div>
@@ -776,7 +776,7 @@ export default function CryptoReturns() {
         style={{
           textAlign: "center",
           color: "var(--legacy-444)",
-          fontSize: 13,
+          fontSize: 12,
           marginTop: 32,
           letterSpacing: 0.35,
         }}
