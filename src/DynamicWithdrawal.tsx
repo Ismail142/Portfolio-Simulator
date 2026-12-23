@@ -134,7 +134,7 @@ const MultiTooltip = ({
         borderRadius: 8,
         padding: "8px 12px",
         fontFamily: "var(--app-font-ui)",
-        fontSize: 13,
+        fontSize: 12,
         minWidth: 200,
       }}
     >
@@ -309,7 +309,7 @@ export default function DynamicWithdrawal() {
               border: "1px solid var(--legacy-1a1a28)",
               color: "var(--legacy-00ff87)",
               fontFamily: "var(--app-font-ui)",
-              fontSize: 13,
+              fontSize: 12,
               padding: "8px 10px",
               borderRadius: 6,
               outline: "none",
@@ -381,7 +381,7 @@ export default function DynamicWithdrawal() {
           borderRadius: 10,
           padding: "12px 18px",
           marginTop: 12,
-          fontSize: 13,
+          fontSize: 12,
           color: "var(--legacy-555)",
           lineHeight: 1.8,
         }}
@@ -421,7 +421,7 @@ export default function DynamicWithdrawal() {
           <h2
             style={{
               fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 14,
+              fontSize: 13,
               letterSpacing: 1.05,
               color: "var(--legacy-888)",
               margin: "0 0 6px",
@@ -429,7 +429,7 @@ export default function DynamicWithdrawal() {
           >
             RETURN DISTRIBUTION · FULL HISTORY
           </h2>
-          <p style={{ color: "var(--legacy-666)", fontSize: 13, margin: "0 0 14px" }}>
+          <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
             How many years fell into each return bucket ({MIN_YEAR}–{MAX_YEAR})
           </p>
           <div style={{ width: "100%", height: 260 }}>
@@ -463,7 +463,7 @@ export default function DynamicWithdrawal() {
                           borderRadius: 8,
                           padding: "8px 12px",
                           fontFamily: "var(--app-font-ui)",
-                          fontSize: 13,
+                          fontSize: 12,
                         }}
                       >
                         <div style={{ color: "var(--legacy-888)", marginBottom: 4 }}>{d.label}</div>
@@ -611,7 +611,7 @@ export default function DynamicWithdrawal() {
               {/* Multi-line chart */}
               <div className="section">
                 <h2 className="section-title">PORTFOLIO BALANCE BY WITHDRAWAL RATE</h2>
-                <p style={{ color: "var(--legacy-666)", fontSize: 13, marginTop: -8, marginBottom: 14 }}>
+                <p style={{ color: "var(--legacy-666)", fontSize: 12, marginTop: -8, marginBottom: 14 }}>
                   Portfolio value over time for each withdrawal rate · Red shading = negative-return
                   years
                 </p>
@@ -645,7 +645,7 @@ export default function DynamicWithdrawal() {
                       />
                       <Legend
                         wrapperStyle={{
-                          fontSize: 13,
+                          fontSize: 12,
                           fontFamily: "var(--app-font-ui)",
                           color: "var(--legacy-888)",
                           paddingTop: 8,
@@ -681,7 +681,7 @@ export default function DynamicWithdrawal() {
               {/* Withdrawal chart */}
               <div className="section">
                 <h2 className="section-title">MONTHLY WITHDRAWAL BY RATE</h2>
-                <p style={{ color: "var(--legacy-555)", fontSize: 13, marginTop: -8, marginBottom: 14 }}>
+                <p style={{ color: "var(--legacy-555)", fontSize: 12, marginTop: -8, marginBottom: 14 }}>
                   Monthly income at each rate · rises and falls with your portfolio value
                 </p>
                 <div style={{ width: "100%", height: 320 }}>
@@ -731,7 +731,7 @@ export default function DynamicWithdrawal() {
                                 borderRadius: 10,
                                 padding: "12px 16px",
                                 fontFamily: "var(--app-font-ui)",
-                                fontSize: 13,
+                                fontSize: 12,
                                 minWidth: 200,
                                 boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
                               }}
@@ -878,7 +878,7 @@ export default function DynamicWithdrawal() {
                   padding: "12px 16px",
                 }}
               >
-                <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13 }}>
+                <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 12 }}>
                   <div>
                     <span style={{ color: "var(--legacy-555)", letterSpacing: 0.35 }}>DATA SOURCE</span>
                     <span style={{ color: "var(--legacy-aaa)", marginLeft: 10 }}>
@@ -908,8 +908,8 @@ export default function DynamicWithdrawal() {
           className="section"
           style={{ textAlign: "center", padding: "30px 16px", color: "var(--legacy-444)" }}
         >
-          <div style={{ fontSize: 30, marginBottom: 12 }}>📈</div>
-          <div style={{ fontSize: 14, letterSpacing: 0.35 }}>
+          <div style={{ fontSize: 24, marginBottom: 12 }}>📈</div>
+          <div style={{ fontSize: 13, letterSpacing: 0.35 }}>
             Enter your details above and press CALCULATE to compare all withdrawal rates
           </div>
         </div>

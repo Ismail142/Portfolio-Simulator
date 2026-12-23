@@ -2,6 +2,7 @@ import { PreferenceControls, usePreferences } from "./Preferences";
 import { PageErrorBoundary, ToolSkeleton } from "./Feedback";
 import { useSession, AccountMenu, ConnectionNotice } from "./CloudSession";
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
+import { ArrowLeftRight, Bitcoin, Calculator, ChartLine, Check, ChevronDown, Database, Globe, Menu, Percent, PiggyBank, Repeat, ShieldCheck, Target, TrendingUp, Wallet, X, type LucideIcon } from "lucide-react";
 import DynamicWithdrawal from "./DynamicWithdrawal";
 import SafeWithdrawalRate from "./SafeWithdrawalRate";
 import SP500Returns from "./SP500Returns";
@@ -30,6 +31,21 @@ type PageId =
   | "usdghs-returns"
   | "sp500-ghs-returns"
   | "admin-returns";
+
+const PAGE_ICONS: Record<PageId, LucideIcon> = {
+  "portfolio-longevity": Wallet,
+  "compound-growth": TrendingUp,
+  "retirement-planner": PiggyBank,
+  "yield-calculator": Percent,
+  "dynamic-withdrawal": Repeat,
+  "safe-withdrawal-rate": ShieldCheck,
+  "required-capital": Target,
+  "sp500-returns": ChartLine,
+  "crypto-returns": Bitcoin,
+  "usdghs-returns": ArrowLeftRight,
+  "sp500-ghs-returns": Globe,
+  "admin-returns": Database,
+};
 
 const PAGE_STORAGE_KEY = "finance-tools-active-page";
 const SCROLL_STORAGE_KEY = "finance-tools-scroll-positions";
@@ -171,6 +187,27 @@ export default function App() {
   const navGroups = NAV_GROUPS;
   const [page, setPage] = useState<PageId>(loadInitialPage);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const desktopNav = useRef<HTMLElement>(null);
+  const desktopTrigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!openGroup) return;
+    const outside = (e: PointerEvent) => {
+      if (!desktopNav.current?.contains(e.target as Node)) setOpenGroup(null);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenGroup(null);
+        desktopTrigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [openGroup]);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const menuClose = useRef<HTMLButtonElement>(null);
@@ -305,6 +342,7 @@ export default function App() {
   const goTo = (id: PageId) => {
     setPage(id);
     setMenuOpen(false);
+    setOpenGroup(null);
   };
 
   return (
@@ -337,12 +375,12 @@ export default function App() {
           align-items: center;
           justify-content: space-between;
           height: 100%;
-          gap: 12px;
+          gap: 10px;
         }
         .topbar-brand {
           font-family: var(--app-font-display);
           font-size: 14px;
-          font-weight: 700;
+          font-weight: 650;
           letter-spacing: -0.02em;
           color: var(--legacy-fff);
           white-space: nowrap;
@@ -358,53 +396,107 @@ export default function App() {
         }
         .topbar-brand:hover { color: var(--app-accent); }
         .brand-mark {
-          width: 8px;
-          height: 8px;
-          border-radius: 2px;
-          background: var(--app-accent);
-          box-shadow: 0 0 12px var(--app-accent-glow);
+          display: grid;
+          place-items: center;
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          background: var(--app-accent-dim);
+          border: 1px solid color-mix(in srgb, var(--app-accent) 28%, transparent);
+          color: var(--app-accent);
           flex-shrink: 0;
         }
-
         .nav-pills {
           display: none;
           align-items: center;
-          gap: 2px;
-          flex: 1;
-          justify-content: flex-end;
-          min-width: 0;
-          flex-wrap: wrap;
-          row-gap: 4px;
-        }
-        .hamburger {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
           gap: 5px;
+          min-width: 0;
+        }
+        .nav-group { position: relative; }
+        .nav-trigger {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          padding: 7px 10px;
+          min-height: 34px;
+          border: 1px solid transparent;
+          border-radius: 7px;
           background: transparent;
+          color: var(--app-text-muted);
+          font-size: 12px;
+          font-weight: 550;
+          white-space: nowrap;
+          cursor: pointer;
+          transition: background .15s, color .15s;
+        }
+        .nav-trigger:hover, .nav-trigger[aria-expanded="true"] {
+          color: var(--app-text);
+          background: var(--app-surface-hover);
+        }
+        .nav-trigger.current {
+          color: var(--app-accent);
+          background: var(--app-accent-dim);
+          border-color: color-mix(in srgb, var(--app-accent) 22%, transparent);
+        }
+        .nav-chevron { opacity: .75; transition: transform .15s; }
+        .nav-trigger[aria-expanded="true"] .nav-chevron { transform: rotate(180deg); }
+        .nav-current-tool {
+          font-size: 11px;
+          color: var(--app-text-muted);
+          padding-left: 7px;
+          border-left: 1px solid var(--app-border-strong);
+        }
+        .nav-dropdown {
+          position: absolute;
+          top: calc(100% + 9px);
+          left: 0;
+          z-index: 55;
+          width: 270px;
+          max-height: calc(100dvh - var(--app-topbar-h) - 16px);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          background: var(--app-bg-elevated);
+          border: 1px solid var(--app-border-strong);
+          box-shadow: 0 12px 36px #0004;
+          border-radius: 11px;
+          padding: 5px;
+          display: grid;
+          gap: 2px;
+          animation: menuSlide .15s ease;
+        }
+        .nav-option {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          width: 100%;
+          min-height: 36px;
+          padding: 8px 10px;
+          border: 0;
+          border-radius: 6px;
+          background: transparent;
+          color: var(--app-text-muted);
+          text-align: left;
+          font-size: 12px;
+          font-weight: 500;
+          cursor: pointer;
+        }
+        .nav-option:hover { background: var(--app-surface-hover); color: var(--app-text); }
+        .nav-option.active { background: var(--app-accent-dim); color: var(--app-accent); font-weight: 600; }
+        .nav-option span { flex: 1; min-width: 0; }
+        .nav-option svg, .nav-trigger svg { flex-shrink: 0; }
+        .hamburger {
+          display: grid;
+          place-items: center;
+          width: 42px;
+          height: 42px;
+          color: var(--app-text-muted);
+          background: var(--app-surface);
           border: 1px solid var(--app-border);
           border-radius: 8px;
           cursor: pointer;
-          padding: 11px;
           flex-shrink: 0;
-          transition: border-color 0.15s, background 0.15s;
-          min-width: 42px;
-          min-height: 42px;
         }
-        .hamburger:hover { border-color: var(--legacy-333); background: color-mix(in srgb, var(--app-text) 2.35%, transparent); }
-        .hamburger span {
-          display: block;
-          width: 18px;
-          height: 2px;
-          background: var(--legacy-aaa);
-          border-radius: 2px;
-          transition: all 0.25s ease;
-        }
-        .hamburger.open { border-color: var(--app-accent); }
-        .hamburger.open span { background: var(--app-accent); }
-        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-        .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+        .hamburger:hover { color: var(--app-accent); border-color: var(--app-border-strong); }
 
         .mobile-menu {
           position: fixed;
@@ -432,7 +524,7 @@ export default function App() {
         }
         .mobile-menu-title {
           font-family: var(--app-font-display);
-          font-size: 19px;
+          font-size: 16px;
           font-weight: 700;
           letter-spacing: -0.02em;
           color: var(--legacy-fff);
@@ -460,7 +552,7 @@ export default function App() {
           min-height: 0;
           overflow-y: auto;
           overscroll-behavior: contain;
-          padding: 8px 0 24px;
+          padding: 8px 12px 24px;
         }
         @keyframes menuSlide {
           from { opacity: 0; transform: translateY(-8px); }
@@ -479,7 +571,7 @@ export default function App() {
           letter-spacing: 0.7px;
           color: var(--app-text-dim);
           text-transform: uppercase;
-          padding: 12px 20px 5px;
+          padding: 12px 12px 5px;
         }
         .mobile-menu-item {
           display: flex;
@@ -488,44 +580,39 @@ export default function App() {
           background: transparent;
           border: none;
           color: var(--legacy-888);
-          padding: 10px 20px;
+          padding: 9px 12px;
           min-height: 44px;
+          gap: 10px;
+          border-radius: 7px;
           font-family: var(--app-font-ui);
-          font-size: 14px;
-          letter-spacing: 0.28px;
+          font-size: 13px;
+          font-weight: 500;
+          letter-spacing: 0;
           cursor: pointer;
           text-align: left;
           transition: all 0.15s;
         }
         .mobile-menu-item.active {
           color: var(--app-accent);
-          background: linear-gradient(90deg, color-mix(in srgb, var(--legacy-00ff87) 7.06%, transparent) 0%, transparent 100%);
+          background: var(--app-accent-dim);
         }
         .mobile-menu-item:hover:not(.active) {
           color: var(--legacy-ccc);
           background: color-mix(in srgb, var(--app-text) 2.35%, transparent);
         }
-        .mobile-menu-item .dot {
-          display: inline-block;
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: currentColor;
-          margin-right: 14px;
-          opacity: 0.45;
-          flex-shrink: 0;
-        }
-        .mobile-menu-item.active .dot {
-          opacity: 1;
-          box-shadow: 0 0 8px currentColor;
+        .mobile-menu-item svg { flex-shrink: 0; }
+        .mobile-menu-item span { flex: 1; }
+        .mobile-menu-scroll > div + div {
+          margin-top: 8px;
+          border-top: 1px solid var(--app-border);
         }
 
         .page-wrap {
-          padding: 20px 16px 72px;
+          padding: 16px 16px 64px;
         }
         .page-header {
           max-width: var(--app-max);
-          margin: 0 auto 20px;
+          margin: 0 auto 16px;
         }
         .page-eyebrow {
           display: inline-flex;
@@ -535,7 +622,7 @@ export default function App() {
           letter-spacing: 0.7px;
           color: var(--app-text-dim);
           text-transform: uppercase;
-          margin-bottom: 10px;
+          margin-bottom: 6px;
         }
         .page-eyebrow-dot {
           width: 5px;
@@ -546,7 +633,7 @@ export default function App() {
         }
         .page-title {
           font-family: var(--app-font-display);
-          font-size: clamp(25px, 4vw, 34px);
+          font-size: clamp(21px, 2.6vw, 27px);
           letter-spacing: -0.035em;
           margin: 0;
           color: var(--legacy-fff);
@@ -555,9 +642,9 @@ export default function App() {
         }
         .page-subtitle {
           color: var(--app-text-muted);
-          margin: 7px 0 0;
-          font-size: 13px;
-          line-height: 1.55;
+          margin: 5px 0 0;
+          font-size: 12px;
+          line-height: 1.5;
           max-width: 54ch;
         }
         .page-content {
@@ -569,19 +656,17 @@ export default function App() {
         }
 
         .topbar-account { margin-left:auto; flex-shrink:0; }
-        .nav-select-wrap select { width: 220px; max-width: 24vw; min-height:38px; padding:8px 12px; border:1px solid var(--app-border); border-radius:8px; background:var(--legacy-101019); color:var(--app-text); font:inherit; font-size:13px; cursor:pointer; }
-        .nav-select-wrap select:focus-visible { outline:2px solid var(--app-accent); outline-offset:2px; }
         @media (max-width: 500px) {
           .topbar-inner { padding:0 12px; gap:8px; }
-          .topbar-brand { font-size:13px; letter-spacing: -0.02em; }
+          .topbar-brand { font-size:13px; gap:7px; }
         }
         @media (min-width: 960px) {
-          .topbar-inner { max-width:1600px; padding:0 24px; }
-          .nav-pills { display:flex; flex:1; justify-content:center; gap:12px; flex-wrap:nowrap; }
-          .topbar-account { margin-left:0; }
+          .topbar-inner { max-width: calc(var(--app-max) + 40px); padding: 0 20px; justify-content: flex-start; gap: 20px; }
+          .nav-pills { display:flex; padding-left: 14px; border-left: 1px solid var(--app-border); }
+          .topbar-account { margin-left:auto; }
           .hamburger { display:none; }
           .mobile-menu { display:none!important; }
-          .page-wrap { padding:24px 20px 80px; }
+          .page-wrap { padding:18px 20px 72px; }
         }
       `}</style>
 
@@ -593,19 +678,42 @@ export default function App() {
             onClick={() => goTo("portfolio-longevity")}
             aria-label="Finance Tools home"
           >
-            <span className="brand-mark" aria-hidden />
-            FINANCE TOOLS
+            <span className="brand-mark" aria-hidden="true"><ChartLine size={18} strokeWidth={2.3} /></span>
+            Finance Tools
           </button>
 
-          <nav className="nav-pills" aria-label="Main navigation">
-            {navGroups.map(group => (
-              <label className="nav-select-wrap" key={group.label}>
-                <select aria-label={group.label} value={group.items.some(item=>item.id===page)?page:""} onChange={e=>{if(isPageId(e.target.value))goTo(e.target.value);}}>
-                  <option value="">{group.label}</option>
-                  {group.items.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
-                </select>
-              </label>
-            ))}
+          <nav ref={desktopNav} className="nav-pills" aria-label="Main navigation"
+            onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenGroup(null); }}>
+            {navGroups.map(group => {
+              const selected = group.items.find(item => item.id === page);
+              const expanded = openGroup === group.label;
+              const GroupIcon = group.label === "Planners" ? Calculator : ChartLine;
+              const dropdownId = `nav-dropdown-${group.label.toLowerCase()}`;
+              return <div className="nav-group" key={group.label}>
+                <button type="button" className={`nav-trigger ${selected ? "current" : ""}`}
+                  aria-expanded={expanded} aria-controls={expanded ? dropdownId : undefined}
+                  onClick={e => {
+                    desktopTrigger.current = e.currentTarget;
+                    setOpenGroup(expanded ? null : group.label);
+                  }}>
+                  <GroupIcon size={15} aria-hidden="true" />
+                  {group.label}
+                  {selected && <span className="nav-current-tool">{selected.short}</span>}
+                  <ChevronDown className="nav-chevron" size={13} aria-hidden="true" />
+                </button>
+                {expanded && <div className="nav-dropdown" id={dropdownId}>
+                  {group.items.map(({id, label}) => {
+                    const PageIcon = PAGE_ICONS[id];
+                    return <button key={id} type="button" className={`nav-option ${page === id ? "active" : ""}`}
+                      aria-current={page === id ? "page" : undefined}
+                      onClick={() => { goTo(id); desktopTrigger.current?.focus(); }}>
+                      <PageIcon size={15} aria-hidden="true" /><span>{label}</span>
+                      {page === id && <Check size={15} aria-hidden="true" />}
+                    </button>;
+                  })}
+                </div>}
+              </div>;
+            })}
           </nav>
           <div className="topbar-account"><AccountMenu preferences={<PreferenceControls />} /></div>
           <button
@@ -617,9 +725,7 @@ export default function App() {
             aria-expanded={menuOpen}
             aria-controls="mobile-tools-menu"
           >
-            <span />
-            <span />
-            <span />
+            <Menu size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -630,14 +736,16 @@ export default function App() {
           <div className="mobile-menu-header">
             <span id="mobile-menu-title" className="mobile-menu-title">Navigation</span>
             <button ref={menuClose} className="mobile-menu-close" type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu">
-              <span aria-hidden="true">✕</span> Close
+              <X size={16} aria-hidden="true" /> Close
             </button>
           </div>
           <div ref={mobileMenuRef} className="mobile-menu-scroll" role="navigation" aria-label="Tools">
             {navGroups.map((group) => (
               <div key={group.label}>
                 <div className="mobile-group-label">{group.label}</div>
-                {group.items.map(({ id, label }) => (
+                {group.items.map(({ id, label }) => {
+                  const PageIcon = PAGE_ICONS[id];
+                  return (
                   <button
                     key={id}
                     type="button"
@@ -645,10 +753,12 @@ export default function App() {
                     onClick={() => goTo(id)}
                     aria-current={page === id ? "page" : undefined}
                   >
-                    <span className="dot" aria-hidden="true" />
-                    {label}
+                    <PageIcon size={16} aria-hidden="true" />
+                    <span>{label}</span>
+                    {page === id && <Check size={15} aria-hidden="true" />}
                   </button>
-                ))}
+                  );
+                })}
               </div>
             ))}
           </div>
@@ -667,7 +777,7 @@ export default function App() {
           {meta.group === "Planners" && <p className="page-currency-note">Inputs: {currency} · Results: USD &amp; GHS · 1 USD = {exchangeRate} GHS (Profile settings)</p>}
           <div
             style={{
-              marginTop: 14,
+              marginTop: 9,
               display: "flex",
               flexWrap: "wrap",
               gap: 8,
@@ -676,20 +786,20 @@ export default function App() {
           >
             <span
               style={{
-                fontSize: 12,
-                letterSpacing: 0.28,
+                fontSize: 11,
+                letterSpacing: 0.15,
                 color: "var(--legacy-888)",
                 background: "rgba(0,255,135,0.08)",
                 border: "1px solid rgba(0,255,135,0.25)",
                 borderRadius: 20,
-                padding: "4px 10px",
+                padding: "3px 8px",
                 fontFamily: "var(--app-font-ui)",
               }}
               title="Latest year present in the loaded historical datasets"
             >
               {freshnessSummary()}
             </span>
-            <span style={{ fontSize: 12, color: "var(--legacy-555)", fontFamily: "var(--app-font-ui)" }}>
+            <span style={{ fontSize: 11, color: "var(--legacy-555)", fontFamily: "var(--app-font-ui)" }}>
               S&P {DATA_FRESHNESS.sp500.through} · BTC {DATA_FRESHNESS.bitcoin.through} · GHS{" "}
               {DATA_FRESHNESS.usdghs.through}
             </span>

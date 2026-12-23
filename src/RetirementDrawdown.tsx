@@ -80,7 +80,7 @@ const CustomTooltip = ({
         borderRadius: 8,
         padding: "8px 12px",
         fontFamily: "var(--app-font-ui)",
-        fontSize: 13,
+        fontSize: 12,
       }}
     >
       <div style={{ color: "var(--legacy-888)", marginBottom: 4, fontSize: 12, letterSpacing: 0.35 }}>
@@ -266,7 +266,7 @@ export default function RetirementDrawdown() {
         <>
           <div className="section">
             <h2 className="section-title">RETIREMENT DRAWDOWN RESULTS</h2>
-            <p style={{ color: "var(--legacy-666)", fontSize: 13, marginTop: -8, marginBottom: 16 }}>
+            <p style={{ color: "var(--legacy-666)", fontSize: 12, marginTop: -8, marginBottom: 16 }}>
               Exact monthly withdrawal to reach {pairText(0,false)} at age {lifeExpectancy} · {years}-year horizon ·{" "}
               {rate}% annual return{contribution > 0 ? ` · +${pairText(contribution)}/mo contribution` : ""}
             </p>
@@ -328,7 +328,7 @@ export default function RetirementDrawdown() {
                   <div
                     style={{
                       fontFamily: "var(--app-font-numeric)", fontWeight: 700,
-                      fontSize: big ? 30 : 24,
+                      fontSize: big ? 24 : 20,
                       color,
                       lineHeight: 1,
                     }}
@@ -336,7 +336,7 @@ export default function RetirementDrawdown() {
                     {value}
                   </div>
                   {ghsValue && (
-                    <div style={{ fontSize: 13, color: "var(--legacy-888)", marginTop: 4, fontFamily: "var(--app-font-numeric)", letterSpacing: 0.17 }}>
+                    <div style={{ fontSize: 12, color: "var(--legacy-888)", marginTop: 4, fontFamily: "var(--app-font-numeric)", letterSpacing: 0.17 }}>
                       {ghsValue}
                     </div>
                   )}
@@ -348,7 +348,7 @@ export default function RetirementDrawdown() {
 
           <div className="section">
             <h2 className="section-title">PORTFOLIO BALANCE DECAY</h2>
-            <p style={{ color: "var(--legacy-666)", fontSize: 13, marginTop: -8, marginBottom: 14 }}>
+            <p style={{ color: "var(--legacy-666)", fontSize: 12, marginTop: -8, marginBottom: 14 }}>
               Balance declines to exactly {pairText(0,false)} at age {lifeExpectancy}
             </p>
             <div style={{ width: "100%", height: 360 }}>
@@ -463,7 +463,7 @@ export default function RetirementDrawdown() {
             className="section"
             style={{ background: "var(--legacy-0a0a14)", border: "1px solid var(--legacy-1a1a28)", borderRadius: 12, padding: "12px 16px" }}
           >
-            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13 }}>
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 12 }}>
               <div>
                 <span style={{ color: "var(--legacy-555)", letterSpacing: 0.35 }}>DRAWDOWN PERIOD</span>
                 <span style={{ color: "var(--legacy-aaa)", marginLeft: 10 }}>{years} years ({months.toLocaleString()} months)</span>
@@ -483,8 +483,8 @@ export default function RetirementDrawdown() {
 
       {!calculated && (
         <div className="section" style={{ textAlign: "center", padding: "30px 16px", color: "var(--legacy-444)" }}>
-          <div style={{ fontSize: 30, marginBottom: 12 }}>🏦</div>
-          <div style={{ fontSize: 14, letterSpacing: 0.35 }}>
+          <div style={{ fontSize: 24, marginBottom: 12 }}>🏦</div>
+          <div style={{ fontSize: 13, letterSpacing: 0.35 }}>
             Enter your details above and press CALCULATE to see your retirement drawdown plan
           </div>
         </div>

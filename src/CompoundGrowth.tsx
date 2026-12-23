@@ -86,7 +86,7 @@ const CustomTooltip = ({
         borderRadius: 8,
         padding: "8px 12px",
         fontFamily: "var(--app-font-ui)",
-        fontSize: 13,
+        fontSize: 12,
       }}
     >
       <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 12, letterSpacing: 0.35 }}>
@@ -352,7 +352,7 @@ export default function CompoundGrowth() {
         <>
           <div className="section">
             <h2 className="section-title">GROWTH MILESTONES</h2>
-            <p style={{ color: "var(--legacy-666)", fontSize: 13, marginTop: -8, marginBottom: 12 }}>
+            <p style={{ color: "var(--legacy-666)", fontSize: 12, marginTop: -8, marginBottom: 12 }}>
               Portfolio value at ages divisible by 10 · starting age {age} · ending age {age + years} ·{" "}
               {freqInfo.label.toLowerCase()} contributions of {pairText(contribution)} · {rate}% annual
               rate
@@ -431,7 +431,7 @@ export default function CompoundGrowth() {
                       <CustomTooltip currentAge={age} withdrawalRate={withdrawalRate} />
                     }
                   />
-                  <Legend wrapperStyle={{ fontSize: 13, color: "var(--legacy-888)" }} />
+                  <Legend wrapperStyle={{ fontSize: 12, color: "var(--legacy-888)" }} />
                   {milestoneData.map((m, i) => (
                     <ReferenceLine
                       key={m.year}
@@ -528,8 +528,8 @@ export default function CompoundGrowth() {
           className="section"
           style={{ textAlign: "center", padding: "30px 16px", color: "var(--legacy-444)" }}
         >
-          <div style={{ fontSize: 30, marginBottom: 12 }}>📈</div>
-          <div style={{ fontSize: 14, letterSpacing: 0.35 }}>
+          <div style={{ fontSize: 24, marginBottom: 12 }}>📈</div>
+          <div style={{ fontSize: 13, letterSpacing: 0.35 }}>
             Enter your values above and press CALCULATE to see your compound growth projection
           </div>
         </div>

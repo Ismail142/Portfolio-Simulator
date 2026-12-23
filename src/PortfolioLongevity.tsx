@@ -129,7 +129,7 @@ function ChartTooltip({ active, payload, label }: any) {
         border: "1px solid color-mix(in srgb, var(--app-text) 12.0%, transparent)",
         borderRadius: 8,
         padding: "8px 12px",
-        fontSize: 13,
+        fontSize: 12,
         fontFamily: "var(--app-font-ui)",
       }}
     >
@@ -283,7 +283,7 @@ export default function PortfolioLongevity() {
           text-align: center;
         }
         .longevity-result-label {
-          font-size: 13px;
+          font-size: 12px;
           letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
@@ -291,7 +291,7 @@ export default function PortfolioLongevity() {
           font-family: var(--app-font-ui);
         }
         .longevity-result-value {
-          font-size: clamp(1.5rem, 3.8vw, 2.4rem);
+          font-size: clamp(1.25rem, 3vw, 1.75rem);
           font-weight: 700;
           color: var(--legacy-00ff87);
           font-family: var(--app-font-numeric);
@@ -300,7 +300,7 @@ export default function PortfolioLongevity() {
         }
         .longevity-result-sub {
           margin-top: 10px;
-          font-size: 14px;
+          font-size: 13px;
           color: color-mix(in srgb, var(--app-text) 55.00000000000001%, transparent);
           font-family: var(--app-font-ui);
         }
@@ -317,7 +317,7 @@ export default function PortfolioLongevity() {
           gap: 12px 24px;
         }
         .longevity-forever-label {
-          font-size: 13px;
+          font-size: 12px;
           letter-spacing: 0.028em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
@@ -325,13 +325,13 @@ export default function PortfolioLongevity() {
           margin-bottom: 4px;
         }
         .longevity-forever-value {
-          font-size: 1.25rem;
+          font-size: 1.1rem;
           color: var(--legacy-00d4ff);
           font-family: var(--app-font-numeric);
           font-weight: 500;
         }
         .longevity-forever-hint {
-          font-size: 13px;
+          font-size: 12px;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           font-family: var(--app-font-ui);
           max-width: 320px;
@@ -359,7 +359,7 @@ export default function PortfolioLongevity() {
           margin-bottom: 6px;
         }
         .longevity-stat-value {
-          font-size: 1.15rem;
+          font-size: 1rem;
           color: var(--legacy-fff);
           font-family: var(--app-font-numeric);
           font-weight: 500;
@@ -372,7 +372,7 @@ export default function PortfolioLongevity() {
           height: 380px;
         }
         .longevity-chart-title {
-          font-size: 13px;
+          font-size: 12px;
           letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
@@ -389,7 +389,7 @@ export default function PortfolioLongevity() {
         .slider-wrap .slider-label {
           display: flex;
           justify-content: space-between;
-          font-size: 13px;
+          font-size: 12px;
           color: color-mix(in srgb, var(--app-text) 55.00000000000001%, transparent);
           margin-bottom: 8px;
           font-family: var(--app-font-ui);
@@ -406,7 +406,7 @@ export default function PortfolioLongevity() {
           padding: 10px 12px;
           color: var(--legacy-fff);
           font-family: var(--app-font-ui);
-          font-size: 14px;
+          font-size: 13px;
           outline: none;
         }
         .num-input:focus {
@@ -420,7 +420,7 @@ export default function PortfolioLongevity() {
           padding: 10px 22px;
           font-family: var(--app-font-ui);
           font-weight: 600;
-          font-size: 14px;
+          font-size: 13px;
           letter-spacing: 0.17px;
           cursor: pointer;
           transition: opacity 0.15s;

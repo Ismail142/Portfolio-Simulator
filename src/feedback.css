@@ -5,7 +5,7 @@
 .ux-loading-links{display:flex;align-items:center;gap:28px;flex:1;justify-content:center}
 .ux-loading-links .ux-skeleton{width:88px;height:12px}
 .ux-loading-body{max-width:var(--app-max);margin:auto;padding:28px 16px}
-.ux-loading-label{display:flex;align-items:center;gap:9px;margin-bottom:22px;color:var(--app-accent);font-size:13px}
+.ux-loading-label{display:flex;align-items:center;gap:9px;margin-bottom:22px;color:var(--app-accent);font-size:12px}
 .ux-skeleton{position:relative;overflow:hidden;background:var(--legacy-191925);border-radius:7px;min-height:12px}
 .ux-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb, var(--app-text) 4.31%, transparent) 50%,transparent);animation:ux-shimmer 1.5s ease-in-out infinite}
 .ux-skeleton-brand{width:150px;height:20px}
@@ -31,7 +31,7 @@
 .ux-spinner{flex-shrink:0;animation:ux-spin .9s linear infinite}
 .ux-progress{height:3px;background:var(--app-border);border-radius:3px;overflow:hidden}
 .ux-progress span{display:block;width:30%;height:100%;background:var(--app-accent);animation:ux-progress 1.3s ease-in-out infinite}
-.ux-feedback{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.6;padding:9px 12px;border:1px solid;border-radius:8px;animation:ux-appear .2s ease-out}
+.ux-feedback{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.6;padding:9px 12px;border:1px solid;border-radius:8px;animation:ux-appear .2s ease-out}
 .ux-feedback svg{flex-shrink:0;margin-top:1px}
 .ux-feedback-error{color:var(--legacy-ffabab);background:var(--legacy-321b22);border-color:var(--legacy-74333e)}
 .ux-feedback-success{color:var(--legacy-a3ffd0);background:var(--legacy-152a23);border-color:var(--legacy-29513f)}
@@ -39,10 +39,10 @@
 .ux-feedback-loading{color:var(--legacy-a7eaff);background:var(--legacy-13252c);border-color:var(--legacy-28515f)}
 .ux-error-panel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:26px 16px;border:1px solid var(--legacy-74333e);border-radius:12px;background:var(--legacy-16121b);color:var(--app-text);font-family:var(--app-font-ui)}
 .ux-error-panel>svg{color:var(--app-danger)}
-.ux-error-panel h2{font-size:18px;font-weight:700}
-.ux-error-panel p{max-width:420px;color:var(--app-text-muted);font-size:13px;line-height:1.6}
+.ux-error-panel h2{font-size:16px;font-weight:700}
+.ux-error-panel p{max-width:420px;color:var(--app-text-muted);font-size:12px;line-height:1.6}
 .ux-error-full{margin:12vh auto;max-width: min(480px, 92vw)}
-.ux-retry-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--app-accent);color:var(--on-accent);border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.ux-retry-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--app-accent);color:var(--on-accent);border-radius:8px;padding:10px 16px;font-size:12px;font-weight:600;cursor:pointer}
 .cloud-panel button,.account-trigger,.account-popover button,.connection-notice button,.ux-retry-button{transition:background .15s ease,border-color .15s ease,transform .15s ease,box-shadow .15s ease,opacity .15s ease}
 .cloud-panel button:not(:disabled):hover{background:var(--legacy-182722);border-color:var(--legacy-3b6953)}
 .cloud-panel button:not(:disabled):active,.account-trigger:not(:disabled):active,.ux-retry-button:active{transform:scale(.98)}
@@ -54,8 +54,8 @@
 .finance-toast{font-family:var(--app-font-ui)!important}
 .ux-sync-text{display:flex;align-items:center;gap:6px}
 .connection-notice.ux-notice-error{color:var(--legacy-ffabab);background:var(--legacy-321b22);border-color:var(--legacy-74333e)}
-@media(max-width:640px){.ux-loading-links{display:none}.ux-loading-body{padding-top:28px}.ux-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ux-skeleton-card{padding:14px}.ux-skeleton-heading{height:38px}.ux-loading-label{font-size:13px}}
+@media(max-width:640px){.ux-loading-links{display:none}.ux-loading-body{padding-top:28px}.ux-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ux-skeleton-card{padding:14px}.ux-skeleton-heading{height:38px}.ux-loading-label{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.ux-skeleton::after,.ux-progress span,.ux-spinner{animation:none!important}.ux-progress span{width:100%;opacity:.5}.account-popover,.cloud-login .cloud-panel,.ux-feedback{animation:none!important}}
 .ux-tool-loading{padding-top:8px}
-.ux-secondary-retry{color:var(--app-text-muted);background:transparent;border:0;text-decoration:underline;font-size:13px;cursor:pointer;padding:8px}
+.ux-secondary-retry{color:var(--app-text-muted);background:transparent;border:0;text-decoration:underline;font-size:12px;cursor:pointer;padding:8px}
 .ux-secondary-retry:focus-visible{outline:2px solid var(--app-accent);outline-offset:3px}

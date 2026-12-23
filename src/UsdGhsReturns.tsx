@@ -83,7 +83,7 @@ const ChartTooltip = ({
         borderRadius: 8,
         padding: "8px 12px",
         fontFamily: "var(--app-font-ui)",
-        fontSize: 13,
+        fontSize: 12,
       }}
     >
       <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 12, letterSpacing: 0.35 }}>
@@ -280,7 +280,7 @@ export default function UsdGhsReturns({
 
   return (
     <div style={{ fontFamily: "var(--app-font-ui)" }}>
-      {description && <p style={{ color: "var(--legacy-888)", fontSize: 13, lineHeight: 1.6, margin: "0 0 18px" }}>{description}</p>}
+      {description && <p style={{ color: "var(--legacy-888)", fontSize: 12, lineHeight: 1.6, margin: "0 0 18px" }}>{description}</p>}
       {/* Duration input + Calculate */}
       <div
         style={{
@@ -298,7 +298,7 @@ export default function UsdGhsReturns({
         <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 160 }}>
           <label
             style={{
-              fontSize: 13,
+              fontSize: 12,
               color: "var(--legacy-888)",
               letterSpacing: 0.17,
             }}
@@ -327,7 +327,7 @@ export default function UsdGhsReturns({
               border: "1px solid var(--legacy-1a1a28)",
               color: "var(--legacy-00ff87)",
               fontFamily: "var(--app-font-ui)",
-              fontSize: 13,
+              fontSize: 12,
               padding: "8px 10px",
               borderRadius: 6,
               outline: "none",
@@ -349,7 +349,7 @@ export default function UsdGhsReturns({
 
         <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           {isDirty && (
-            <span style={{ fontSize: 13, color: "var(--legacy-ffbe0b)", letterSpacing: 0.17 }}>
+            <span style={{ fontSize: 12, color: "var(--legacy-ffbe0b)", letterSpacing: 0.17 }}>
               Inputs changed — click Calculate
             </span>
           )}
@@ -364,7 +364,7 @@ export default function UsdGhsReturns({
               padding: "10px 22px",
               borderRadius: 8,
               fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 14,
+              fontSize: 13,
               letterSpacing: 1.05,
               cursor: isDirty ? "pointer" : "not-allowed",
               boxShadow: isDirty ? "0 0 20px color-mix(in srgb, var(--legacy-00ff87) 26.67%, transparent)" : "none",
@@ -471,7 +471,7 @@ export default function UsdGhsReturns({
             <div
               style={{
                 fontFamily: "var(--app-font-display)", fontWeight: 700,
-                fontSize: 13,
+                fontSize: 12,
                 letterSpacing: 0.7,
                 color: "var(--legacy-666)",
                 marginBottom: 8,
@@ -479,10 +479,10 @@ export default function UsdGhsReturns({
             >
               {card.title}
             </div>
-            <div className="financial-number" style={{ fontSize: 20, color: card.color, fontWeight: 500, marginBottom: 4 }}>
-              {card.value} <span className="financial-unit" style={{ fontSize: 13, color: "var(--legacy-888)" }}>CAGR</span>
+            <div className="financial-number" style={{ fontSize: 17, color: card.color, fontWeight: 500, marginBottom: 4 }}>
+              {card.value} <span className="financial-unit" style={{ fontSize: 12, color: "var(--legacy-888)" }}>CAGR</span>
             </div>
-            <div style={{ fontSize: 13, color: "var(--legacy-888)" }}>
+            <div style={{ fontSize: 12, color: "var(--legacy-888)" }}>
               {card.period} · {card.sub}
             </div>
           </div>
@@ -503,7 +503,7 @@ export default function UsdGhsReturns({
         <h2
           style={{
             fontFamily: "var(--app-font-display)", fontWeight: 700,
-            fontSize: 14,
+            fontSize: 13,
             letterSpacing: 1.05,
             color: "var(--legacy-888)",
             margin: "0 0 6px",
@@ -511,7 +511,7 @@ export default function UsdGhsReturns({
         >
           ROLLING {duration}-YEAR CAGR · ALL START YEARS
         </h2>
-        <p style={{ color: "var(--legacy-666)", fontSize: 13, margin: "0 0 16px" }}>
+        <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 16px" }}>
           Each point is the annualized return of the {windowLabelLong} window beginning that year
           ({MIN_YEAR}–{maxStart}). Click a point or use the selector below to inspect a period.
         </p>
@@ -566,7 +566,7 @@ export default function UsdGhsReturns({
           marginBottom: 14,
         }}
       >
-        <span style={{ fontSize: 13, color: "var(--legacy-888)", letterSpacing: 0.52 }}>
+        <span style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.52 }}>
           SELECT {duration}-YR WINDOW
         </span>
         <select
@@ -577,7 +577,7 @@ export default function UsdGhsReturns({
             border: "1px solid var(--legacy-1a1a28)",
             color: "var(--legacy-00ff87)",
             fontFamily: "var(--app-font-ui)",
-            fontSize: 14,
+            fontSize: 13,
             padding: "8px 12px",
             borderRadius: 8,
             outline: "none",
@@ -607,7 +607,7 @@ export default function UsdGhsReturns({
                 padding: "6px 12px",
                 borderRadius: 6,
                 fontFamily: "var(--app-font-ui)",
-                fontSize: 13,
+                fontSize: 12,
                 cursor: "pointer",
               }}
             >
@@ -648,7 +648,7 @@ export default function UsdGhsReturns({
             <div style={{ fontSize: 12, color: "var(--legacy-666)", letterSpacing: 0.35, marginBottom: 4 }}>
               {s.label}
             </div>
-            <div className="financial-number" style={{ fontSize: 16, color: s.color }}>{s.value}</div>
+            <div className="financial-number" style={{ fontSize: 14, color: s.color }}>{s.value}</div>
           </div>
         ))}
       </div>
@@ -673,7 +673,7 @@ export default function UsdGhsReturns({
           <h2
             style={{
               fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 14,
+              fontSize: 13,
               letterSpacing: 1.05,
               color: "var(--legacy-888)",
               margin: "0 0 6px",
@@ -681,7 +681,7 @@ export default function UsdGhsReturns({
           >
             ANNUAL RETURNS · {selected.start}–{selected.end}
           </h2>
-          <p style={{ color: "var(--legacy-666)", fontSize: 13, margin: "0 0 14px" }}>
+          <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
             Year-by-year {marketLabel} return in this window
           </p>
           <div style={{ width: "100%", height: 260 }}>
@@ -723,7 +723,7 @@ export default function UsdGhsReturns({
           <h2
             style={{
               fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 14,
+              fontSize: 13,
               letterSpacing: 1.05,
               color: "var(--legacy-888)",
               margin: "0 0 6px",
@@ -731,7 +731,7 @@ export default function UsdGhsReturns({
           >
             RETURN DISTRIBUTION · {selected.start}–{selected.end}
           </h2>
-          <p style={{ color: "var(--legacy-666)", fontSize: 13, margin: "0 0 14px" }}>
+          <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
             How many years fell into each return bucket
           </p>
           <div style={{ width: "100%", height: 260 }}>
@@ -765,7 +765,7 @@ export default function UsdGhsReturns({
                           borderRadius: 8,
                           padding: "8px 12px",
                           fontFamily: "var(--app-font-ui)",
-                          fontSize: 13,
+                          fontSize: 12,
                         }}
                       >
                         <div style={{ color: "var(--legacy-888)", marginBottom: 4 }}>{d.label}</div>

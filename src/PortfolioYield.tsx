@@ -116,11 +116,11 @@ export default function PortfolioYield() {
         .yield-table tr:hover td { background: color-mix(in srgb, var(--app-text) 1.57%, transparent); }
         .yield-table tr:hover td:first-child { background: var(--legacy-0e0e1a); }
         .yield-table tr:last-child td { border-bottom: none; }
-        .yield-cell-main { color: var(--legacy-fff); font-size: 13px; }
+        .yield-cell-main { color: var(--legacy-fff); font-size: 12px; }
         .yield-cell-sub { color: var(--legacy-555); font-size: 12px; letter-spacing: 0.17px; margin-top: 2px; }
         .yield-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         @media (max-width: 480px) { .yield-summary-grid { grid-template-columns: 1fr; } }
-        .yield-empty-msg { font-size: 13px; color: var(--legacy-555); letter-spacing: 0.35px; text-align: center; padding: 40px 0; }
+        .yield-empty-msg { font-size: 12px; color: var(--legacy-555); letter-spacing: 0.35px; text-align: center; padding: 40px 0; }
         .yield-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .yield-table { min-width: 480px; }
       `}</style>
@@ -170,7 +170,7 @@ export default function PortfolioYield() {
                 {rows.map(({ pct, annualUSD, monthlyUSD, monthlyGHS, targetPct }) => (
                   <tr key={pct}>
                     <td>
-                      <span style={{ color: RATE_COLORS[pct], fontWeight: 600, fontSize: 13 }}>
+                      <span style={{ color: RATE_COLORS[pct], fontWeight: 600, fontSize: 12 }}>
                         {pct}%
                       </span>
                     </td>
@@ -217,7 +217,7 @@ export default function PortfolioYield() {
               <div style={{ fontSize: 12, color: "var(--legacy-555)", letterSpacing: 0.7, fontFamily: "var(--app-font-ui)", marginBottom: 10 }}>
                 TOTAL PORTFOLIO — USD
               </div>
-              <div style={{ fontFamily: "var(--app-font-numeric)", fontWeight: 700, fontSize: 24, color: "var(--legacy-00ff87)", letterSpacing: 0.7 }}>
+              <div style={{ fontFamily: "var(--app-font-numeric)", fontWeight: 700, fontSize: 20, color: "var(--legacy-00ff87)", letterSpacing: 0.7 }}>
                 {fmtFull(calculated.usd, "USD")}
               </div>
               <div style={{ fontSize: 12, color: "var(--legacy-444)", letterSpacing: 0.35, marginTop: 4 }}>
@@ -229,7 +229,7 @@ export default function PortfolioYield() {
               <div style={{ fontSize: 12, color: "var(--legacy-555)", letterSpacing: 0.7, fontFamily: "var(--app-font-ui)", marginBottom: 10 }}>
                 TOTAL PORTFOLIO — GHS
               </div>
-              <div style={{ fontFamily: "var(--app-font-numeric)", fontWeight: 700, fontSize: 24, color: "var(--legacy-00d4ff)", letterSpacing: 0.7 }}>
+              <div style={{ fontFamily: "var(--app-font-numeric)", fontWeight: 700, fontSize: 20, color: "var(--legacy-00d4ff)", letterSpacing: 0.7 }}>
                 {calcGHSDisplay !== null ? fmtFull(calcGHSDisplay, "GHS") : "—"}
               </div>
               <div style={{ fontSize: 12, color: "var(--legacy-444)", letterSpacing: 0.35, marginTop: 4 }}>

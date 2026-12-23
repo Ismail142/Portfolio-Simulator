@@ -185,7 +185,7 @@ export default function SafeWithdrawalRate() {
         .swr-option:focus-visible, .swr-actions button:focus-visible { outline: 2px solid var(--legacy-00d4ff); outline-offset: 3px; }
         .swr-help { font-size: 12px; color: var(--legacy-888); line-height: 1.5; }
         .swr-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--legacy-1a1a28); padding-top: 16px; }
-        @media (max-width: 540px) { .swr-field label { min-height: 0; } .swr-number { font-size: 16px; } .swr-actions .calc-btn { width: 100%; } }
+        @media (max-width: 540px) { .swr-field label { min-height: 0; } .swr-number { font-size: 14px; } .swr-actions .calc-btn { width: 100%; } }
       `}</style>
       {/* Controls */}
       <div
@@ -203,7 +203,7 @@ export default function SafeWithdrawalRate() {
         <MoneyInput label="Starting portfolio" value={startingAmount} onChange={setStartingAmount} bare />
 
         <div className="swr-field">
-          <label htmlFor="swr-duration" style={{ fontSize: 13, color: "var(--legacy-888)", letterSpacing: 0.17 }}>
+          <label htmlFor="swr-duration" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17 }}>
             RETIREMENT DURATION (YEARS)
           </label>
           <input
@@ -227,7 +227,7 @@ export default function SafeWithdrawalRate() {
         </div>
         <div className="swr-choice-grid">
         <div className="swr-field">
-          <span id="swr-rate-label" style={{ fontSize: 13, color: "var(--legacy-888)", letterSpacing: 0.17 }}>
+          <span id="swr-rate-label" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17 }}>
             ANNUAL WITHDRAWAL RATE
           </span>
           <div className="swr-options" role="group" aria-labelledby="swr-rate-label">
@@ -245,7 +245,7 @@ export default function SafeWithdrawalRate() {
                   padding: "8px 12px",
                   borderRadius: 6,
                   fontFamily: "var(--app-font-ui)",
-                  fontSize: 13,
+                  fontSize: 12,
                   cursor: "pointer",
                 }}
               >
@@ -256,7 +256,7 @@ export default function SafeWithdrawalRate() {
           <span className="swr-help">Percentage of current portfolio each year.</span>
         </div>
           <div className="swr-field">
-            <span style={{ fontSize: 13, color: "var(--legacy-888)", letterSpacing: 0.17 }}>
+            <span style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17 }}>
               MINIMUM ACCEPTABLE SUCCESS RATE
             </span>
             <div role="group" aria-label="Minimum acceptable success rate" className="swr-options">
@@ -274,7 +274,7 @@ export default function SafeWithdrawalRate() {
                     padding: "8px 12px",
                     borderRadius: 6,
                     fontFamily: "var(--app-font-ui)",
-                    fontSize: 13,
+                    fontSize: 12,
                     cursor: "pointer",
                   }}
                 >
@@ -286,7 +286,7 @@ export default function SafeWithdrawalRate() {
           </div>
         </div>
       <div className="swr-actions">
-        <span role="status" style={{ fontSize: 13, color: !validDuration ? "var(--legacy-ff6b6b)" : isDirty ? "var(--legacy-ffbe0b)" : "var(--legacy-888)" }}>
+        <span role="status" style={{ fontSize: 12, color: !validDuration ? "var(--legacy-ff6b6b)" : isDirty ? "var(--legacy-ffbe0b)" : "var(--legacy-888)" }}>
           {!validDuration ? "Enter a valid retirement duration." : isDirty ? "Unapplied changes — press Calculate" : "Results are up to date"}
         </span>
         <button type="button" className="calc-btn" onClick={handleCalculate} disabled={!validDuration || !isDirty}>
@@ -308,7 +308,7 @@ export default function SafeWithdrawalRate() {
         <h2
           style={{
             fontFamily: "var(--app-font-display)", fontWeight: 700,
-            fontSize: 14,
+            fontSize: 13,
             letterSpacing: 1.05,
             color: "var(--legacy-888)",
             margin: "0 0 6px",
@@ -316,7 +316,7 @@ export default function SafeWithdrawalRate() {
         >
           HISTORICAL SUCCESS RATE · {duration}-YEAR PERIODS
         </h2>
-        <p style={{ color: "var(--legacy-666)", fontSize: 13, margin: "0 0 14px" }}>
+        <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
           Percentage of historical starting years ({MIN_YEAR}–{MAX_YEAR - duration + 1}) where each tested
           withdrawal rate preserved or grew the starting portfolio over {duration} years. Withdrawals are
           recalculated from the current portfolio at the beginning of each year, before applying S&P 500 total returns.
@@ -324,16 +324,16 @@ export default function SafeWithdrawalRate() {
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", marginBottom: 14, padding: 14, border: "1px solid var(--legacy-1a1a28)", borderRadius: 8 }}>
           <div aria-live="polite" style={{ flex: "1 1 200px" }}>
-            <div style={{ fontSize: 13, color: "var(--legacy-888)", marginBottom: 5 }}>HIGHEST QUALIFYING WITHDRAWAL RATE</div>
+            <div style={{ fontSize: 12, color: "var(--legacy-888)", marginBottom: 5 }}>HIGHEST QUALIFYING WITHDRAWAL RATE</div>
             {recommended ? (
               <>
-                <div className="financial-number" style={{ fontSize: 22, color: "var(--legacy-00ff87)" }}>{recommended.rate}%</div>
-                <div style={{ fontSize: 13, color: "var(--legacy-aaa)" }}>
+                <div className="financial-number" style={{ fontSize: 18, color: "var(--legacy-00ff87)" }}>{recommended.rate}%</div>
+                <div style={{ fontSize: 12, color: "var(--legacy-aaa)" }}>
                   {recommended.successPct.toFixed(1)}% historical success · {recommended.successes}/{recommended.total} periods
                 </div>
               </>
             ) : (
-              <div style={{ fontSize: 13, color: "var(--legacy-ffbe0b)" }}>No tested withdrawal rate meets the {minimumSuccessRate}% target.</div>
+              <div style={{ fontSize: 12, color: "var(--legacy-ffbe0b)" }}>No tested withdrawal rate meets the {minimumSuccessRate}% target.</div>
             )}
             <div style={{ fontSize: 12, color: "var(--legacy-888)", marginTop: 6 }}>Based on historical results, not a guarantee of future success.</div>
           </div>
@@ -341,8 +341,8 @@ export default function SafeWithdrawalRate() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 140px), 1fr))", gap: 10 }}>
           {summary.map((s) => (
             <div key={s.rate} style={{ background: "var(--legacy-0e0e18)", border: "1px solid var(--legacy-1a1a28)", borderRadius: 10, padding: "14px 12px", textAlign: "center" }}>
-              <div style={{ color: "var(--legacy-888)", fontSize: 13 }}>{s.rate}% withdrawal</div>
-              <div className="financial-number" style={{ color: colorFor(s.successPct), fontSize: 23, margin: "6px 0", fontVariantNumeric: "tabular-nums" }}>{s.successPct.toFixed(1)}%</div>
+              <div style={{ color: "var(--legacy-888)", fontSize: 12 }}>{s.rate}% withdrawal</div>
+              <div className="financial-number" style={{ color: colorFor(s.successPct), fontSize: 19, margin: "6px 0", fontVariantNumeric: "tabular-nums" }}>{s.successPct.toFixed(1)}%</div>
               <div style={{ color: "var(--legacy-888)", fontSize: 12 }}>{s.successes}/{s.total} periods</div>
             </div>
           ))}
@@ -354,7 +354,7 @@ export default function SafeWithdrawalRate() {
         aria-labelledby="swr-comparison-heading"
         style={{ background: "var(--legacy-0a0a14)", border: "1px solid var(--legacy-15151f)", borderRadius: 14, padding: 16, marginBottom: 18 }}
       >
-        <h2 id="swr-comparison-heading" style={{ fontFamily: "var(--app-font-display)", fontWeight: 700, fontSize: 14, letterSpacing: 1.05, color: "var(--legacy-888)", margin: "0 0 6px" }}>
+        <h2 id="swr-comparison-heading" style={{ fontFamily: "var(--app-font-display)", fontWeight: 700, fontSize: 13, letterSpacing: 1.05, color: "var(--legacy-888)", margin: "0 0 6px" }}>
           WITHDRAWAL RATE COMPARISON
         </h2>
         <p className="swr-help" style={{ margin: "0 0 14px" }}>
@@ -362,7 +362,7 @@ export default function SafeWithdrawalRate() {
           Average monthly withdrawal across all historical periods (including unsuccessful periods).
           Annual withdrawals are expressed as a monthly equivalent.
         </p>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, tableLayout: "fixed" }} className="swr-comparison-table">
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, tableLayout: "fixed" }} className="swr-comparison-table">
           <thead>
             <tr style={{ borderBottom: "1px solid var(--legacy-1a1a28)" }}>
               <th scope="col" style={{ textAlign: "left", padding: "8px 4px", color: "var(--legacy-888)", width: "20%" }}>Rate</th>
@@ -407,7 +407,7 @@ export default function SafeWithdrawalRate() {
         <h2
           style={{
             fontFamily: "var(--app-font-display)", fontWeight: 700,
-            fontSize: 14,
+            fontSize: 13,
             letterSpacing: 1.05,
             color: "var(--legacy-888)",
             margin: "0 0 6px",
@@ -416,7 +416,7 @@ export default function SafeWithdrawalRate() {
           {selectedRate}% DYNAMIC ANNUAL WITHDRAWAL · {duration} YEARS ·{" "}
           {detail.successPct.toFixed(1)}% SUCCESS
         </h2>
-        <p style={{ color: "var(--legacy-666)", fontSize: 13, margin: "0 0 14px" }}>
+        <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
           {detail.successes} successes · {detail.failures} failures out of {detail.total} historical
           periods
           {startValue > 0 && ` · Starting amount: ${pairText(startValue)}`}
@@ -425,7 +425,7 @@ export default function SafeWithdrawalRate() {
         </p>
 
         <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, minWidth: 640 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 640 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--legacy-1a1a28)" }}>
                 <th style={{ textAlign: "left", padding: "8px 10px", color: "var(--legacy-666)" }}>Start Year</th>

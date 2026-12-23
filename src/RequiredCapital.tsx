@@ -84,7 +84,7 @@ function ChartTooltip({ active, payload, label }: any) {
         border: "1px solid color-mix(in srgb, var(--app-text) 12.0%, transparent)",
         borderRadius: 8,
         padding: "8px 12px",
-        fontSize: 13,
+        fontSize: 12,
         fontFamily: "var(--app-font-ui)",
       }}
     >
@@ -185,14 +185,14 @@ export default function RequiredCapital() {
           margin-bottom: 16px;
         }
         .req-result-label {
-          font-size: 13px;
+          font-size: 12px;
           letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 50.0%, transparent);
           margin-bottom: 6px;
         }
         .req-result-value {
-          font-size: clamp(22px, 4vw, 30px);
+          font-size: clamp(18px, 3vw, 24px);
           font-weight: 600;
           font-family: var(--app-font-numeric);
           color: var(--legacy-00ff87);
@@ -200,7 +200,7 @@ export default function RequiredCapital() {
         }
         .req-result-sub {
           margin-top: 8px;
-          font-size: 14px;
+          font-size: 13px;
           color: color-mix(in srgb, var(--app-text) 65.0%, transparent);
         }
         .req-stats {
@@ -216,12 +216,12 @@ export default function RequiredCapital() {
           padding: 10px 12px;
         }
         .req-stat-label {
-          font-size: 13px;
+          font-size: 12px;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           margin-bottom: 4px;
         }
         .req-stat-value {
-          font-size: 16px;
+          font-size: 14px;
           font-family: var(--app-font-numeric);
           color: var(--legacy-fff);
         }
@@ -233,7 +233,7 @@ export default function RequiredCapital() {
           border: 1px solid color-mix(in srgb, var(--app-text) 5.0%, transparent);
         }
         .req-chart-title {
-          font-size: 13px;
+          font-size: 12px;
           color: color-mix(in srgb, var(--app-text) 50.0%, transparent);
           margin: 0 12px 8px;
         }
