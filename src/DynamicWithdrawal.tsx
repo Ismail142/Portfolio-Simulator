@@ -144,12 +144,12 @@ const MultiTooltip = ({
         border: "1px solid var(--legacy-1a1a28)",
         borderRadius: 8,
         padding: "10px 14px",
-        fontFamily: "'DM Mono', monospace",
+        fontFamily: "var(--app-font-ui)",
         fontSize: 12,
         minWidth: 200,
       }}
     >
-      <div style={{ color: "var(--legacy-888)", marginBottom: 8, fontSize: 11, letterSpacing: 1 }}>{label}</div>
+      <div style={{ color: "var(--legacy-888)", marginBottom: 8, fontSize: 11, letterSpacing: 0.35 }}>{label}</div>
       {payload.map((p, i) => {
         const rateNum = Number(String(p.name).replace("%", ""));
         const sim = allSims.find((s) => s.rate === rateNum);
@@ -381,7 +381,7 @@ export default function DynamicWithdrawal() {
               background: "var(--legacy-07070d)",
               border: "1px solid var(--legacy-1a1a28)",
               color: "var(--legacy-00ff87)",
-              fontFamily: "'DM Mono', monospace",
+              fontFamily: "var(--app-font-ui)",
               fontSize: 15,
               padding: "8px 10px",
               borderRadius: 6,
@@ -425,7 +425,7 @@ export default function DynamicWithdrawal() {
               setDraftDuration(v === "" ? "" : Math.max(1, Math.floor(Number(v))));
             }}
           />
-          <div style={{ fontSize: 11, color: "var(--legacy-555)", letterSpacing: 1, marginTop: 4 }}>
+          <div style={{ fontSize: 11, color: "var(--legacy-555)", letterSpacing: 0.35, marginTop: 4 }}>
             {draftDuration === ""
               ? `NO LIMIT · RUNS TO ${MAX_YEAR}`
               : isCapped
@@ -459,7 +459,7 @@ export default function DynamicWithdrawal() {
           lineHeight: 1.8,
         }}
       >
-        <span style={{ color: "var(--legacy-888)", letterSpacing: 1 }}>STRATEGY · </span>
+        <span style={{ color: "var(--legacy-888)", letterSpacing: 0.35 }}>STRATEGY · </span>
         Each year the portfolio grows (or falls) by the historical S&P 500 return, then you
         withdraw a fixed percentage of whatever it is worth at that point. All rates{" "}
         {RATES.map((r, i) => (
@@ -493,9 +493,9 @@ export default function DynamicWithdrawal() {
         >
           <h2
             style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "var(--app-font-display)", fontWeight: 700,
               fontSize: 14,
-              letterSpacing: 3,
+              letterSpacing: 1.05,
               color: "var(--legacy-888)",
               margin: "0 0 6px",
             }}
@@ -535,7 +535,7 @@ export default function DynamicWithdrawal() {
                           border: "1px solid var(--legacy-1a1a28)",
                           borderRadius: 8,
                           padding: "10px 14px",
-                          fontFamily: "'DM Mono', monospace",
+                          fontFamily: "var(--app-font-ui)",
                           fontSize: 12,
                         }}
                       >
@@ -668,9 +668,9 @@ export default function DynamicWithdrawal() {
                               right: isBestWithdrawal ? "auto" : 14,
                               background: "var(--legacy-00ff87)",
                               color: "var(--on-accent)",
-                              fontFamily: "'Bebas Neue', sans-serif",
+                              fontFamily: "var(--app-font-display)", fontWeight: 700,
                               fontSize: 10,
-                              letterSpacing: 1.5,
+                              letterSpacing: 0.52,
                               padding: "3px 10px",
                               borderRadius: "0 0 6px 6px",
                             }}
@@ -686,9 +686,9 @@ export default function DynamicWithdrawal() {
                               right: 14,
                               background: "var(--legacy-ffbe0b)",
                               color: "var(--on-accent)",
-                              fontFamily: "'Bebas Neue', sans-serif",
+                              fontFamily: "var(--app-font-display)", fontWeight: 700,
                               fontSize: 10,
-                              letterSpacing: 1.5,
+                              letterSpacing: 0.52,
                               padding: "3px 10px",
                               borderRadius: "0 0 6px 6px",
                             }}
@@ -699,7 +699,7 @@ export default function DynamicWithdrawal() {
 
                         <div
                           style={{
-                            fontFamily: "'Bebas Neue', sans-serif",
+                            fontFamily: "var(--app-font-display)", fontWeight: 700,
                             fontSize: 28,
                             color,
                             lineHeight: 1,
@@ -710,13 +710,13 @@ export default function DynamicWithdrawal() {
                         </div>
 
                         <div style={{ marginBottom: 8 }}>
-                          <div style={{ fontSize: 10, color: "var(--legacy-555)", letterSpacing: 1.5 }}>
+                          <div style={{ fontSize: 10, color: "var(--legacy-555)", letterSpacing: 0.52 }}>
                             FINAL BALANCE
                           </div>
                           <div
                             style={{
                               fontSize: 20,
-                              fontFamily: "'Bebas Neue', sans-serif",
+                              fontFamily: "var(--app-font-display)", fontWeight: 700,
                               color: grew ? "var(--legacy-00ff87)" : "var(--legacy-ff6b6b)",
                             }}
                           >
@@ -730,13 +730,13 @@ export default function DynamicWithdrawal() {
                         </div>
 
                         <div style={{ marginBottom: 8 }}>
-                          <div style={{ fontSize: 10, color: "var(--legacy-555)", letterSpacing: 1.5 }}>
+                          <div style={{ fontSize: 10, color: "var(--legacy-555)", letterSpacing: 0.52 }}>
                             AVG MONTHLY WITHDRAWAL
                           </div>
                           <div
                             style={{
                               fontSize: 17,
-                              fontFamily: "'Bebas Neue', sans-serif",
+                              fontFamily: "var(--app-font-display)", fontWeight: 700,
                               color: "var(--legacy-aaa)",
                             }}
                           >
@@ -751,13 +751,13 @@ export default function DynamicWithdrawal() {
                         </div>
 
                         <div style={{ marginBottom: 8 }}>
-                          <div style={{ fontSize: 10, color: "var(--legacy-555)", letterSpacing: 1.5 }}>
+                          <div style={{ fontSize: 10, color: "var(--legacy-555)", letterSpacing: 0.52 }}>
                             TOTAL WITHDRAWN
                           </div>
                           <div
                             style={{
                               fontSize: 17,
-                              fontFamily: "'Bebas Neue', sans-serif",
+                              fontFamily: "var(--app-font-display)", fontWeight: 700,
                               color: "var(--legacy-aaa)",
                             }}
                           >
@@ -778,13 +778,13 @@ export default function DynamicWithdrawal() {
                           const cagrColor = cagr >= 0 ? "var(--legacy-00ff87)" : "var(--legacy-ff6b6b)";
                           return (
                             <div style={{ marginBottom: 10 }}>
-                              <div style={{ fontSize: 10, color: "var(--legacy-555)", letterSpacing: 1.5 }}>
+                              <div style={{ fontSize: 10, color: "var(--legacy-555)", letterSpacing: 0.52 }}>
                                 PORTFOLIO CAGR
                               </div>
                               <div
                                 style={{
                                   fontSize: 17,
-                                  fontFamily: "'Bebas Neue', sans-serif",
+                                  fontFamily: "var(--app-font-display)", fontWeight: 700,
                                   color: cagrColor,
                                 }}
                               >
@@ -801,9 +801,9 @@ export default function DynamicWithdrawal() {
                         <div
                           style={{
                             fontSize: 11,
-                            fontFamily: "'Bebas Neue', sans-serif",
+                            fontFamily: "var(--app-font-display)", fontWeight: 700,
                             color: survivalColor,
-                            letterSpacing: 1.5,
+                            letterSpacing: 0.52,
                             borderTop: "1px solid var(--legacy-1a1a28)",
                             paddingTop: 8,
                           }}
@@ -876,7 +876,7 @@ export default function DynamicWithdrawal() {
                       <Legend
                         wrapperStyle={{
                           fontSize: 12,
-                          fontFamily: "'DM Mono', monospace",
+                          fontFamily: "var(--app-font-ui)",
                           color: "var(--legacy-888)",
                           paddingTop: 8,
                         }}
@@ -937,13 +937,13 @@ export default function DynamicWithdrawal() {
                       <XAxis
                         dataKey="calendarYear"
                         stroke="transparent"
-                        tick={{ fill: "var(--legacy-555)", fontSize: 11, fontFamily: "'DM Mono', monospace" }}
+                        tick={{ fill: "var(--legacy-555)", fontSize: 11, fontFamily: "var(--app-font-ui)" }}
                         tickLine={false}
                         axisLine={false}
                       />
                       <YAxis
                         stroke="transparent"
-                        tick={{ fill: "var(--legacy-555)", fontSize: 11, fontFamily: "'DM Mono', monospace" }}
+                        tick={{ fill: "var(--legacy-555)", fontSize: 11, fontFamily: "var(--app-font-ui)" }}
                         tickLine={false}
                         axisLine={false}
                         tickFormatter={(v) =>
@@ -963,7 +963,7 @@ export default function DynamicWithdrawal() {
                                 border: "1px solid var(--legacy-1e1e2e)",
                                 borderRadius: 10,
                                 padding: "12px 16px",
-                                fontFamily: "'DM Mono', monospace",
+                                fontFamily: "var(--app-font-ui)",
                                 fontSize: 12,
                                 minWidth: 200,
                                 boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
@@ -974,7 +974,7 @@ export default function DynamicWithdrawal() {
                                   color: "var(--legacy-666)",
                                   marginBottom: 10,
                                   fontSize: 11,
-                                  letterSpacing: 1.5,
+                                  letterSpacing: 0.52,
                                 }}
                               >
                                 {label}
@@ -1016,10 +1016,10 @@ export default function DynamicWithdrawal() {
                         iconSize={16}
                         wrapperStyle={{
                           fontSize: 11,
-                          fontFamily: "'DM Mono', monospace",
+                          fontFamily: "var(--app-font-ui)",
                           color: "var(--legacy-666)",
                           paddingTop: 12,
-                          letterSpacing: 1,
+                          letterSpacing: 0.35,
                         }}
                         formatter={(value) => `${value} RATE`}
                       />
@@ -1128,19 +1128,19 @@ export default function DynamicWithdrawal() {
               >
                 <div style={{ display: "flex", gap: 24, flexWrap: "wrap", fontSize: 12 }}>
                   <div>
-                    <span style={{ color: "var(--legacy-555)", letterSpacing: 1 }}>DATA SOURCE</span>
+                    <span style={{ color: "var(--legacy-555)", letterSpacing: 0.35 }}>DATA SOURCE</span>
                     <span style={{ color: "var(--legacy-aaa)", marginLeft: 10 }}>
                       S&P 500 Total Return {MIN_YEAR}–{MAX_YEAR}
                     </span>
                   </div>
                   <div>
-                    <span style={{ color: "var(--legacy-555)", letterSpacing: 1 }}>WITHDRAWAL RULE</span>
+                    <span style={{ color: "var(--legacy-555)", letterSpacing: 0.35 }}>WITHDRAWAL RULE</span>
                     <span style={{ color: "var(--legacy-00ff87)", marginLeft: 10 }}>
                       {RATES_LABEL} of current portfolio value each year
                     </span>
                   </div>
                   <div>
-                    <span style={{ color: "var(--legacy-555)", letterSpacing: 1 }}>SEQUENCE TESTED</span>
+                    <span style={{ color: "var(--legacy-555)", letterSpacing: 0.35 }}>SEQUENCE TESTED</span>
                     <span style={{ color: "var(--legacy-aaa)", marginLeft: 10 }}>
                       {startYear} → {endYear}
                     </span>
@@ -1157,7 +1157,7 @@ export default function DynamicWithdrawal() {
           style={{ textAlign: "center", padding: "40px 22px", color: "var(--legacy-444)" }}
         >
           <div style={{ fontSize: 36, marginBottom: 12 }}>📈</div>
-          <div style={{ fontSize: 14, letterSpacing: 1 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.35 }}>
             Enter your details above and press CALCULATE to compare all withdrawal rates
           </div>
         </div>

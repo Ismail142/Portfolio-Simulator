@@ -131,7 +131,7 @@ function ChartTooltip({ active, payload, label }: any) {
         borderRadius: 8,
         padding: "10px 14px",
         fontSize: 13,
-        fontFamily: "DM Mono, monospace",
+        fontFamily: "var(--app-font-ui)",
       }}
     >
       <div style={{ color: "color-mix(in srgb, var(--app-text) 50.0%, transparent)", marginBottom: 4 }}>
@@ -286,25 +286,25 @@ export default function PortfolioLongevity() {
         }
         .longevity-result-label {
           font-size: 13px;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           margin-bottom: 8px;
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
         }
         .longevity-result-value {
-          font-size: clamp(2rem, 5vw, 3.2rem);
-          font-weight: 500;
+          font-size: clamp(1.65rem, 4.5vw, 3rem);
+          font-weight: 700;
           color: var(--legacy-00ff87);
-          font-family: "Bebas Neue", sans-serif;
-          letter-spacing: 0.02em;
+          font-family: var(--app-font-display);
+          letter-spacing: -0.035em;
           line-height: 1.1;
         }
         .longevity-result-sub {
           margin-top: 10px;
           font-size: 14px;
           color: color-mix(in srgb, var(--app-text) 55.00000000000001%, transparent);
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
         }
         .longevity-forever {
           background: rgba(0, 212, 255, 0.06);
@@ -320,22 +320,22 @@ export default function PortfolioLongevity() {
         }
         .longevity-forever-label {
           font-size: 12px;
-          letter-spacing: 0.07em;
+          letter-spacing: 0.028em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
           margin-bottom: 4px;
         }
         .longevity-forever-value {
           font-size: 1.5rem;
           color: var(--legacy-00d4ff);
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
           font-weight: 500;
         }
         .longevity-forever-hint {
           font-size: 13px;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
           max-width: 320px;
           line-height: 1.45;
         }
@@ -353,16 +353,16 @@ export default function PortfolioLongevity() {
         }
         .longevity-stat-label {
           font-size: 11px;
-          letter-spacing: 0.07em;
+          letter-spacing: 0.028em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 40.0%, transparent);
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
           margin-bottom: 6px;
         }
         .longevity-stat-value {
           font-size: 1.15rem;
           color: var(--legacy-fff);
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
           font-weight: 500;
         }
         .longevity-chart-wrap {
@@ -374,10 +374,10 @@ export default function PortfolioLongevity() {
         }
         .longevity-chart-title {
           font-size: 12px;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
           margin-bottom: 8px;
           padding-left: 4px;
         }
@@ -393,7 +393,7 @@ export default function PortfolioLongevity() {
           font-size: 12px;
           color: color-mix(in srgb, var(--app-text) 55.00000000000001%, transparent);
           margin-bottom: 8px;
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
         }
         .slider-val {
           color: var(--legacy-00ff87);
@@ -406,7 +406,7 @@ export default function PortfolioLongevity() {
           border-radius: 6px;
           padding: 10px 12px;
           color: var(--legacy-fff);
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
           font-size: 14px;
           outline: none;
         }
@@ -419,10 +419,10 @@ export default function PortfolioLongevity() {
           border: none;
           border-radius: 8px;
           padding: 12px 28px;
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
           font-weight: 600;
           font-size: 14px;
-          letter-spacing: 0.5px;
+          letter-spacing: 0.17px;
           cursor: pointer;
           transition: opacity 0.15s;
         }

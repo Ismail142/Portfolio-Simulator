@@ -79,11 +79,11 @@ const CustomTooltip = ({
         border: "1px solid var(--legacy-1a1a28)",
         borderRadius: 8,
         padding: "10px 14px",
-        fontFamily: "'DM Mono', monospace",
+        fontFamily: "var(--app-font-ui)",
         fontSize: 12,
       }}
     >
-      <div style={{ color: "var(--legacy-888)", marginBottom: 4, fontSize: 11, letterSpacing: 1 }}>
+      <div style={{ color: "var(--legacy-888)", marginBottom: 4, fontSize: 11, letterSpacing: 0.35 }}>
         YEAR {label} · AGE {age}
       </div>
       <div style={{ color: "var(--legacy-00d4ff)" }}>Balance: {fmt(Number(payload[0]?.value ?? 0))}</div>
@@ -384,12 +384,12 @@ export default function RetirementDrawdown() {
                     padding: "18px 20px",
                   }}
                 >
-                  <div style={{ fontSize: 11, color: "var(--legacy-666)", letterSpacing: 1.5, marginBottom: 6 }}>
+                  <div style={{ fontSize: 11, color: "var(--legacy-666)", letterSpacing: 0.52, marginBottom: 6 }}>
                     {label}
                   </div>
                   <div
                     style={{
-                      fontFamily: "'Bebas Neue', sans-serif",
+                      fontFamily: "var(--app-font-display)", fontWeight: 700,
                       fontSize: big ? 36 : 28,
                       color,
                       lineHeight: 1,
@@ -398,7 +398,7 @@ export default function RetirementDrawdown() {
                     {value}
                   </div>
                   {ghsValue && (
-                    <div style={{ fontSize: 12, color: "var(--legacy-888)", marginTop: 4, fontFamily: "'DM Mono', monospace", letterSpacing: 0.5 }}>
+                    <div style={{ fontSize: 12, color: "var(--legacy-888)", marginTop: 4, fontFamily: "var(--app-font-ui)", letterSpacing: 0.17 }}>
                       {ghsValue}
                     </div>
                   )}
@@ -527,15 +527,15 @@ export default function RetirementDrawdown() {
           >
             <div style={{ display: "flex", gap: 24, flexWrap: "wrap", fontSize: 12 }}>
               <div>
-                <span style={{ color: "var(--legacy-555)", letterSpacing: 1 }}>DRAWDOWN PERIOD</span>
+                <span style={{ color: "var(--legacy-555)", letterSpacing: 0.35 }}>DRAWDOWN PERIOD</span>
                 <span style={{ color: "var(--legacy-aaa)", marginLeft: 10 }}>{years} years ({months.toLocaleString()} months)</span>
               </div>
               <div>
-                <span style={{ color: "var(--legacy-555)", letterSpacing: 1 }}>MONTHLY RATE</span>
+                <span style={{ color: "var(--legacy-555)", letterSpacing: 0.35 }}>MONTHLY RATE</span>
                 <span style={{ color: "var(--legacy-aaa)", marginLeft: 10 }}>{(rate / 12).toFixed(3)}%</span>
               </div>
               <div>
-                <span style={{ color: "var(--legacy-555)", letterSpacing: 1 }}>PORTFOLIO EXHAUSTED</span>
+                <span style={{ color: "var(--legacy-555)", letterSpacing: 0.35 }}>PORTFOLIO EXHAUSTED</span>
                 <span style={{ color: "var(--legacy-00ff87)", marginLeft: 10 }}>Age {lifeExpectancy} exactly</span>
               </div>
             </div>
@@ -546,7 +546,7 @@ export default function RetirementDrawdown() {
       {!calculated && (
         <div className="section" style={{ textAlign: "center", padding: "40px 22px", color: "var(--legacy-444)" }}>
           <div style={{ fontSize: 36, marginBottom: 12 }}>🏦</div>
-          <div style={{ fontSize: 14, letterSpacing: 1 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.35 }}>
             Enter your details above and press CALCULATE to see your retirement drawdown plan
           </div>
         </div>

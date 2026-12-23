@@ -100,8 +100,8 @@
   --app-info: #00d4ff;
   --app-radius: 12px;
   --app-radius-sm: 8px;
-  --app-font-mono: "DM Mono", ui-monospace, monospace;
-  --app-font-display: "Bebas Neue", system-ui, sans-serif;
+  --app-font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --app-font-display: var(--app-font-ui);
   --app-max: 1200px;
   --app-topbar-h: 60px;
 }
@@ -157,7 +157,7 @@
     min-height: 100vh;
     background-color: var(--app-bg);
     color: var(--app-text);
-    font-family: var(--app-font-mono);
+    font-family: var(--app-font-ui);
     font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
@@ -212,7 +212,7 @@
   min-height: 36px;
   border-radius: 8px;
   cursor: pointer;
-  font-family: var(--app-font-mono);
+  font-family: var(--app-font-ui);
   font-size: 13px;
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
@@ -246,7 +246,7 @@
 .stat-label {
   font-size: 11px;
   color: var(--app-text-dim);
-  letter-spacing: 1.5px;
+  letter-spacing: 0.52px;
   margin-bottom: 6px;
   text-transform: uppercase;
 }
@@ -255,7 +255,7 @@
   font-size: 22px;
   color: var(--app-accent);
   font-weight: 500;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.17px;
   line-height: 1.2;
 }
 
@@ -274,7 +274,7 @@
 .chart-title {
   font-size: 11px;
   color: var(--app-text-muted);
-  letter-spacing: 2px;
+  letter-spacing: 0.7px;
   margin-bottom: 16px;
   text-transform: uppercase;
   display: flex;
@@ -301,7 +301,7 @@
   gap: 12px;
   font-size: 12px;
   color: var(--app-text-muted);
-  letter-spacing: 0.8px;
+  letter-spacing: 0.28px;
 }
 
 .slider-val {
@@ -316,7 +316,7 @@
   background: var(--legacy-07070d);
   border: 1px solid var(--app-border);
   color: var(--app-accent);
-  font-family: var(--app-font-mono);
+  font-family: var(--app-font-ui);
   font-size: 15px;
   padding: 10px 12px;
   border-radius: var(--app-radius-sm);
@@ -356,7 +356,7 @@ th {
   text-align: left;
   color: var(--app-text-dim);
   font-weight: 400;
-  letter-spacing: 1px;
+  letter-spacing: 0.35px;
   font-size: 11px;
   padding: 12px 14px;
   border-bottom: 1px solid var(--app-border);
@@ -400,7 +400,7 @@ tbody tr:last-child td {
 .calc-hint {
   font-size: 12px;
   color: var(--app-warn);
-  letter-spacing: 0.4px;
+  letter-spacing: 0.14px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -435,7 +435,7 @@ tbody tr:last-child td {
   border-radius: var(--app-radius-sm);
   font-family: var(--app-font-display);
   font-size: 16px;
-  letter-spacing: 3px;
+  letter-spacing: 1.05px;
   cursor: pointer;
   box-shadow: 0 0 20px var(--app-accent-glow);
   transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
@@ -471,9 +471,9 @@ tbody tr:last-child td {
   padding: 9px 16px;
   min-height: 36px;
   border-radius: 6px;
-  font-family: var(--app-font-mono);
+  font-family: var(--app-font-ui);
   font-size: 12px;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.42px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -490,7 +490,7 @@ tbody tr:last-child td {
 .yield-sub {
   font-size: 11px;
   color: var(--app-text-dim);
-  letter-spacing: 1px;
+  letter-spacing: 0.35px;
   margin-top: 2px;
 }
 
@@ -722,7 +722,7 @@ tbody tr:last-child td {
 .preferences button:hover:not(:disabled), .annual-heatmap button:hover { background: var(--app-accent-dim); }
 @media(max-width: 959px) { .preferences summary span { display: none; } .preferences-panel { position: fixed; left: 12px; right: 12px; top: calc(var(--app-topbar-h) + 4px); width: auto; max-width: 360px; margin-left: auto; } }
 .annual-heatmap { width: 100%; min-width: 0; background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 14px; padding: clamp(12px,2vw,20px); }
-.annual-heatmap h2 { font: 14px var(--app-font-display); letter-spacing: 2px; color: var(--app-text); margin: 0 0 6px; }
+.annual-heatmap h2 { font: 14px var(--app-font-display); letter-spacing: 0.7px; color: var(--app-text); margin: 0 0 6px; }
 .heatmap-summary { color: var(--app-text-muted); font-size: 12px; margin-bottom: 14px; }
 .heatmap-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 94px),1fr)); gap: 6px; }
 .heatmap-cell { border-radius: 7px; min-height: 64px; padding: 9px 4px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; gap: 3px; font-variant-numeric: tabular-nums; }
@@ -735,3 +735,24 @@ tbody tr:last-child td {
 .heatmap-legend i { width: 12px; height: 12px; border-radius: 2px; }
 
 .page-currency-note { color: var(--app-text-muted); font-size: 11px; margin: 6px 0 0; }
+
+/* Locally hosted Inter — no external font requests. */
+@font-face {
+  font-family: "Inter";
+  src: url("./asset/fonts/Inter-Regular.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("./asset/fonts/Inter-Bold.woff") format("woff");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+body { font-variant-numeric: tabular-nums lining-nums; }
+.stat-label, .section-title, .chart-title, .annual-heatmap h2 { font-weight: 700; }
+.stat-value, .slider-val, .calc-btn { font-weight: 700; }
+.annual-heatmap h2 { font-size: 13px; line-height: 1.4; }
+.page-title { overflow-wrap: anywhere; }

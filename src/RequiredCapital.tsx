@@ -86,7 +86,7 @@ function ChartTooltip({ active, payload, label }: any) {
         borderRadius: 8,
         padding: "10px 14px",
         fontSize: 13,
-        fontFamily: "DM Mono, monospace",
+        fontFamily: "var(--app-font-ui)",
       }}
     >
       <div style={{ color: "color-mix(in srgb, var(--app-text) 50.0%, transparent)", marginBottom: 4 }}>
@@ -192,7 +192,7 @@ export default function RequiredCapital() {
         }
         .req-result-label {
           font-size: 13px;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 50.0%, transparent);
           margin-bottom: 6px;
@@ -200,7 +200,7 @@ export default function RequiredCapital() {
         .req-result-value {
           font-size: 36px;
           font-weight: 600;
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
           color: var(--legacy-00ff87);
           line-height: 1.1;
         }
@@ -228,7 +228,7 @@ export default function RequiredCapital() {
         }
         .req-stat-value {
           font-size: 18px;
-          font-family: "DM Mono", monospace;
+          font-family: var(--app-font-ui);
           color: var(--legacy-fff);
         }
         .req-chart-wrap {
@@ -346,13 +346,13 @@ export default function RequiredCapital() {
               <CartesianGrid strokeDasharray="3 3" stroke="color-mix(in srgb, var(--app-text) 6.0%, transparent)" />
               <XAxis
                 dataKey="year"
-                tick={{ fill: "color-mix(in srgb, var(--app-text) 40.0%, transparent)", fontSize: 11, fontFamily: "DM Mono" }}
+                tick={{ fill: "color-mix(in srgb, var(--app-text) 40.0%, transparent)", fontSize: 11, fontFamily: "var(--app-font-ui)" }}
                 axisLine={{ stroke: "color-mix(in srgb, var(--app-text) 10.0%, transparent)" }}
                 tickLine={false}
                 tickFormatter={(v) => `${v}y`}
               />
               <YAxis
-                tick={{ fill: "color-mix(in srgb, var(--app-text) 40.0%, transparent)", fontSize: 11, fontFamily: "DM Mono" }}
+                tick={{ fill: "color-mix(in srgb, var(--app-text) 40.0%, transparent)", fontSize: 11, fontFamily: "var(--app-font-ui)" }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v) => fmt(v)}

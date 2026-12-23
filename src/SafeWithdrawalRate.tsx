@@ -183,7 +183,7 @@ export default function SafeWithdrawalRate() {
     pct >= 95 ? "var(--legacy-00ff87)" : pct >= 85 ? "var(--legacy-00d4ff)" : pct >= 70 ? "var(--legacy-ffbe0b)" : "var(--legacy-ff6b6b)";
 
   return (
-    <div style={{ fontFamily: "'DM Mono', monospace" }}>
+    <div style={{ fontFamily: "var(--app-font-ui)" }}>
       <style>{`
         .swr-field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 16px; align-items: start; }
         .swr-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -213,7 +213,7 @@ export default function SafeWithdrawalRate() {
       >
         <div className="swr-field-grid">
         <div className="swr-field">
-          <label htmlFor="swr-usd" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
+          <label htmlFor="swr-usd" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17, display: "flex", justifyContent: "space-between", gap: 12 }}>
             <span>STARTING PORTFOLIO (USD)</span>
             <span style={{ color: "var(--legacy-00ff87)" }}>
               {typeof startingAmount === "number" && startingAmount >= 0 ? money(startingAmount, "USD") : "—"}
@@ -236,7 +236,7 @@ export default function SafeWithdrawalRate() {
         </div>
 
         <div className="swr-field" style={{ order: currency === "GHS" ? -1 : 0 }}>
-          <label htmlFor="swr-ghs" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.5, display: "flex", justifyContent: "space-between", gap: 12 }}>
+          <label htmlFor="swr-ghs" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17, display: "flex", justifyContent: "space-between", gap: 12 }}>
             <span>STARTING PORTFOLIO (GHS)</span>
             <span style={{ color: "var(--legacy-00d4ff)" }}>
               {typeof startingAmountGHS === "number" && startingAmountGHS >= 0
@@ -263,7 +263,7 @@ export default function SafeWithdrawalRate() {
 
 
         <div className="swr-field">
-          <label htmlFor="swr-duration" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.5 }}>
+          <label htmlFor="swr-duration" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17 }}>
             RETIREMENT DURATION (YEARS)
           </label>
           <input
@@ -287,7 +287,7 @@ export default function SafeWithdrawalRate() {
         </div>
         <div className="swr-choice-grid">
         <div className="swr-field">
-          <span id="swr-rate-label" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.5 }}>
+          <span id="swr-rate-label" style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17 }}>
             ANNUAL WITHDRAWAL RATE
           </span>
           <div className="swr-options" role="group" aria-labelledby="swr-rate-label">
@@ -304,7 +304,7 @@ export default function SafeWithdrawalRate() {
                   border: "none",
                   padding: "8px 12px",
                   borderRadius: 6,
-                  fontFamily: "'DM Mono', monospace",
+                  fontFamily: "var(--app-font-ui)",
                   fontSize: 13,
                   cursor: "pointer",
                 }}
@@ -316,7 +316,7 @@ export default function SafeWithdrawalRate() {
           <span className="swr-help">Percentage of current portfolio each year.</span>
         </div>
           <div className="swr-field">
-            <span style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.5 }}>
+            <span style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.17 }}>
               MINIMUM ACCEPTABLE SUCCESS RATE
             </span>
             <div role="group" aria-label="Minimum acceptable success rate" className="swr-options">
@@ -333,7 +333,7 @@ export default function SafeWithdrawalRate() {
                     border: "none",
                     padding: "8px 12px",
                     borderRadius: 6,
-                    fontFamily: "'DM Mono', monospace",
+                    fontFamily: "var(--app-font-ui)",
                     fontSize: 13,
                     cursor: "pointer",
                   }}
@@ -367,9 +367,9 @@ export default function SafeWithdrawalRate() {
       >
         <h2
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "var(--app-font-display)", fontWeight: 700,
             fontSize: 14,
-            letterSpacing: 3,
+            letterSpacing: 1.05,
             color: "var(--legacy-888)",
             margin: "0 0 6px",
           }}
@@ -414,7 +414,7 @@ export default function SafeWithdrawalRate() {
         aria-labelledby="swr-comparison-heading"
         style={{ background: "var(--legacy-0a0a14)", border: "1px solid var(--legacy-15151f)", borderRadius: 14, padding: 20, marginBottom: 22 }}
       >
-        <h2 id="swr-comparison-heading" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 14, letterSpacing: 3, color: "var(--legacy-888)", margin: "0 0 6px" }}>
+        <h2 id="swr-comparison-heading" style={{ fontFamily: "var(--app-font-display)", fontWeight: 700, fontSize: 14, letterSpacing: 1.05, color: "var(--legacy-888)", margin: "0 0 6px" }}>
           WITHDRAWAL RATE COMPARISON
         </h2>
         <p className="swr-help" style={{ margin: "0 0 14px" }}>
@@ -466,9 +466,9 @@ export default function SafeWithdrawalRate() {
       >
         <h2
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "var(--app-font-display)", fontWeight: 700,
             fontSize: 14,
-            letterSpacing: 3,
+            letterSpacing: 1.05,
             color: "var(--legacy-888)",
             margin: "0 0 6px",
           }}
@@ -577,7 +577,7 @@ export default function SafeWithdrawalRate() {
         </div>
       </div>
 
-      <p style={{ textAlign: "center", color: "var(--legacy-444)", fontSize: 11, marginTop: 12, letterSpacing: 1 }}>
+      <p style={{ textAlign: "center", color: "var(--legacy-444)", fontSize: 11, marginTop: 12, letterSpacing: 0.35 }}>
         S&P 500 total returns {MIN_YEAR}–{MAX_YEAR} · Dynamic % of current portfolio each year ·
         Success = ending portfolio value ≥ starting value · Illustrative only · Not financial advice
       </p>

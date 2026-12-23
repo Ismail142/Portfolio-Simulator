@@ -85,11 +85,11 @@ const CustomTooltip = ({
         border: "1px solid var(--legacy-1a1a28)",
         borderRadius: 8,
         padding: "10px 14px",
-        fontFamily: "'DM Mono', monospace",
+        fontFamily: "var(--app-font-ui)",
         fontSize: 12,
       }}
     >
-      <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 11, letterSpacing: 1 }}>
+      <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 11, letterSpacing: 0.35 }}>
         YEAR {label} · AGE {futureAge}
       </div>
       {payload.map((p, i) => (
@@ -408,7 +408,7 @@ export default function CompoundGrowth() {
                   >
                     <div
                       style={{
-                        fontFamily: "'Bebas Neue', sans-serif",
+                        fontFamily: "var(--app-font-display)", fontWeight: 700,
                         fontSize: 28,
                         color,
                         lineHeight: 1,
@@ -420,7 +420,7 @@ export default function CompoundGrowth() {
                       style={{
                         fontSize: 11,
                         color: "var(--legacy-888)",
-                        letterSpacing: 1.5,
+                        letterSpacing: 0.52,
                         marginTop: 4,
                         marginBottom: 10,
                       }}
@@ -580,7 +580,7 @@ export default function CompoundGrowth() {
           style={{ textAlign: "center", padding: "40px 22px", color: "var(--legacy-444)" }}
         >
           <div style={{ fontSize: 36, marginBottom: 12 }}>📈</div>
-          <div style={{ fontSize: 14, letterSpacing: 1 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.35 }}>
             Enter your values above and press CALCULATE to see your compound growth projection
           </div>
         </div>

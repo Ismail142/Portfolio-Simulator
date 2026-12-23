@@ -316,7 +316,7 @@ export default function App() {
             radial-gradient(ellipse 80% 50% at 50% -20%, var(--legacy-0a1a14) 0%, transparent 55%),
             var(--app-bg);
           color: var(--app-text);
-          font-family: var(--app-font-mono);
+          font-family: var(--app-font-ui);
         }
 
         .topbar {
@@ -341,8 +341,9 @@ export default function App() {
         }
         .topbar-brand {
           font-family: var(--app-font-display);
-          font-size: 18px;
-          letter-spacing: 3px;
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: -0.02em;
           color: var(--legacy-fff);
           white-space: nowrap;
           flex-shrink: 0;
@@ -431,8 +432,9 @@ export default function App() {
         }
         .mobile-menu-title {
           font-family: var(--app-font-display);
-          font-size: 23px;
-          letter-spacing: 2px;
+          font-size: 21px;
+          font-weight: 700;
+          letter-spacing: -0.02em;
           color: var(--legacy-fff);
         }
         .mobile-menu-close {
@@ -474,7 +476,7 @@ export default function App() {
         }
         .mobile-group-label {
           font-size: 10px;
-          letter-spacing: 2px;
+          letter-spacing: 0.7px;
           color: var(--app-text-dim);
           text-transform: uppercase;
           padding: 14px 24px 6px;
@@ -488,9 +490,9 @@ export default function App() {
           color: var(--legacy-888);
           padding: 14px 24px;
           min-height: 48px;
-          font-family: var(--app-font-mono);
+          font-family: var(--app-font-ui);
           font-size: 14px;
-          letter-spacing: 0.8px;
+          letter-spacing: 0.28px;
           cursor: pointer;
           text-align: left;
           transition: all 0.15s;
@@ -530,7 +532,7 @@ export default function App() {
           align-items: center;
           gap: 8px;
           font-size: 11px;
-          letter-spacing: 2px;
+          letter-spacing: 0.7px;
           color: var(--app-text-dim);
           text-transform: uppercase;
           margin-bottom: 10px;
@@ -544,12 +546,12 @@ export default function App() {
         }
         .page-title {
           font-family: var(--app-font-display);
-          font-size: clamp(30px, 5vw, 46px);
-          letter-spacing: 2.5px;
+          font-size: clamp(27px, 4.5vw, 40px);
+          letter-spacing: -0.035em;
           margin: 0;
           color: var(--legacy-fff);
-          line-height: 1.05;
-          font-weight: 400;
+          line-height: 1.18;
+          font-weight: 700;
         }
         .page-subtitle {
           color: var(--app-text-muted);
@@ -571,7 +573,7 @@ export default function App() {
         .nav-select-wrap select:focus-visible { outline:2px solid var(--app-accent); outline-offset:2px; }
         @media (max-width: 500px) {
           .topbar-inner { padding:0 12px; gap:8px; }
-          .topbar-brand { font-size:14px; letter-spacing:1px; }
+          .topbar-brand { font-size:12px; letter-spacing: -0.02em; }
         }
         @media (min-width: 960px) {
           .topbar-inner { max-width:1600px; padding:0 24px; }
@@ -676,19 +678,19 @@ export default function App() {
             <span
               style={{
                 fontSize: 11,
-                letterSpacing: 0.8,
+                letterSpacing: 0.28,
                 color: "var(--legacy-888)",
                 background: "rgba(0,255,135,0.08)",
                 border: "1px solid rgba(0,255,135,0.25)",
                 borderRadius: 20,
                 padding: "4px 10px",
-                fontFamily: "'DM Mono', monospace",
+                fontFamily: "var(--app-font-ui)",
               }}
               title="Latest year present in the loaded historical datasets"
             >
               {freshnessSummary()}
             </span>
-            <span style={{ fontSize: 11, color: "var(--legacy-555)", fontFamily: "'DM Mono', monospace" }}>
+            <span style={{ fontSize: 11, color: "var(--legacy-555)", fontFamily: "var(--app-font-ui)" }}>
               S&P {DATA_FRESHNESS.sp500.through} · BTC {DATA_FRESHNESS.bitcoin.through} · GHS{" "}
               {DATA_FRESHNESS.usdghs.through}
             </span>

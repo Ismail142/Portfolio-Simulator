@@ -1,5 +1,5 @@
 /* Motion and asynchronous feedback use the existing Finance Tools palette. */
-.ux-loading-shell{min-height:100vh;background:var(--app-bg);color:var(--app-text);font-family:var(--app-font-mono)}
+.ux-loading-shell{min-height:100vh;background:var(--app-bg);color:var(--app-text);font-family:var(--app-font-ui)}
 .ux-loading-top{border-bottom:1px solid var(--app-border);height:var(--app-topbar-h)}
 .ux-loading-nav{max-width:var(--app-max);margin:auto;height:100%;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .ux-loading-links{display:flex;align-items:center;gap:28px;flex:1;justify-content:center}
@@ -37,7 +37,7 @@
 .ux-feedback-success{color:var(--legacy-a3ffd0);background:var(--legacy-152a23);border-color:var(--legacy-29513f)}
 .ux-feedback-warning{color:var(--legacy-ffd89a);background:var(--legacy-2b2418);border-color:var(--legacy-755a30)}
 .ux-feedback-loading{color:var(--legacy-a7eaff);background:var(--legacy-13252c);border-color:var(--legacy-28515f)}
-.ux-error-panel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:36px 20px;border:1px solid var(--legacy-74333e);border-radius:12px;background:var(--legacy-16121b);color:var(--app-text);font-family:var(--app-font-mono)}
+.ux-error-panel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:36px 20px;border:1px solid var(--legacy-74333e);border-radius:12px;background:var(--legacy-16121b);color:var(--app-text);font-family:var(--app-font-ui)}
 .ux-error-panel>svg{color:var(--app-danger)}
 .ux-error-panel h2{font-size:20px;font-weight:700}
 .ux-error-panel p{max-width:420px;color:var(--app-text-muted);font-size:13px;line-height:1.6}
@@ -51,7 +51,7 @@
 .cloud-panel .ux-operation-status{min-height:0}
 .account-popover{animation:ux-appear .18s ease-out;transform-origin:top right}
 .cloud-login .cloud-panel{animation:ux-appear .25s ease-out;width:min(420px,100%)}
-.finance-toast{font-family:var(--app-font-mono)!important}
+.finance-toast{font-family:var(--app-font-ui)!important}
 .ux-sync-text{display:flex;align-items:center;gap:6px}
 .connection-notice.ux-notice-error{color:var(--legacy-ffabab);background:var(--legacy-321b22);border-color:var(--legacy-74333e)}
 @media(max-width:640px){.ux-loading-links{display:none}.ux-loading-body{padding-top:28px}.ux-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ux-skeleton-card{padding:14px}.ux-skeleton-heading{height:38px}.ux-loading-label{font-size:12px}}

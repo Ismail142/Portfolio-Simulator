@@ -91,11 +91,11 @@ const ChartTooltip = ({
         border: "1px solid var(--legacy-1a1a28)",
         borderRadius: 8,
         padding: "10px 14px",
-        fontFamily: "'DM Mono', monospace",
+        fontFamily: "var(--app-font-ui)",
         fontSize: 12,
       }}
     >
-      <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 11, letterSpacing: 1 }}>
+      <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 11, letterSpacing: 0.35 }}>
         {label}
       </div>
       {payload.map((p, i) => (
@@ -257,14 +257,14 @@ export default function SP500Returns() {
 
   if (!selected || !best || !worst || !average) {
     return (
-      <div style={{ fontFamily: "'DM Mono', monospace", color: "var(--legacy-888)", padding: 24 }}>
+      <div style={{ fontFamily: "var(--app-font-ui)", color: "var(--legacy-888)", padding: 24 }}>
         Not enough historical data for a {duration}-year window.
       </div>
     );
   }
 
   return (
-    <div style={{ fontFamily: "'DM Mono', monospace" }}>
+    <div style={{ fontFamily: "var(--app-font-ui)" }}>
       {/* Duration input + Calculate */}
       <div
         style={{
@@ -284,7 +284,7 @@ export default function SP500Returns() {
             style={{
               fontSize: 12,
               color: "var(--legacy-888)",
-              letterSpacing: 0.5,
+              letterSpacing: 0.17,
             }}
           >
             WINDOW DURATION (YEARS)
@@ -310,7 +310,7 @@ export default function SP500Returns() {
               background: "var(--legacy-07070d)",
               border: "1px solid var(--legacy-1a1a28)",
               color: "var(--legacy-00ff87)",
-              fontFamily: "'DM Mono', monospace",
+              fontFamily: "var(--app-font-ui)",
               fontSize: 15,
               padding: "8px 10px",
               borderRadius: 6,
@@ -333,7 +333,7 @@ export default function SP500Returns() {
 
         <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           {isDirty && (
-            <span style={{ fontSize: 12, color: "var(--legacy-ffbe0b)", letterSpacing: 0.5 }}>
+            <span style={{ fontSize: 12, color: "var(--legacy-ffbe0b)", letterSpacing: 0.17 }}>
               Inputs changed — click Calculate
             </span>
           )}
@@ -347,9 +347,9 @@ export default function SP500Returns() {
               border: "none",
               padding: "12px 28px",
               borderRadius: 8,
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "var(--app-font-display)", fontWeight: 700,
               fontSize: 16,
-              letterSpacing: 3,
+              letterSpacing: 1.05,
               cursor: isDirty ? "pointer" : "not-allowed",
               boxShadow: isDirty ? "0 0 20px color-mix(in srgb, var(--legacy-00ff87) 26.67%, transparent)" : "none",
               transition: "all 0.15s",
@@ -454,9 +454,9 @@ export default function SP500Returns() {
           >
             <div
               style={{
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "var(--app-font-display)", fontWeight: 700,
                 fontSize: 12,
-                letterSpacing: 2,
+                letterSpacing: 0.7,
                 color: "var(--legacy-666)",
                 marginBottom: 8,
               }}
@@ -486,9 +486,9 @@ export default function SP500Returns() {
       >
         <h2
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "var(--app-font-display)", fontWeight: 700,
             fontSize: 14,
-            letterSpacing: 3,
+            letterSpacing: 1.05,
             color: "var(--legacy-888)",
             margin: "0 0 6px",
           }}
@@ -550,7 +550,7 @@ export default function SP500Returns() {
           marginBottom: 18,
         }}
       >
-        <span style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 1.5 }}>
+        <span style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.52 }}>
           SELECT {duration}-YR WINDOW
         </span>
         <select
@@ -560,7 +560,7 @@ export default function SP500Returns() {
             background: "var(--legacy-0e0e18)",
             border: "1px solid var(--legacy-1a1a28)",
             color: "var(--legacy-00ff87)",
-            fontFamily: "'DM Mono', monospace",
+            fontFamily: "var(--app-font-ui)",
             fontSize: 14,
             padding: "8px 12px",
             borderRadius: 8,
@@ -590,7 +590,7 @@ export default function SP500Returns() {
                 color: selectedStart === b.start ? "var(--legacy-00ff87)" : "var(--legacy-888)",
                 padding: "6px 12px",
                 borderRadius: 6,
-                fontFamily: "'DM Mono', monospace",
+                fontFamily: "var(--app-font-ui)",
                 fontSize: 12,
                 cursor: "pointer",
               }}
@@ -629,7 +629,7 @@ export default function SP500Returns() {
               padding: "14px 16px",
             }}
           >
-            <div style={{ fontSize: 11, color: "var(--legacy-666)", letterSpacing: 1, marginBottom: 4 }}>
+            <div style={{ fontSize: 11, color: "var(--legacy-666)", letterSpacing: 0.35, marginBottom: 4 }}>
               {s.label}
             </div>
             <div style={{ fontSize: 18, color: s.color }}>{s.value}</div>
@@ -656,9 +656,9 @@ export default function SP500Returns() {
         >
           <h2
             style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "var(--app-font-display)", fontWeight: 700,
               fontSize: 14,
-              letterSpacing: 3,
+              letterSpacing: 1.05,
               color: "var(--legacy-888)",
               margin: "0 0 6px",
             }}
@@ -706,9 +706,9 @@ export default function SP500Returns() {
         >
           <h2
             style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "var(--app-font-display)", fontWeight: 700,
               fontSize: 14,
-              letterSpacing: 3,
+              letterSpacing: 1.05,
               color: "var(--legacy-888)",
               margin: "0 0 6px",
             }}
@@ -748,7 +748,7 @@ export default function SP500Returns() {
                           border: "1px solid var(--legacy-1a1a28)",
                           borderRadius: 8,
                           padding: "10px 14px",
-                          fontFamily: "'DM Mono', monospace",
+                          fontFamily: "var(--app-font-ui)",
                           fontSize: 12,
                         }}
                       >
@@ -780,7 +780,7 @@ export default function SP500Returns() {
           color: "var(--legacy-444)",
           fontSize: 11,
           marginTop: 32,
-          letterSpacing: 1,
+          letterSpacing: 0.35,
         }}
       >
         S&amp;P 500 total returns {MIN_YEAR}–{MAX_YEAR} · {duration}-year rolling windows · For
