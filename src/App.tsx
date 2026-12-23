@@ -1,3 +1,4 @@
+import appLogo from "./asset/favicon/favicon-32x32.png";
 import { PreferenceControls, usePreferences } from "./Preferences";
 import { PageErrorBoundary, ToolSkeleton } from "./Feedback";
 import { useSession, AccountMenu, ConnectionNotice } from "./CloudSession";
@@ -118,7 +119,7 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
   },
   "sp500-returns": {
     title: "S&P 500 Returns",
-    subtitle: "Rolling CAGRs, return distributions, and best / median / worst windows",
+    subtitle: "Rolling CAGRs, annual returns, and best / median / worst windows",
     group: "Markets",
   },
   "crypto-returns": {
@@ -396,14 +397,10 @@ export default function App() {
         }
         .topbar-brand:hover { color: var(--app-accent); }
         .brand-mark {
-          display: grid;
-          place-items: center;
+          display: block;
           width: 30px;
           height: 30px;
-          border-radius: 8px;
-          background: var(--app-accent-dim);
-          border: 1px solid color-mix(in srgb, var(--app-accent) 28%, transparent);
-          color: var(--app-accent);
+          object-fit: contain;
           flex-shrink: 0;
         }
         .nav-pills {
@@ -661,9 +658,10 @@ export default function App() {
           .topbar-brand { font-size:13px; gap:7px; }
         }
         @media (min-width: 960px) {
-          .topbar-inner { max-width: calc(var(--app-max) + 40px); padding: 0 20px; justify-content: flex-start; gap: 20px; }
-          .nav-pills { display:flex; padding-left: 14px; border-left: 1px solid var(--app-border); }
-          .topbar-account { margin-left:auto; }
+          .topbar-inner { max-width: calc(var(--app-max) + 40px); padding: 0 20px; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap: 16px; }
+          .topbar-brand { justify-self:start; }
+          .nav-pills { display:flex; justify-self:center; }
+          .topbar-account { margin-left:0; justify-self:end; }
           .hamburger { display:none; }
           .mobile-menu { display:none!important; }
           .page-wrap { padding:18px 20px 72px; }
@@ -678,7 +676,7 @@ export default function App() {
             onClick={() => goTo("portfolio-longevity")}
             aria-label="Finance Tools home"
           >
-            <span className="brand-mark" aria-hidden="true"><ChartLine size={18} strokeWidth={2.3} /></span>
+            <img className="brand-mark" src={appLogo} alt="" width={30} height={30} />
             Finance Tools
           </button>
 

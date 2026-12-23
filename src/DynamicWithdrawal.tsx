@@ -1,3 +1,4 @@
+import CalculationBar from "./components/CalculationBar";
 import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useMoney } from "./Preferences";
 import AnnualReturnsHeatmap from "./components/AnnualReturnsHeatmap";
@@ -7,10 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
-  Cell,
   Legend,
   Line,
   LineChart,
@@ -38,30 +36,7 @@ function getHistoricalReturn(calendarYear: number): number {
   return 0;
 }
 
-function buildBins(returns: number[]) {
-  const edges = [-50, -30, -20, -10, 0, 10, 20, 30, 50, 80];
-  const bins = edges.slice(0, -1).map((lo, i) => {
-    const hi = edges[i + 1];
-    const count = returns.filter((r) => r >= lo && r < hi).length;
-    const label =
-      i === 0
-        ? `<${hi}%`
-        : i === edges.length - 2
-          ? `≥${lo}%`
-          : `${lo} to ${hi}`;
-    return { label, count, lo, hi };
-  });
-  const lastHi = edges[edges.length - 1];
-  const overflow = returns.filter((r) => r >= lastHi).length;
-  if (overflow > 0) {
-    bins[bins.length - 1].count += overflow;
-  }
-  return bins;
-}
-
-let ALL_RETURNS = DATA_YEARS.map((y) => HISTORICAL_RETURNS[y] ?? 0);
 let FULL_ANNUAL_BARS = DATA_YEARS.map((y) => ({ year: y, return: HISTORICAL_RETURNS[y] ?? 0 }));
-let FULL_BINS = buildBins(ALL_RETURNS);
 
 
 
@@ -362,17 +337,8 @@ export default function DynamicWithdrawal() {
         </div>
       </div>
 
-      <div className="calc-bar">
-        <span className="calc-hint">{isDirty ? "Unapplied changes — press Calculate" : ""}</span>
-        <button
-          className="calc-btn"
-          type="button"
-          onClick={handleCalculate}
-          disabled={!isDirty && calculated}
-        >
-          CALCULATE
-        </button>
-      </div>
+      <CalculationBar onCalculate={handleCalculate} disabled={!isDirty && calculated}
+        hint={isDirty ? "Unapplied changes — press Calculate" : ""} />
 
       <div
         style={{
@@ -398,7 +364,7 @@ export default function DynamicWithdrawal() {
         are simulated simultaneously using real S&P 500 returns {MIN_YEAR}–{MAX_YEAR}.
       </div>
 
-      {/* Full history returns histograms */}
+      {/* Full history annual returns */}
       <div
         style={{
           display: "grid",
@@ -410,82 +376,6 @@ export default function DynamicWithdrawal() {
       >
         <AnnualReturnsHeatmap data={FULL_ANNUAL_BARS} />
 
-        <div
-          style={{
-            background: "var(--legacy-0a0a14)",
-            border: "1px solid var(--legacy-15151f)",
-            borderRadius: 14,
-            padding: 16,
-          }}
-        >
-          <h2
-            style={{
-              fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 13,
-              letterSpacing: 1.05,
-              color: "var(--legacy-888)",
-              margin: "0 0 6px",
-            }}
-          >
-            RETURN DISTRIBUTION · FULL HISTORY
-          </h2>
-          <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
-            How many years fell into each return bucket ({MIN_YEAR}–{MAX_YEAR})
-          </p>
-          <div style={{ width: "100%", height: 260 }}>
-            <ResponsiveContainer>
-              <BarChart data={FULL_BINS} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="var(--legacy-1a1a28)" strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="label"
-                  stroke="var(--legacy-555)"
-                  tick={{ fill: "var(--legacy-666)", fontSize: 10 }}
-                  interval={0}
-                  angle={-25}
-                  textAnchor="end"
-                  height={50}
-                />
-                <YAxis
-                  stroke="var(--legacy-555)"
-                  tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
-                  allowDecimals={false}
-                />
-                <Tooltip
-                  position={{ y: 10 }}
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null;
-                    const d = payload[0].payload as { label: string; count: number };
-                    return (
-                      <div
-                        style={{
-                          background: "var(--legacy-0a0a12)",
-                          border: "1px solid var(--legacy-1a1a28)",
-                          borderRadius: 8,
-                          padding: "8px 12px",
-                          fontFamily: "var(--app-font-ui)",
-                          fontSize: 12,
-                        }}
-                      >
-                        <div style={{ color: "var(--legacy-888)", marginBottom: 4 }}>{d.label}</div>
-                        <div style={{ color: "var(--legacy-00ff87)" }}>
-                          {d.count} year{d.count !== 1 ? "s" : ""}
-                        </div>
-                      </div>
-                    );
-                  }}
-                />
-                <Bar dataKey="count" name="Years" radius={[3, 3, 0, 0]}>
-                  {FULL_BINS.map((b, i) => (
-                    <Cell
-                      key={i}
-                      fill={b.hi <= 0 ? "var(--legacy-ff6b6b)" : b.lo >= 20 ? "var(--legacy-00ff87)" : "var(--legacy-00d4ff)"}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
       </div>
 
       {calculated &&
@@ -924,7 +814,5 @@ export function refreshHistoricalData() {
   .sort((a, b) => a - b);
   MIN_YEAR = DATA_YEARS[0];
   MAX_YEAR = DATA_YEARS[DATA_YEARS.length - 1];
-  ALL_RETURNS = DATA_YEARS.map((y) => HISTORICAL_RETURNS[y] ?? 0);
   FULL_ANNUAL_BARS = DATA_YEARS.map((y) => ({ year: y, return: HISTORICAL_RETURNS[y] ?? 0 }));
-  FULL_BINS = buildBins(ALL_RETURNS);
 }

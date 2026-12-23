@@ -1,3 +1,4 @@
+import CalculationBar from "./components/CalculationBar";
 import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useMoney } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
@@ -250,17 +251,8 @@ export default function RetirementDrawdown() {
         <MoneyInput label="Monthly contribution" value={draftContribution} onChange={setDraftContribution} />
       </div>
 
-      <div className="calc-bar">
-        <span className="calc-hint">{isDirty ? "Unapplied changes — press Calculate" : ""}</span>
-        <button
-          className="calc-btn"
-          onClick={handleCalculate}
-          disabled={!isDirty && calculated}
-          type="button"
-        >
-          CALCULATE
-        </button>
-      </div>
+      <CalculationBar onCalculate={handleCalculate} disabled={!isDirty && calculated}
+        hint={isDirty ? "Unapplied changes — press Calculate" : ""} />
 
       {calculated && (
         <>

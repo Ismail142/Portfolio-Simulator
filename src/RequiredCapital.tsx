@@ -1,3 +1,4 @@
+import CalculationBar from "./components/CalculationBar";
 import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
@@ -175,7 +176,6 @@ export default function RequiredCapital() {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
           gap: 12px;
-          margin-bottom: 16px;
         }
         .req-result {
           background: linear-gradient(135deg, rgba(0,255,135,0.08), rgba(0,212,255,0.05));
@@ -274,15 +274,8 @@ export default function RequiredCapital() {
         </div>
       </div>
 
-      <div style={{ marginBottom: 22 }}>
-        <button
-          className="calc-btn"
-          onClick={handleCalculate}
-          disabled={!isDirty}
-        >
-          Calculate
-        </button>
-      </div>
+      <CalculationBar onCalculate={handleCalculate} disabled={!isDirty}
+        hint={isDirty ? "Unapplied changes — press Calculate" : "Results are up to date"} neutralHint={!isDirty} />
 
       <div className="req-result">
         <div className="req-result-label">Required starting capital</div>

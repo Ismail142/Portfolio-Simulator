@@ -1,3 +1,4 @@
+import CalculationBar from "./components/CalculationBar";
 import { MoneyPair, MoneyInput } from "./components/Money";
 import { useMoney } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
@@ -139,17 +140,8 @@ export default function PortfolioYield() {
       </div>
 
       {/* Calculate button row */}
-      <div className="calc-bar">
-        <span className="calc-hint">{isDirty ? "Unapplied changes — press Calculate" : ""}</span>
-        <button
-          type="button"
-          className="calc-btn"
-          disabled={!canCalculate || (calculated !== null && !isDirty)}
-          onClick={handleCalculate}
-        >
-          CALCULATE
-        </button>
-      </div>
+      <CalculationBar onCalculate={handleCalculate} disabled={!canCalculate || (calculated !== null && !isDirty)}
+        hint={isDirty ? "Unapplied changes — press Calculate" : ""} />
 
       {/* Results — only shown after first calculate */}
       {calculated && (

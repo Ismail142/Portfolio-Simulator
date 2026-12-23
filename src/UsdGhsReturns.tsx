@@ -1,3 +1,4 @@
+import CalculationBar from "./components/CalculationBar";
 import AnnualReturnsHeatmap from "./components/AnnualReturnsHeatmap";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
@@ -97,29 +98,6 @@ const ChartTooltip = ({
     </div>
   );
 };
-
-function buildBins(returns: number[]) {
-  const edges = [-50, -30, -20, -10, 0, 10, 20, 30, 50, 80];
-  const bins = edges.slice(0, -1).map((lo, i) => {
-    const hi = edges[i + 1];
-    const count = returns.filter((r) => r >= lo && r < hi).length;
-    const label =
-      i === 0
-        ? `<${hi}%`
-        : i === edges.length - 2
-          ? `≥${lo}%`
-          : `${lo} to ${hi}`;
-    return { label, count, lo, hi };
-  });
-  bins[0].count += returns.filter((r) => r < edges[0]).length;
-  // catch anything above last edge
-  const lastHi = edges[edges.length - 1];
-  const overflow = returns.filter((r) => r >= lastHi).length;
-  if (overflow > 0) {
-    bins[bins.length - 1].count += overflow;
-  }
-  return bins;
-}
 
 type MarketReturnsProps = {
   returnsByYear?: Record<number, number>;
@@ -227,11 +205,6 @@ export default function UsdGhsReturns({
     [selected],
   );
 
-  const bins = useMemo(
-    () => (selected ? buildBins(selected.returns) : []),
-    [selected],
-  );
-
   const fullAnnualBars = useMemo(
     () => YEARS.map((y) => ({ year: y, return: returnsByYear[y] })),
     [YEARS, returnsByYear],
@@ -288,7 +261,6 @@ export default function UsdGhsReturns({
           border: "1px solid var(--legacy-1a1a28)",
           borderRadius: 12,
           padding: "12px 14px",
-          marginBottom: 18,
           display: "flex",
           flexWrap: "wrap",
           alignItems: "flex-end",
@@ -347,34 +319,9 @@ export default function UsdGhsReturns({
           </span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-          {isDirty && (
-            <span style={{ fontSize: 12, color: "var(--legacy-ffbe0b)", letterSpacing: 0.17 }}>
-              Inputs changed — click Calculate
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={handleCalculate}
-            disabled={!isDirty}
-            style={{
-              background: isDirty ? "var(--legacy-00ff87)" : "var(--legacy-1a1a28)",
-              color: isDirty ? "var(--on-accent)" : "var(--legacy-555)",
-              border: "none",
-              padding: "10px 22px",
-              borderRadius: 8,
-              fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 13,
-              letterSpacing: 1.05,
-              cursor: isDirty ? "pointer" : "not-allowed",
-              boxShadow: isDirty ? "0 0 20px color-mix(in srgb, var(--legacy-00ff87) 26.67%, transparent)" : "none",
-              transition: "all 0.15s",
-            }}
-          >
-            CALCULATE
-          </button>
-        </div>
       </div>
+      <CalculationBar onCalculate={handleCalculate} disabled={!isDirty}
+        hint={isDirty ? "Unapplied changes — press Calculate" : ""} />
 
       {/* Full history annual returns */}
       <div
@@ -653,11 +600,11 @@ export default function UsdGhsReturns({
         ))}
       </div>
 
-      {/* Two histograms / charts side by side */}
+      {/* Selected period annual returns */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
+          gridTemplateColumns: "minmax(0, 1fr)",
           gap: 14,
         }}
       >
@@ -711,83 +658,7 @@ export default function UsdGhsReturns({
           </div>
         </div>
 
-        {/* Distribution histogram */}
-        <div
-          style={{
-            background: "var(--legacy-0a0a14)",
-            border: "1px solid var(--legacy-15151f)",
-            borderRadius: 14,
-            padding: 16,
-          }}
-        >
-          <h2
-            style={{
-              fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 13,
-              letterSpacing: 1.05,
-              color: "var(--legacy-888)",
-              margin: "0 0 6px",
-            }}
-          >
-            RETURN DISTRIBUTION · {selected.start}–{selected.end}
-          </h2>
-          <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
-            How many years fell into each return bucket
-          </p>
-          <div style={{ width: "100%", height: 260 }}>
-            <ResponsiveContainer>
-              <BarChart data={bins} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="var(--legacy-1a1a28)" strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="label"
-                  stroke="var(--legacy-555)"
-                  tick={{ fill: "var(--legacy-666)", fontSize: 10 }}
-                  interval={0}
-                  angle={-25}
-                  textAnchor="end"
-                  height={50}
-                />
-                <YAxis
-                  stroke="var(--legacy-555)"
-                  tick={{ fill: "var(--legacy-666)", fontSize: 11 }}
-                  allowDecimals={false}
-                />
-                <Tooltip
-                  position={{ y: 10 }}
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null;
-                    const d = payload[0].payload as { label: string; count: number };
-                    return (
-                      <div
-                        style={{
-                          background: "var(--legacy-0a0a12)",
-                          border: "1px solid var(--legacy-1a1a28)",
-                          borderRadius: 8,
-                          padding: "8px 12px",
-                          fontFamily: "var(--app-font-ui)",
-                          fontSize: 12,
-                        }}
-                      >
-                        <div style={{ color: "var(--legacy-888)", marginBottom: 4 }}>{d.label}</div>
-                        <div style={{ color: "var(--legacy-00ff87)" }}>
-                          {d.count} year{d.count !== 1 ? "s" : ""}
-                        </div>
-                      </div>
-                    );
-                  }}
-                />
-                <Bar dataKey="count" name="Years" radius={[3, 3, 0, 0]}>
-                  {bins.map((b, i) => (
-                    <Cell
-                      key={i}
-                      fill={b.hi <= 0 ? "var(--legacy-ff6b6b)" : b.lo >= 20 ? "var(--legacy-00ff87)" : "var(--legacy-00d4ff)"}
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+
       </div>
 
       <p

@@ -1,3 +1,4 @@
+import CalculationBar from "./components/CalculationBar";
 import { MoneyPair, MoneyInput, MoneyAxisTick } from "./components/Money";
 import { useCalculationFeedback } from "./Feedback";
 import { settings } from "./lib/settings";
@@ -272,7 +273,6 @@ export default function PortfolioLongevity() {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
           gap: 12px;
-          margin-bottom: 18px;
         }
         .longevity-result {
           background: linear-gradient(135deg, rgba(0,255,135,0.08), rgba(0,212,255,0.06));
@@ -412,26 +412,6 @@ export default function PortfolioLongevity() {
         .num-input:focus {
           border-color: var(--legacy-00ff87);
         }
-        .calc-btn {
-          background: linear-gradient(135deg, var(--legacy-00ff87), var(--legacy-00d4ff));
-          color: var(--on-accent);
-          border: none;
-          border-radius: 8px;
-          padding: 10px 22px;
-          font-family: var(--app-font-ui);
-          font-weight: 600;
-          font-size: 13px;
-          letter-spacing: 0.17px;
-          cursor: pointer;
-          transition: opacity 0.15s;
-        }
-        .calc-btn:disabled {
-          opacity: 0.4;
-          cursor: default;
-        }
-        .calc-btn:not(:disabled):hover {
-          opacity: 0.9;
-        }
       `}</style>
 
       
@@ -481,16 +461,8 @@ export default function PortfolioLongevity() {
         </div>
       </div>
 
-      <div style={{ marginBottom: 22 }}>
-        <button
-          type="button"
-          className="calc-btn"
-          onClick={handleCalculate}
-          disabled={!isDirty}
-        >
-          {isDirty ? "Calculate" : "Up to date"}
-        </button>
-      </div>
+      <CalculationBar onCalculate={handleCalculate} disabled={!isDirty}
+        hint={isDirty ? "Unapplied changes — press Calculate" : "Results are up to date"} neutralHint={!isDirty} />
 
       {/* Primary result */}
       <div className="longevity-result">

@@ -35,3 +35,12 @@
 @media(max-width:959px){.account-menu .account-popover{position:fixed;top:calc(var(--app-topbar-h) + 6px);right:12px;max-height:calc(100dvh - var(--app-topbar-h) - 18px)}}
 
 @media (max-width: 959px) { .account-trigger { min-height: 42px; } }
+
+/* Historical records pagination: bounded, wrapping controls on narrow screens. */
+.history-pagination { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.history-pagination .history-page-summary { margin:0; color:var(--app-text-muted); font-size:12px; }
+.history-page-controls { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.cloud-panel .history-page-controls button { min-width:34px; min-height:36px; padding:6px 10px; font-size:12px; background:var(--app-surface); color:var(--app-text-muted); }
+.cloud-panel .history-page-controls button:hover:not(:disabled) { border-color:var(--app-accent); color:var(--app-accent); }
+.cloud-panel .history-page-controls .history-page-current { background:var(--app-accent-dim); border-color:var(--app-accent); color:var(--app-accent); font-weight:600; }
+@media (max-width:640px) { .history-page-controls button { min-height:44px!important; } }

@@ -24,7 +24,7 @@ A collection of client-side portfolio and retirement planning tools. Model how l
 
 | Tool | Description |
 |------|-------------|
-| **S&P 500 Returns** | Rolling CAGRs, return distributions, and best / median / worst windows. |
+| **S&P 500 Returns** | Rolling CAGRs, annual returns, and best / median / worst windows. |
 | **Crypto Returns** | Bitcoin annual returns — rolling windows and extreme periods. |
 | **USD/GHS Returns** | Exchange-rate annual returns — rolling windows and extremes. |
 | **S&P 500 + USD/GHS Returns** | S&P 500 total returns in GHS using matching annual stock and exchange-rate data. |

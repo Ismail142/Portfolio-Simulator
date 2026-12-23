@@ -1,3 +1,4 @@
+import CalculationBar from "./components/CalculationBar";
 import { MoneyInput } from "./components/Money";
 import { useMoney } from "./Preferences";
 import { useCalculationFeedback } from "./Feedback";
@@ -182,10 +183,9 @@ export default function SafeWithdrawalRate() {
         .swr-options { display: flex; flex-wrap: wrap; gap: 6px; }
         .swr-option { flex: 1 1 44px; min-height: 44px; transition: filter .15s ease; }
         .swr-option:hover { filter: brightness(1.15); }
-        .swr-option:focus-visible, .swr-actions button:focus-visible { outline: 2px solid var(--legacy-00d4ff); outline-offset: 3px; }
+        .swr-option:focus-visible { outline: 2px solid var(--legacy-00d4ff); outline-offset: 3px; }
         .swr-help { font-size: 12px; color: var(--legacy-888); line-height: 1.5; }
-        .swr-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--legacy-1a1a28); padding-top: 16px; }
-        @media (max-width: 540px) { .swr-field label { min-height: 0; } .swr-number { font-size: 14px; } .swr-actions .calc-btn { width: 100%; } }
+        @media (max-width: 540px) { .swr-field label { min-height: 0; } .swr-number { font-size: 14px; } }
       `}</style>
       {/* Controls */}
       <div
@@ -194,7 +194,6 @@ export default function SafeWithdrawalRate() {
           border: "1px solid var(--legacy-1a1a28)",
           borderRadius: 12,
           padding: "12px 14px",
-          marginBottom: 18,
           display: "grid",
           gap: 14,
         }}
@@ -285,15 +284,10 @@ export default function SafeWithdrawalRate() {
             <span className="swr-help">Minimum historical success for the recommended rate.</span>
           </div>
         </div>
-      <div className="swr-actions">
-        <span role="status" style={{ fontSize: 12, color: !validDuration ? "var(--legacy-ff6b6b)" : isDirty ? "var(--legacy-ffbe0b)" : "var(--legacy-888)" }}>
-          {!validDuration ? "Enter a valid retirement duration." : isDirty ? "Unapplied changes — press Calculate" : "Results are up to date"}
-        </span>
-        <button type="button" className="calc-btn" onClick={handleCalculate} disabled={!validDuration || !isDirty}>
-          Calculate
-        </button>
       </div>
-      </div>
+      <CalculationBar onCalculate={handleCalculate} disabled={!validDuration || !isDirty}
+        hint={!validDuration ? "Enter a valid retirement duration." : isDirty ? "Unapplied changes — press Calculate" : "Results are up to date"}
+        neutralHint={validDuration && !isDirty} />
 
       {/* Success rate overview */}
       <div
