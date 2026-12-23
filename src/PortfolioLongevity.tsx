@@ -129,7 +129,7 @@ function ChartTooltip({ active, payload, label }: any) {
         border: "1px solid color-mix(in srgb, var(--app-text) 12.0%, transparent)",
         borderRadius: 8,
         padding: "10px 14px",
-        fontSize: 13,
+        fontSize: 15,
         fontFamily: "var(--app-font-ui)",
       }}
     >
@@ -270,7 +270,7 @@ export default function PortfolioLongevity() {
       <style>{`
         .longevity-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
           gap: 16px;
           margin-bottom: 24px;
         }
@@ -283,7 +283,7 @@ export default function PortfolioLongevity() {
           text-align: center;
         }
         .longevity-result-label {
-          font-size: 13px;
+          font-size: 15px;
           letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
@@ -300,7 +300,7 @@ export default function PortfolioLongevity() {
         }
         .longevity-result-sub {
           margin-top: 10px;
-          font-size: 14px;
+          font-size: 16px;
           color: color-mix(in srgb, var(--app-text) 55.00000000000001%, transparent);
           font-family: var(--app-font-ui);
         }
@@ -317,7 +317,7 @@ export default function PortfolioLongevity() {
           gap: 12px 24px;
         }
         .longevity-forever-label {
-          font-size: 12px;
+          font-size: 14px;
           letter-spacing: 0.028em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
@@ -331,7 +331,7 @@ export default function PortfolioLongevity() {
           font-weight: 500;
         }
         .longevity-forever-hint {
-          font-size: 13px;
+          font-size: 15px;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           font-family: var(--app-font-ui);
           max-width: 320px;
@@ -339,7 +339,7 @@ export default function PortfolioLongevity() {
         }
         .longevity-stats {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
           gap: 12px;
           margin-bottom: 28px;
         }
@@ -351,7 +351,7 @@ export default function PortfolioLongevity() {
           padding: 16px 18px;
         }
         .longevity-stat-label {
-          font-size: 11px;
+          font-size: 13px;
           letter-spacing: 0.028em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 40.0%, transparent);
@@ -372,7 +372,7 @@ export default function PortfolioLongevity() {
           height: 380px;
         }
         .longevity-chart-title {
-          font-size: 12px;
+          font-size: 14px;
           letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
@@ -389,7 +389,7 @@ export default function PortfolioLongevity() {
         .slider-wrap .slider-label {
           display: flex;
           justify-content: space-between;
-          font-size: 12px;
+          font-size: 14px;
           color: color-mix(in srgb, var(--app-text) 55.00000000000001%, transparent);
           margin-bottom: 8px;
           font-family: var(--app-font-ui);
@@ -406,7 +406,7 @@ export default function PortfolioLongevity() {
           padding: 10px 12px;
           color: var(--legacy-fff);
           font-family: var(--app-font-ui);
-          font-size: 14px;
+          font-size: 16px;
           outline: none;
         }
         .num-input:focus {
@@ -420,7 +420,7 @@ export default function PortfolioLongevity() {
           padding: 12px 28px;
           font-family: var(--app-font-ui);
           font-weight: 600;
-          font-size: 14px;
+          font-size: 16px;
           letter-spacing: 0.17px;
           cursor: pointer;
           transition: opacity 0.15s;

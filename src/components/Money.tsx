@@ -13,6 +13,11 @@ export function MoneyPair({ value, compact = true, suffix = "", signed = false }
   </span>;
 }
 
+const compactAmount = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 2,
+});
+
 /** One editable field in the selected display currency; state stays in USD. */
 export function MoneyInput({ label, value, onChange, optional = false, minUSD = 0, bare = false }: {
   label: string; value: number | ""; onChange: (value: number | "") => void; optional?: boolean;
@@ -20,13 +25,19 @@ export function MoneyInput({ label, value, onChange, optional = false, minUSD = 
 }) {
   const { currency, exchangeRate, input, parse } = useMoney();
   const factor = currency === "GHS" ? exchangeRate : 1;
+  const displayAmount = input(value);
+  const preview = displayAmount === "" || !Number.isFinite(displayAmount)
+    ? "" : compactAmount.format(displayAmount);
   return <div className={bare ? "money-input money-input-bare" : "stat-card slider-wrap money-input"}>
     <label className="money-input-label">
-      <span>{label} ({currency}){optional ? " (optional)" : ""}</span>
+      <span className="money-input-heading">
+        <span>{label} ({currency}){optional ? " (optional)" : ""}</span>
+        {preview !== "" && <span className="money-input-preview" aria-hidden="true">{preview}</span>}
+      </span>
       <span className="money-input-field">
         <span className="money-input-symbol" aria-hidden="true">{currency === "USD" ? "$" : "₵"}</span>
         <input aria-label={`${label} (${currency})`} className="num-input" type="number" inputMode="decimal" min={minUSD * factor} step="any" placeholder={optional ? "Optional" : undefined}
-          value={input(value)}
+          value={displayAmount}
           onChange={event => {
             const usd = parse(event.target.value);
             onChange(usd === "" || !Number.isFinite(usd) ? "" : usd);

@@ -92,10 +92,10 @@ const ChartTooltip = ({
         borderRadius: 8,
         padding: "10px 14px",
         fontFamily: "var(--app-font-ui)",
-        fontSize: 12,
+        fontSize: 14,
       }}
     >
-      <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 11, letterSpacing: 0.35 }}>
+      <div style={{ color: "var(--legacy-888)", marginBottom: 6, fontSize: 13, letterSpacing: 0.35 }}>
         {label}
       </div>
       {payload.map((p, i) => (
@@ -282,7 +282,7 @@ export default function SP500Returns() {
         <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 160 }}>
           <label
             style={{
-              fontSize: 12,
+              fontSize: 14,
               color: "var(--legacy-888)",
               letterSpacing: 0.17,
             }}
@@ -326,14 +326,14 @@ export default function SP500Returns() {
               e.currentTarget.style.boxShadow = "none";
             }}
           />
-          <span style={{ fontSize: 11, color: "var(--legacy-555)" }}>
+          <span style={{ fontSize: 13, color: "var(--legacy-555)" }}>
             1 – {MAX_DURATION} (data {MIN_YEAR}–{MAX_YEAR})
           </span>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           {isDirty && (
-            <span style={{ fontSize: 12, color: "var(--legacy-ffbe0b)", letterSpacing: 0.17 }}>
+            <span style={{ fontSize: 14, color: "var(--legacy-ffbe0b)", letterSpacing: 0.17 }}>
               Inputs changed — click Calculate
             </span>
           )}
@@ -377,7 +377,7 @@ export default function SP500Returns() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
           gap: 14,
           marginBottom: 22,
         }}
@@ -455,7 +455,7 @@ export default function SP500Returns() {
             <div
               style={{
                 fontFamily: "var(--app-font-display)", fontWeight: 700,
-                fontSize: 12,
+                fontSize: 14,
                 letterSpacing: 0.7,
                 color: "var(--legacy-666)",
                 marginBottom: 8,
@@ -464,9 +464,9 @@ export default function SP500Returns() {
               {card.title}
             </div>
             <div style={{ fontSize: 22, color: card.color, fontWeight: 500, marginBottom: 4 }}>
-              {card.value} <span style={{ fontSize: 13, color: "var(--legacy-888)" }}>CAGR</span>
+              {card.value} <span style={{ fontSize: 15, color: "var(--legacy-888)" }}>CAGR</span>
             </div>
-            <div style={{ fontSize: 12, color: "var(--legacy-888)" }}>
+            <div style={{ fontSize: 14, color: "var(--legacy-888)" }}>
               {card.period} · {card.sub}
             </div>
           </div>
@@ -487,7 +487,7 @@ export default function SP500Returns() {
         <h2
           style={{
             fontFamily: "var(--app-font-display)", fontWeight: 700,
-            fontSize: 14,
+            fontSize: 16,
             letterSpacing: 1.05,
             color: "var(--legacy-888)",
             margin: "0 0 6px",
@@ -495,7 +495,7 @@ export default function SP500Returns() {
         >
           ROLLING {duration}-YEAR CAGR · ALL START YEARS
         </h2>
-        <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 16px" }}>
+        <p style={{ color: "var(--legacy-666)", fontSize: 14, margin: "0 0 16px" }}>
           Each point is the annualized return of the {windowLabelLong} window beginning that year
           ({MIN_YEAR}–{maxStart}). Click a point or use the selector below to inspect a period.
         </p>
@@ -550,7 +550,7 @@ export default function SP500Returns() {
           marginBottom: 18,
         }}
       >
-        <span style={{ fontSize: 12, color: "var(--legacy-888)", letterSpacing: 0.52 }}>
+        <span style={{ fontSize: 14, color: "var(--legacy-888)", letterSpacing: 0.52 }}>
           SELECT {duration}-YR WINDOW
         </span>
         <select
@@ -561,7 +561,7 @@ export default function SP500Returns() {
             border: "1px solid var(--legacy-1a1a28)",
             color: "var(--legacy-00ff87)",
             fontFamily: "var(--app-font-ui)",
-            fontSize: 14,
+            fontSize: 16,
             padding: "8px 12px",
             borderRadius: 8,
             outline: "none",
@@ -591,7 +591,7 @@ export default function SP500Returns() {
                 padding: "6px 12px",
                 borderRadius: 6,
                 fontFamily: "var(--app-font-ui)",
-                fontSize: 12,
+                fontSize: 14,
                 cursor: "pointer",
               }}
             >
@@ -605,7 +605,7 @@ export default function SP500Returns() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 140px), 1fr))",
           gap: 12,
           marginBottom: 22,
         }}
@@ -629,7 +629,7 @@ export default function SP500Returns() {
               padding: "14px 16px",
             }}
           >
-            <div style={{ fontSize: 11, color: "var(--legacy-666)", letterSpacing: 0.35, marginBottom: 4 }}>
+            <div style={{ fontSize: 13, color: "var(--legacy-666)", letterSpacing: 0.35, marginBottom: 4 }}>
               {s.label}
             </div>
             <div style={{ fontSize: 18, color: s.color }}>{s.value}</div>
@@ -641,7 +641,7 @@ export default function SP500Returns() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
           gap: 18,
         }}
       >
@@ -657,7 +657,7 @@ export default function SP500Returns() {
           <h2
             style={{
               fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 14,
+              fontSize: 16,
               letterSpacing: 1.05,
               color: "var(--legacy-888)",
               margin: "0 0 6px",
@@ -665,7 +665,7 @@ export default function SP500Returns() {
           >
             ANNUAL RETURNS · {selected.start}–{selected.end}
           </h2>
-          <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
+          <p style={{ color: "var(--legacy-666)", fontSize: 14, margin: "0 0 14px" }}>
             Year-by-year S&amp;P 500 total return in this window
           </p>
           <div style={{ width: "100%", height: 260 }}>
@@ -707,7 +707,7 @@ export default function SP500Returns() {
           <h2
             style={{
               fontFamily: "var(--app-font-display)", fontWeight: 700,
-              fontSize: 14,
+              fontSize: 16,
               letterSpacing: 1.05,
               color: "var(--legacy-888)",
               margin: "0 0 6px",
@@ -715,7 +715,7 @@ export default function SP500Returns() {
           >
             RETURN DISTRIBUTION · {selected.start}–{selected.end}
           </h2>
-          <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 14px" }}>
+          <p style={{ color: "var(--legacy-666)", fontSize: 14, margin: "0 0 14px" }}>
             How many years fell into each return bucket
           </p>
           <div style={{ width: "100%", height: 260 }}>
@@ -749,7 +749,7 @@ export default function SP500Returns() {
                           borderRadius: 8,
                           padding: "10px 14px",
                           fontFamily: "var(--app-font-ui)",
-                          fontSize: 12,
+                          fontSize: 14,
                         }}
                       >
                         <div style={{ color: "var(--legacy-888)", marginBottom: 4 }}>{d.label}</div>
@@ -778,7 +778,7 @@ export default function SP500Returns() {
         style={{
           textAlign: "center",
           color: "var(--legacy-444)",
-          fontSize: 11,
+          fontSize: 13,
           marginTop: 32,
           letterSpacing: 0.35,
         }}

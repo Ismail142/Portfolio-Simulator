@@ -107,7 +107,7 @@ export default function PortfolioYield() {
   return (
     <>
       <style>{`
-        .yield-input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+        .yield-input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
 
         .yield-table td { text-align: right; }
         .yield-table td:first-child { text-align: left; position: sticky; left: 0; background: var(--legacy-0a0a14); z-index: 1; }
@@ -116,11 +116,11 @@ export default function PortfolioYield() {
         .yield-table tr:hover td { background: color-mix(in srgb, var(--app-text) 1.57%, transparent); }
         .yield-table tr:hover td:first-child { background: var(--legacy-0e0e1a); }
         .yield-table tr:last-child td { border-bottom: none; }
-        .yield-cell-main { color: var(--legacy-fff); font-size: 13px; }
-        .yield-cell-sub { color: var(--legacy-555); font-size: 10px; letter-spacing: 0.17px; margin-top: 2px; }
+        .yield-cell-main { color: var(--legacy-fff); font-size: 15px; }
+        .yield-cell-sub { color: var(--legacy-555); font-size: 12px; letter-spacing: 0.17px; margin-top: 2px; }
         .yield-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         @media (max-width: 480px) { .yield-summary-grid { grid-template-columns: 1fr; } }
-        .yield-empty-msg { font-size: 12px; color: var(--legacy-555); letter-spacing: 0.35px; text-align: center; padding: 40px 0; }
+        .yield-empty-msg { font-size: 14px; color: var(--legacy-555); letter-spacing: 0.35px; text-align: center; padding: 40px 0; }
         .yield-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .yield-table { min-width: 480px; }
       `}</style>
@@ -186,7 +186,7 @@ export default function PortfolioYield() {
                             {targetPct !== null && (
                               <span style={{
                                 color: pctColor(targetPct),
-                                fontSize: 11,
+                                fontSize: 13,
                                 fontFamily: "var(--app-font-ui)",
                                 letterSpacing: 0.17,
                                 fontWeight: 600,
@@ -214,25 +214,25 @@ export default function PortfolioYield() {
 
           <div className="yield-summary-grid" style={{ marginTop: 16 }}>
             <div className="stat-card">
-              <div style={{ fontSize: 11, color: "var(--legacy-555)", letterSpacing: 0.7, fontFamily: "var(--app-font-ui)", marginBottom: 10 }}>
+              <div style={{ fontSize: 13, color: "var(--legacy-555)", letterSpacing: 0.7, fontFamily: "var(--app-font-ui)", marginBottom: 10 }}>
                 TOTAL PORTFOLIO — USD
               </div>
               <div style={{ fontFamily: "var(--app-font-display)", fontWeight: 700, fontSize: 28, color: "var(--legacy-00ff87)", letterSpacing: 0.7 }}>
                 {fmtFull(calculated.usd, "USD")}
               </div>
-              <div style={{ fontSize: 11, color: "var(--legacy-444)", letterSpacing: 0.35, marginTop: 4 }}>
+              <div style={{ fontSize: 13, color: "var(--legacy-444)", letterSpacing: 0.35, marginTop: 4 }}>
                 US DOLLARS
               </div>
             </div>
 
             <div className="stat-card" style={{ order: currency === "GHS" ? -1 : 0 }}>
-              <div style={{ fontSize: 11, color: "var(--legacy-555)", letterSpacing: 0.7, fontFamily: "var(--app-font-ui)", marginBottom: 10 }}>
+              <div style={{ fontSize: 13, color: "var(--legacy-555)", letterSpacing: 0.7, fontFamily: "var(--app-font-ui)", marginBottom: 10 }}>
                 TOTAL PORTFOLIO — GHS
               </div>
               <div style={{ fontFamily: "var(--app-font-display)", fontWeight: 700, fontSize: 28, color: "var(--legacy-00d4ff)", letterSpacing: 0.7 }}>
                 {calcGHSDisplay !== null ? fmtFull(calcGHSDisplay, "GHS") : "—"}
               </div>
-              <div style={{ fontSize: 11, color: "var(--legacy-444)", letterSpacing: 0.35, marginTop: 4 }}>
+              <div style={{ fontSize: 13, color: "var(--legacy-444)", letterSpacing: 0.35, marginTop: 4 }}>
                 GHANAIAN CEDI
               </div>
             </div>

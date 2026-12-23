@@ -448,7 +448,7 @@ export default function App() {
           background: transparent;
           color: var(--app-accent);
           font: inherit;
-          font-size: 12px;
+          font-size: 14px;
           cursor: pointer;
         }
         .mobile-menu-close:focus-visible,.mobile-menu-item:focus-visible {
@@ -475,7 +475,7 @@ export default function App() {
           to { opacity: 1; transform: translateY(0); }
         }
         .mobile-group-label {
-          font-size: 10px;
+          font-size: 12px;
           letter-spacing: 0.7px;
           color: var(--app-text-dim);
           text-transform: uppercase;
@@ -491,7 +491,7 @@ export default function App() {
           padding: 14px 24px;
           min-height: 48px;
           font-family: var(--app-font-ui);
-          font-size: 14px;
+          font-size: 16px;
           letter-spacing: 0.28px;
           cursor: pointer;
           text-align: left;
@@ -531,7 +531,7 @@ export default function App() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          font-size: 11px;
+          font-size: 13px;
           letter-spacing: 0.7px;
           color: var(--app-text-dim);
           text-transform: uppercase;
@@ -546,7 +546,7 @@ export default function App() {
         }
         .page-title {
           font-family: var(--app-font-display);
-          font-size: clamp(27px, 4.5vw, 40px);
+          font-size: clamp(29px, 4.5vw, 42px);
           letter-spacing: -0.035em;
           margin: 0;
           color: var(--legacy-fff);
@@ -556,7 +556,7 @@ export default function App() {
         .page-subtitle {
           color: var(--app-text-muted);
           margin: 10px 0 0;
-          font-size: 13px;
+          font-size: 15px;
           line-height: 1.55;
           max-width: 54ch;
         }
@@ -569,11 +569,11 @@ export default function App() {
         }
 
         .topbar-account { margin-left:auto; flex-shrink:0; }
-        .nav-select-wrap select { width: 220px; max-width: 24vw; min-height:38px; padding:8px 12px; border:1px solid var(--app-border); border-radius:8px; background:var(--legacy-101019); color:var(--app-text); font:inherit; font-size:12px; cursor:pointer; }
+        .nav-select-wrap select { width: 220px; max-width: 24vw; min-height:38px; padding:8px 12px; border:1px solid var(--app-border); border-radius:8px; background:var(--legacy-101019); color:var(--app-text); font:inherit; font-size:14px; cursor:pointer; }
         .nav-select-wrap select:focus-visible { outline:2px solid var(--app-accent); outline-offset:2px; }
         @media (max-width: 500px) {
           .topbar-inner { padding:0 12px; gap:8px; }
-          .topbar-brand { font-size:12px; letter-spacing: -0.02em; }
+          .topbar-brand { font-size:13px; letter-spacing: -0.02em; }
         }
         @media (min-width: 960px) {
           .topbar-inner { max-width:1600px; padding:0 24px; }
@@ -676,7 +676,7 @@ export default function App() {
           >
             <span
               style={{
-                fontSize: 11,
+                fontSize: 13,
                 letterSpacing: 0.28,
                 color: "var(--legacy-888)",
                 background: "rgba(0,255,135,0.08)",
@@ -689,7 +689,7 @@ export default function App() {
             >
               {freshnessSummary()}
             </span>
-            <span style={{ fontSize: 11, color: "var(--legacy-555)", fontFamily: "var(--app-font-ui)" }}>
+            <span style={{ fontSize: 13, color: "var(--legacy-555)", fontFamily: "var(--app-font-ui)" }}>
               S&P {DATA_FRESHNESS.sp500.through} · BTC {DATA_FRESHNESS.bitcoin.through} · GHS{" "}
               {DATA_FRESHNESS.usdghs.through}
             </span>

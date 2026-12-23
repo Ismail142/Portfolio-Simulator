@@ -84,7 +84,7 @@ function ChartTooltip({ active, payload, label }: any) {
         border: "1px solid color-mix(in srgb, var(--app-text) 12.0%, transparent)",
         borderRadius: 8,
         padding: "10px 14px",
-        fontSize: 13,
+        fontSize: 15,
         fontFamily: "var(--app-font-ui)",
       }}
     >
@@ -173,7 +173,7 @@ export default function RequiredCapital() {
       <style>{`
         .req-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
           gap: 16px;
           margin-bottom: 20px;
         }
@@ -185,7 +185,7 @@ export default function RequiredCapital() {
           margin-bottom: 20px;
         }
         .req-result-label {
-          font-size: 13px;
+          font-size: 15px;
           letter-spacing: 0.032em;
           text-transform: uppercase;
           color: color-mix(in srgb, var(--app-text) 50.0%, transparent);
@@ -200,12 +200,12 @@ export default function RequiredCapital() {
         }
         .req-result-sub {
           margin-top: 8px;
-          font-size: 14px;
+          font-size: 16px;
           color: color-mix(in srgb, var(--app-text) 65.0%, transparent);
         }
         .req-stats {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
           gap: 12px;
           margin-bottom: 24px;
         }
@@ -216,7 +216,7 @@ export default function RequiredCapital() {
           padding: 14px 16px;
         }
         .req-stat-label {
-          font-size: 12px;
+          font-size: 14px;
           color: color-mix(in srgb, var(--app-text) 45.0%, transparent);
           margin-bottom: 4px;
         }
@@ -233,7 +233,7 @@ export default function RequiredCapital() {
           border: 1px solid color-mix(in srgb, var(--app-text) 5.0%, transparent);
         }
         .req-chart-title {
-          font-size: 13px;
+          font-size: 15px;
           color: color-mix(in srgb, var(--app-text) 50.0%, transparent);
           margin: 0 12px 8px;
         }
