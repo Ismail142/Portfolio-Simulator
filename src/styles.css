@@ -508,15 +508,6 @@ tbody tr:last-child td {
   stroke-opacity: 0.5;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
 
 @media (max-width: 640px) {
   .stat-card {
@@ -835,7 +826,4 @@ table :is(button, select, input:not([type="number"])),
 /* Compact navigation on desktop; touch targets stay comfortable on smaller screens. */
 @media (max-width: 959px) {
   :root { --app-topbar-h: 54px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-dropdown, .mobile-menu { animation: none !important; }
 }

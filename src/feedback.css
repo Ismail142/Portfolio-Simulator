@@ -55,7 +55,6 @@
 .ux-sync-text{display:flex;align-items:center;gap:6px}
 .connection-notice.ux-notice-error{color:var(--legacy-ffabab);background:var(--legacy-321b22);border-color:var(--legacy-74333e)}
 @media(max-width:640px){.ux-loading-links{display:none}.ux-loading-body{padding-top:28px}.ux-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ux-skeleton-card{padding:14px}.ux-skeleton-heading{height:38px}.ux-loading-label{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.ux-skeleton::after,.ux-progress span,.ux-spinner{animation:none!important}.ux-progress span{width:100%;opacity:.5}.account-popover,.cloud-login .cloud-panel,.ux-feedback{animation:none!important}}
 .ux-tool-loading{padding-top:8px}
 .ux-secondary-retry{color:var(--app-text-muted);background:transparent;border:0;text-decoration:underline;font-size:12px;cursor:pointer;padding:8px}
 .ux-secondary-retry:focus-visible{outline:2px solid var(--app-accent);outline-offset:3px}

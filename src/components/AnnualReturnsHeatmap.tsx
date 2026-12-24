@@ -38,7 +38,7 @@ export default function AnnualReturnsHeatmap({ data }: { data: AnnualReturn[] })
     <p className="heatmap-summary">{visible.length ? `Showing ${visible[0].year}–${visible.at(-1)?.year} · ${visible.length} of ${sorted.length} available years` : "No annual returns available."}</p>
     <div ref={grid} className="heatmap-motion"><div className="heatmap-grid" role="list">
       {visible.map(d => <div role="listitem" key={d.year} className={`heatmap-cell ${band(d.return)}`}>
-        <span>{d.year}</span><strong>{d.return > 0 ? "+" : ""}{d.return.toFixed(2)}%</strong>
+        <span>{d.year}{d.year === new Date().getFullYear() ? " YTD" : ""}</span><strong>{d.return > 0 ? "+" : ""}{d.return.toFixed(2)}%</strong>
       </div>)}
     </div></div>
     <div className="heatmap-footer">

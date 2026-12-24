@@ -1,22 +1,30 @@
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 
 export const MOTION = {
-  exit: 150,
-  result: 240,
-  chart: 380,
-  layout: 230,
-  easing: "cubic-bezier(.2,.75,.25,1)",
+  exit: 280,
+  result: 420,
+  chart: 700,
+  layout: 430,
+  easing: "cubic-bezier(.2,.65,.25,1)",
 } as const;
 
 const query = "(prefers-reduced-motion: reduce)";
 function readReducedMotion() {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(query).matches;
+  if (typeof window === "undefined") return true;
+  const preference = document.documentElement.dataset.motionPreference;
+  if (preference === "full") return false;
+  if (preference === "reduced") return true;
+  return typeof window.matchMedia === "function" && window.matchMedia(query).matches;
 }
 function subscribeReducedMotion(notify: () => void) {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => {};
-  const media = window.matchMedia(query);
-  media.addEventListener("change", notify);
-  return () => media.removeEventListener("change", notify);
+  if (typeof window === "undefined") return () => {};
+  const media = typeof window.matchMedia === "function" ? window.matchMedia(query) : null;
+  media?.addEventListener("change", notify);
+  window.addEventListener("finance-motion-change", notify);
+  return () => {
+    media?.removeEventListener("change", notify);
+    window.removeEventListener("finance-motion-change", notify);
+  };
 }
 
 export function useReducedMotion() {

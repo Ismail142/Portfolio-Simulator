@@ -76,8 +76,8 @@ export function useCalculationFeedback() {
     for (const [i, result] of results.slice(0, 12).entries()) {
       if (typeof result.animate !== "function") continue;
       animations.push(result.animate(
-        [{ opacity: .78 }, { opacity: 1 }],
-        { duration: MOTION.result, easing: MOTION.easing, delay: Math.min(i, 4) * 16, fill: "backwards" },
+        [{ opacity: .35, transform: "translateY(7px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: MOTION.result, easing: MOTION.easing, delay: Math.min(i, 4) * 28, fill: "backwards" },
       ));
     }
     return () => animations.forEach(animation => animation.cancel());

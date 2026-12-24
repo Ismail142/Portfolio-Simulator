@@ -120,7 +120,7 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
   },
   "sp500-returns": {
     title: "S&P 500 Returns",
-    subtitle: "Rolling CAGRs, annual returns, and best / median / worst windows",
+    subtitle: "Rolling CAGRs, annual returns, and best / latest / worst windows",
     group: "Markets",
   },
   "crypto-returns": {

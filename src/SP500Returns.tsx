@@ -1,3 +1,4 @@
+import { getCompletedYears, longestConsecutiveRun, buildCompletePeriods } from "./lib/rollingReturns";
 import { useChartMotion } from "./hooks/use-motion";
 import CalculationBar from "./components/CalculationBar";
 import AnnualReturnsHeatmap from "./components/AnnualReturnsHeatmap";
@@ -19,57 +20,12 @@ import {
 } from "recharts";
 import { RETURNS } from "./data/historicalReturns";
 
-let YEARS = Object.keys(RETURNS)
-  .map(Number)
-  .sort((a, b) => a - b);
-
+let YEARS = getCompletedYears(RETURNS);
 let MIN_YEAR = YEARS[0];
-let MAX_YEAR = YEARS[YEARS.length - 1];
-let MAX_DURATION = MAX_YEAR - MIN_YEAR + 1; // full data span
+let MAX_YEAR = YEARS.at(-1) ?? 0;
+let MAX_DURATION = longestConsecutiveRun(YEARS);
 
 const STORAGE_KEY = "sp500-returns-duration";
-
-type PeriodStat = {
-  start: number;
-  end: number;
-  returns: number[];
-  cagr: number;
-  cumulative: number;
-  avgAnnual: number;
-};
-
-function computeCAGR(returns: number[]): number {
-  // returns are in percent, e.g. 17.88
-  let wealth = 1;
-  for (const r of returns) {
-    wealth *= 1 + r / 100;
-  }
-  return (Math.pow(wealth, 1 / returns.length) - 1) * 100;
-}
-
-function computeCumulative(returns: number[]): number {
-  let wealth = 1;
-  for (const r of returns) {
-    wealth *= 1 + r / 100;
-  }
-  return wealth; // multiple of starting capital
-}
-
-function buildPeriods(window: number): PeriodStat[] {
-  const maxStart = MAX_YEAR - window + 1;
-  const out: PeriodStat[] = [];
-  for (let start = MIN_YEAR; start <= maxStart; start++) {
-    const returns: number[] = [];
-    for (let y = start; y < start + window; y++) {
-      returns.push(RETURNS[y] ?? 0);
-    }
-    const cagr = computeCAGR(returns);
-    const cumulative = computeCumulative(returns);
-    const avgAnnual = returns.reduce((s, r) => s + r, 0) / returns.length;
-    out.push({ start, end: start + window - 1, returns, cagr, cumulative, avgAnnual });
-  }
-  return out;
-}
 
 const fmtPct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
 const fmtMult = (n: number) => `${n.toFixed(2)}×`;
@@ -124,9 +80,10 @@ export default function SP500Returns() {
       const raw = settings.getItem(STORAGE_KEY);
       if (raw) {
         const n = Math.floor(Number(raw));
-        if (Number.isFinite(n) && n >= 1 && n <= MAX_DURATION) {
-          setDraftDuration(n);
-          setDuration(n);
+        if (Number.isFinite(n) && n >= 1 && MAX_DURATION > 0) {
+          const restored = Math.min(n, MAX_DURATION);
+          setDraftDuration(restored);
+          setDuration(restored);
         }
       }
     } catch {
@@ -134,9 +91,9 @@ export default function SP500Returns() {
     }
   }, []);
 
-  const allPeriods = useMemo(() => buildPeriods(duration), [duration]);
+  const allPeriods = useMemo(() => buildCompletePeriods(duration, YEARS, RETURNS), [duration]);
 
-  const maxStart = MAX_YEAR - duration + 1;
+  const maxStart = allPeriods.at(-1)?.start ?? MAX_YEAR;
 
   // Keep selectedStart valid when duration changes
   useEffect(() => {
@@ -155,26 +112,10 @@ export default function SP500Returns() {
   );
   const worst = sortedByCagr[0];
   const best = sortedByCagr[sortedByCagr.length - 1];
-  const average = useMemo(() => {
-    if (allPeriods.length === 0) return null;
-    const mean = allPeriods.reduce((s, p) => s + p.cagr, 0) / allPeriods.length;
-    return allPeriods.reduce((closest, p) =>
-      Math.abs(p.cagr - mean) < Math.abs(closest.cagr - mean) ? p : closest
-    );
-  }, [allPeriods]);
+  const latest = allPeriods.at(-1);
 
-  // Full-history (all-time) stats — independent of the selected window duration
-  const allTime = useMemo(() => {
-    const returns = YEARS.map((y) => RETURNS[y] ?? 0);
-    return {
-      start: MIN_YEAR,
-      end: MAX_YEAR,
-      returns,
-      cagr: computeCAGR(returns),
-      cumulative: computeCumulative(returns),
-      avgAnnual: returns.reduce((s, r) => s + r, 0) / returns.length,
-    };
-  }, []);
+  // Full history is the longest uninterrupted complete period.
+  const allTime = useMemo(() => buildCompletePeriods(MAX_DURATION, YEARS, RETURNS).at(-1), []);
 
   const selected = useMemo(
     () => allPeriods.find((p) => p.start === selectedStart) ?? allPeriods[0],
@@ -193,7 +134,7 @@ export default function SP500Returns() {
   );
 
   const fullAnnualBars = useMemo(
-    () => YEARS.map((y) => ({ year: y, return: RETURNS[y] ?? 0 })),
+    () => Object.keys(RETURNS).map(Number).sort((a,b)=>a-b).map(year => ({ year, return: RETURNS[year] })),
     [],
   );
 
@@ -231,10 +172,11 @@ export default function SP500Returns() {
   const windowLabel = `${duration}-YR`;
   const windowLabelLong = `${duration}-year`;
 
-  if (!selected || !best || !worst || !average) {
+  if (!selected || !best || !worst || !latest || !allTime) {
     return (
       <div style={{ fontFamily: "var(--app-font-ui)", color: "var(--legacy-888)", padding: 18 }}>
-        Not enough historical data for a {duration}-year window.
+        Not enough complete calendar-year data for a {duration}-year window.
+        <AnnualReturnsHeatmap data={fullAnnualBars} />
       </div>
     );
   }
@@ -302,7 +244,7 @@ export default function SP500Returns() {
             }}
           />
           <span style={{ fontSize: 12, color: "var(--legacy-555)" }}>
-            1 – {MAX_DURATION} (data {MIN_YEAR}–{MAX_YEAR})
+            1 – {MAX_DURATION} complete years ({MIN_YEAR}–{MAX_YEAR})
           </span>
         </div>
 
@@ -310,6 +252,9 @@ export default function SP500Returns() {
       <CalculationBar onCalculate={handleCalculate} disabled={!isDirty}
         hint={isDirty ? "Unapplied changes — press Calculate" : ""} />
 
+      <p style={{ color: "var(--app-text-muted)", fontSize: 12, margin: "0 0 12px" }}>
+        CAGR uses completed calendar years only. Current-year returns, if available, are YTD and appear only in the annual history.
+      </p>
       {/* Full history annual returns */}
       <div
         style={{
@@ -343,11 +288,11 @@ export default function SP500Returns() {
             isAllTime: false,
           },
           {
-            title: `AVERAGE ${windowLabel}`,
-            startYear: average.start,
-            period: `${average.start}–${average.end}`,
-            value: fmtPct(average.cagr),
-            sub: `${fmtMult(average.cumulative)} cumulative`,
+            title: `CAGR ${duration}-YEAR`,
+            startYear: latest.start,
+            period: `${latest.start}–${latest.end}`,
+            value: fmtPct(latest.cagr),
+            sub: `${fmtMult(latest.cumulative)} cumulative`,
             color: "var(--legacy-00d4ff)",
             isAllTime: false,
           },
@@ -361,7 +306,7 @@ export default function SP500Returns() {
             isAllTime: false,
           },
           {
-            title: "ALL-TIME",
+            title: MAX_DURATION === YEARS.length ? "ALL-TIME" : "LONGEST WINDOW",
             startYear: allTime.start,
             period: `${allTime.start}–${allTime.end}`,
             value: fmtPct(allTime.cagr),
@@ -385,7 +330,7 @@ export default function SP500Returns() {
               if (card.isAllTime) {
                 setDraftDuration(MAX_DURATION);
                 setDuration(MAX_DURATION);
-                setSelectedStart(MIN_YEAR);
+                setSelectedStart(card.startYear);
                 try {
                   settings.setItem(STORAGE_KEY, String(MAX_DURATION));
                 } catch {
@@ -447,7 +392,7 @@ export default function SP500Returns() {
         </h2>
         <p style={{ color: "var(--legacy-666)", fontSize: 12, margin: "0 0 16px" }}>
           Each point is the annualized return of the {windowLabelLong} window beginning that year
-          ({MIN_YEAR}–{maxStart}). Click a point or use the selector below to inspect a period.
+          ({allPeriods[0].start}–{maxStart}). Dashed line: latest complete {windowLabelLong} CAGR. Click a point or use the selector to inspect a period.
         </p>
         <div style={{ width: "100%", height: 280 }}>
           <ResponsiveContainer>
@@ -475,7 +420,7 @@ export default function SP500Returns() {
                 domain={["auto", "auto"]}
               />
               <Tooltip content={<ChartTooltip />} position={{ y: 10 }} />
-              <ReferenceLine y={average.cagr} stroke="color-mix(in srgb, var(--legacy-00d4ff) 26.67%, transparent)" strokeDasharray="4 4" />
+              <ReferenceLine y={latest.cagr} stroke="color-mix(in srgb, var(--legacy-00d4ff) 26.67%, transparent)" strokeDasharray="4 4" />
               <Line {...chartMotion}
                 type="monotone"
                 dataKey="cagr"
@@ -527,7 +472,7 @@ export default function SP500Returns() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {[
             { label: "Best", start: best.start },
-            { label: "Average", start: average.start },
+            { label: "Latest", start: latest.start },
             { label: "Worst", start: worst.start },
           ].map((b) => (
             <button
@@ -665,10 +610,8 @@ export default function SP500Returns() {
 }
 
 export function refreshHistoricalData() {
-  YEARS = Object.keys(RETURNS)
-  .map(Number)
-  .sort((a, b) => a - b);
+  YEARS = getCompletedYears(RETURNS);
   MIN_YEAR = YEARS[0];
-  MAX_YEAR = YEARS[YEARS.length - 1];
-  MAX_DURATION = MAX_YEAR - MIN_YEAR + 1;
+  MAX_YEAR = YEARS.at(-1) ?? 0;
+  MAX_DURATION = longestConsecutiveRun(YEARS);
 }

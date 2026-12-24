@@ -5,15 +5,17 @@ import { toast } from "sonner";
 
 export type Currency = "USD" | "GHS";
 type Theme = "light" | "dark" | "system";
-type Preferences = { theme: Theme; currency: Currency; exchangeRate: number };
+export type MotionPreference = "system" | "full" | "reduced";
+type Preferences = { theme: Theme; motion: MotionPreference; currency: Currency; exchangeRate: number };
 const KEY = "finance-tools-preferences";
 const validRate = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0.000001 && value <= 1000000;
-const DEFAULTS: Preferences = { theme: "dark", currency: "USD", exchangeRate: 15 };
+const DEFAULTS: Preferences = { theme: "dark", motion: "system", currency: "USD", exchangeRate: 15 };
 function readPreferences(): Preferences {
   try {
     const value = JSON.parse(settings.getItem(KEY) ?? "null");
     return {
       theme: ["light", "dark", "system"].includes(value?.theme) ? value.theme : DEFAULTS.theme,
+      motion: ["system", "full", "reduced"].includes(value?.motion) ? value.motion : DEFAULTS.motion,
       currency: value?.currency === "GHS" ? "GHS" : "USD",
       exchangeRate: validRate(value?.exchangeRate) ? value.exchangeRate : DEFAULTS.exchangeRate,
     };
@@ -40,6 +42,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolvedTheme === "dark" ? "#070710" : "#f4f6f8");
     document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", resolvedTheme);
   }, [resolvedTheme]);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.motionPreference = prefs.motion;
+    window.dispatchEvent(new Event("finance-motion-change"));
+  }, [prefs.motion]);
   const update = (patch: Partial<Preferences>) => {
     const next = { ...prefs, ...patch };
     setPrefs(next);
@@ -68,7 +74,7 @@ export function useMoney() {
   };
 }
 export function PreferenceControls() {
-  const { theme, currency, exchangeRate, update } = usePreferences();
+  const { theme, motion, currency, exchangeRate, update } = usePreferences();
   const [rate, setRate] = useState(String(exchangeRate));
   useEffect(() => { setRate(String(exchangeRate)); }, [exchangeRate]);
   const valid = rate.trim() !== "" && validRate(Number(rate));
@@ -76,6 +82,9 @@ export function PreferenceControls() {
       <h2>Settings</h2>
       <label>Appearance<select aria-label="Theme" value={theme} onChange={e => update({theme: e.target.value as Theme})}>
         <option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option>
+      </select></label>
+      <label>Animations<select aria-label="Animations" value={motion} onChange={e => update({motion: e.target.value as MotionPreference})}>
+        <option value="system">Follow system</option><option value="full">Full motion</option><option value="reduced">Reduced motion</option>
       </select></label>
       <label>Primary currency<select aria-label="Preferred currency" value={currency} onChange={e => update({currency: e.target.value as Currency})}>
         <option value="USD">USD ($)</option><option value="GHS">GHS (₵)</option>

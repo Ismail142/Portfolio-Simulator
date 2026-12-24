@@ -1,40 +1,40 @@
 /* Shared motion tokens: short, purposeful feedback and no navigation delay. */
 :root {
-  --motion-fast: 120ms;
-  --motion-standard: 200ms;
-  --motion-page: 230ms;
-  --motion-exit: 140ms;
-  --motion-ease: cubic-bezier(.2,.75,.25,1);
-  --motion-in: cubic-bezier(.22,.8,.3,1);
+  --motion-fast: 180ms;
+  --motion-standard: 360ms;
+  --motion-page: 420ms;
+  --motion-exit: 260ms;
+  --motion-ease: cubic-bezier(.2,.65,.25,1);
+  --motion-in: cubic-bezier(.18,.65,.25,1);
   --motion-out: cubic-bezier(.4,0,1,1);
 }
 
 @keyframes motion-pop-in {
-  from { opacity: 0; transform: translateY(-5px) scale(.98); }
+  from { opacity: 0; transform: translateY(-18px) scale(.94); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes motion-pop-out {
   from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(-4px) scale(.98); }
+  to { opacity: 0; transform: translateY(-14px) scale(.94); }
 }
 @keyframes motion-mobile-in {
-  from { opacity: 0; transform: translateY(-10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: .8; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
 }
 @keyframes motion-mobile-out {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-8px); }
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(100%); }
 }
 @keyframes motion-page-in {
-  from { opacity: .35; transform: translateY(5px); }
+  from { opacity: .08; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes motion-value-in {
-  from { opacity: .55; transform: translateY(2px); }
+  from { opacity: .15; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes motion-records-in {
-  from { opacity: .5; }
+  from { opacity: .05; }
   to { opacity: 1; }
 }
 
@@ -56,6 +56,7 @@
   animation: motion-mobile-out var(--motion-exit) var(--motion-out) both;
 }
 [data-motion="exit"] { pointer-events: none !important; }
+.mobile-menu[data-motion="enter"], .mobile-menu[data-motion="exit"] { will-change: transform, opacity; }
 .nav-trigger, .nav-option, .mobile-menu-item, .mobile-menu-close, .hamburger, .account-trigger {
   transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), transform var(--motion-fast) var(--motion-ease);
 }
@@ -66,6 +67,16 @@
   animation: motion-page-in var(--motion-page) var(--motion-in);
 }
 
+.nav-dropdown[data-motion="enter"] .nav-option,
+.mobile-menu[data-motion="enter"] .mobile-menu-item {
+  animation: motion-value-in var(--motion-standard) var(--motion-in) backwards;
+}
+:is(.nav-dropdown[data-motion="enter"] .nav-option, .mobile-menu[data-motion="enter"] .mobile-menu-item):nth-child(2) { animation-delay: 35ms; }
+:is(.nav-dropdown[data-motion="enter"] .nav-option, .mobile-menu[data-motion="enter"] .mobile-menu-item):nth-child(3) { animation-delay: 70ms; }
+:is(.nav-dropdown[data-motion="enter"] .nav-option, .mobile-menu[data-motion="enter"] .mobile-menu-item):nth-child(4) { animation-delay: 105ms; }
+:is(.nav-dropdown[data-motion="enter"] .nav-option, .mobile-menu[data-motion="enter"] .mobile-menu-item):nth-child(5) { animation-delay: 140ms; }
+:is(.nav-dropdown[data-motion="enter"] .nav-option, .mobile-menu[data-motion="enter"] .mobile-menu-item):nth-child(n+6) { animation-delay: 175ms; }
+
 /* Exact updated values and bounded stagger: avoid animating long data tables. */
 .motion-number,
 :is(.stat-card, .result-card, .longevity-result, .longevity-stat, .longevity-forever, .req-result, .req-stat) .motion-value {
@@ -74,11 +85,11 @@
 .result-card {
   animation: motion-page-in var(--motion-page) var(--motion-in) backwards;
 }
-.result-card:nth-child(2) { animation-delay: 18ms; }
-.result-card:nth-child(3) { animation-delay: 36ms; }
-.result-card:nth-child(4) { animation-delay: 54ms; }
-.result-card:nth-child(5) { animation-delay: 72ms; }
-.result-card:nth-child(6) { animation-delay: 90ms; }
+.result-card:nth-child(2) { animation-delay: 40ms; }
+.result-card:nth-child(3) { animation-delay: 80ms; }
+.result-card:nth-child(4) { animation-delay: 120ms; }
+.result-card:nth-child(5) { animation-delay: 160ms; }
+.result-card:nth-child(6) { animation-delay: 200ms; }
 .result-card:nth-child(n+7) { animation: none; }
 
 .calc-btn, .rate-btn, .mode-btn, .annual-heatmap button,
@@ -88,7 +99,7 @@
 }
 :is(.calc-btn, .rate-btn, .mode-btn, .annual-heatmap button, .history-page-controls button,
   .nav-trigger, .nav-option, .hamburger, .mobile-menu-close, .account-trigger):active:not(:disabled) {
-  transform: scale(.98);
+  transform: scale(.96);
 }
 .num-input, .profile-preferences input, .profile-preferences select {
   transition: border-color var(--motion-fast), box-shadow var(--motion-fast), background-color var(--motion-standard);
@@ -115,15 +126,32 @@ body, .app-shell, .topbar, .stat-card, .chart-card, .result-card, .annual-heatma
 /* Sonner owns toast transforms and stack positions; tune only its transition timing. */
 .finance-toast[data-sonner-toast] { transition-timing-function: var(--motion-ease); }
 
+
+/* Reduced motion applies by explicit app choice or by system preference unless the
+   user has deliberately selected Full motion in the profile. */
+:root[data-motion-preference="reduced"] {
+  --motion-fast: 0ms; --motion-standard: 0ms; --motion-page: 0ms; --motion-exit: 0ms;
+}
+:root[data-motion-preference="reduced"] *,
+:root[data-motion-preference="reduced"] *::before,
+:root[data-motion-preference="reduced"] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+:root[data-motion-preference="reduced"] .ux-progress span { width:100%; opacity:.5; }
+:root[data-motion-preference="reduced"] :is(.calc-btn, .rate-btn, .mode-btn, .annual-heatmap button, .history-page-controls button, .nav-trigger, .nav-option, .hamburger, .mobile-menu-close, .account-trigger):active:not(:disabled) {
+  transform: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  :root { --motion-fast: 0ms; --motion-standard: 0ms; --motion-page: 0ms; --motion-exit: 0ms; }
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
+  :root:not([data-motion-preference="full"]) {
+    --motion-fast: 0ms; --motion-standard: 0ms; --motion-page: 0ms; --motion-exit: 0ms;
   }
-  :is(.calc-btn, .rate-btn, .mode-btn, .annual-heatmap button, .history-page-controls button,
-    .nav-trigger, .nav-option, .hamburger, .mobile-menu-close, .account-trigger):active:not(:disabled) {
+  :root:not([data-motion-preference="full"]) *,
+  :root:not([data-motion-preference="full"]) *::before,
+  :root:not([data-motion-preference="full"]) *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+  :root:not([data-motion-preference="full"]) .ux-progress span { width:100%; opacity:.5; }
+  :root:not([data-motion-preference="full"]) :is(.calc-btn, .rate-btn, .mode-btn, .annual-heatmap button, .history-page-controls button, .nav-trigger, .nav-option, .hamburger, .mobile-menu-close, .account-trigger):active:not(:disabled) {
     transform: none !important;
   }
 }
