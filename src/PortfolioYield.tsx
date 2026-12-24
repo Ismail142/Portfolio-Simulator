@@ -8,15 +8,6 @@ import { WITHDRAWAL_RATES as YIELD_RATES, RATE_COLORS } from "./data/rates";
 
 const STORAGE_KEY = "portfolio-yield-inputs";
 
-function pctColor(p: number) {
-  if (p >= 100) return "var(--legacy-00ff87)";
-  if (p >= 75) return "var(--legacy-00d4ff)";
-  if (p >= 50) return "var(--legacy-ffbe0b)";
-  return "var(--legacy-ff6b6b)";
-}
-
-
-
 function fmtFull(n: number, currency: "USD" | "GHS") {
   const sym = currency === "USD" ? "$" : "₵";
   return `${sym}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -31,12 +22,11 @@ type Calculated = {
 };
 
 export default function PortfolioYield() {
-  const { currency, exchangeRate: rate, fmt, fmtFull: preferredFull, other } = useMoney();
+  const { currency, exchangeRate: rate, fmtFull: preferredFull, other } = useMoney();
   const calculationUpdated = useCalculationFeedback();
   const [portfolioUSD, setPortfolioUSD] = useState<number | "">(50000);
   const portfolioGHS = portfolioUSD === "" ? "" : portfolioUSD * rate;
 
-  const [withdrawalTargetGHS, setWithdrawalTargetGHS] = useState<number | "">("");
   const lastEdited = useRef<LastEdited>("usd");
 
   const [calculated, setCalculated] = useState<Calculated | null>(null);
@@ -47,20 +37,16 @@ export default function PortfolioYield() {
       if (saved) {
         const p = JSON.parse(saved);
         if (p.portfolioUSD !== undefined) setPortfolioUSD(p.portfolioUSD);
-
-
-        if (p.withdrawalTargetGHS !== undefined) setWithdrawalTargetGHS(p.withdrawalTargetGHS);
         if (p.lastEdited) lastEdited.current = p.lastEdited;
         if (p.calculated) setCalculated(p.calculated);
       }
     } catch { /* ignore */ }
   }, []);
 
-  const saveToStorage = (usd: number | "", ghs: number | "", r: number | "", le: LastEdited, calc?: Calculated | null, target?: number | "") => {
+  const saveToStorage = (usd: number | "", ghs: number | "", r: number | "", le: LastEdited, calc?: Calculated | null) => {
     try {
       settings.setItem(STORAGE_KEY, JSON.stringify({
         portfolioUSD: usd, portfolioGHS: ghs, rate: r, lastEdited: le,
-        withdrawalTargetGHS: target ?? withdrawalTargetGHS,
         calculated: calc ?? calculated,
       }));
     } catch { /* ignore */ }
@@ -90,15 +76,11 @@ export default function PortfolioYield() {
     calculationUpdated();
   };
 
-  const targetGHS = typeof withdrawalTargetGHS === "number" && withdrawalTargetGHS > 0 ? withdrawalTargetGHS : null;
-
   const rows = calculated
     ? YIELD_RATES.map((pct) => {
         const annualUSD = calculated.usd * (pct / 100);
         const monthlyUSD = annualUSD / 12;
-        const monthlyGHS = monthlyUSD * rate;
-                const targetPct = monthlyGHS !== null && targetGHS !== null ? (monthlyGHS / targetGHS) * 100 : null;
-        return { pct, annualUSD, monthlyUSD, monthlyGHS, targetPct };
+        return { pct, annualUSD, monthlyUSD };
       })
     : [];
 
@@ -118,7 +100,6 @@ export default function PortfolioYield() {
         .yield-table tr:hover td:first-child { background: var(--legacy-0e0e1a); }
         .yield-table tr:last-child td { border-bottom: none; }
         .yield-cell-main { color: var(--legacy-fff); font-size: 12px; }
-        .yield-cell-sub { color: var(--legacy-555); font-size: 12px; letter-spacing: 0.17px; margin-top: 2px; }
         .yield-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         @media (max-width: 480px) { .yield-summary-grid { grid-template-columns: 1fr; } }
         .yield-empty-msg { font-size: 12px; color: var(--legacy-555); letter-spacing: 0.35px; text-align: center; padding: 40px 0; }
@@ -129,14 +110,6 @@ export default function PortfolioYield() {
       {/* Input cards */}
       <div className="yield-input-grid" style={{ marginBottom: 0 }}>
         <MoneyInput label="Portfolio value" value={portfolioUSD} onChange={handlePortfolioChange} />
-
-        <MoneyInput label="Monthly withdrawal target" optional
-          value={withdrawalTargetGHS === "" ? "" : withdrawalTargetGHS / rate}
-          onChange={usd => {
-            const target = usd === "" ? "" : usd * rate;
-            setWithdrawalTargetGHS(target);
-            saveToStorage(portfolioUSD, portfolioGHS, rate, lastEdited.current, undefined, target);
-          }} />
       </div>
 
       {/* Calculate button row */}
@@ -159,7 +132,7 @@ export default function PortfolioYield() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map(({ pct, annualUSD, monthlyUSD, monthlyGHS, targetPct }) => (
+                {rows.map(({ pct, annualUSD, monthlyUSD }) => (
                   <tr key={pct}>
                     <td>
                       <span style={{ color: RATE_COLORS[pct], fontWeight: 600, fontSize: 12 }}>
@@ -167,32 +140,10 @@ export default function PortfolioYield() {
                       </span>
                     </td>
                     <td>
-                      <div className="yield-cell-main">{fmt(monthlyUSD)}</div>
-                      <div className="yield-cell-sub">{preferredFull(monthlyUSD)}/mo</div>
+                      <div className="yield-cell-main">{preferredFull(monthlyUSD)}</div>
                     </td>
                     <td>
-                      {monthlyGHS !== null ? (
-                        <>
-                          <div style={{ display: "flex", alignItems: "baseline", gap: 8, justifyContent: "flex-end" }}>
-                            <div className="yield-cell-main">{other(monthlyUSD)}</div>
-                            {targetPct !== null && (
-                              <span style={{
-                                color: pctColor(targetPct),
-                                fontSize: 12,
-                                fontFamily: "var(--app-font-ui)",
-                                letterSpacing: 0.17,
-                                fontWeight: 600,
-                                whiteSpace: "nowrap",
-                              }}>
-                                {targetPct >= 100
-                                  ? `✓ ${targetPct.toFixed(2)}% of GHS goal`
-                                  : `${targetPct.toFixed(2)}% of GHS goal`}
-                              </span>
-                            )}
-                          </div>
-                          <div className="yield-cell-sub">{other(monthlyUSD, false)}/mo</div>
-                        </>
-                      ) : <span style={{ color: "var(--legacy-444)" }}>—</span>}
+                      <div className="yield-cell-main">{other(monthlyUSD, false)}</div>
                     </td>
                     <td>
                       <div className="yield-cell-main"><MoneyPair value={annualUSD} compact={false} suffix="/yr" /></div>
