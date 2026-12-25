@@ -306,7 +306,7 @@ export default function SP500Returns() {
             isAllTime: false,
           },
           {
-            title: MAX_DURATION === YEARS.length ? "ALL-TIME" : "LONGEST WINDOW",
+            title: `${MAX_DURATION === YEARS.length ? "ALL-TIME" : "LONGEST WINDOW"} (${allTime.returns.length} ${allTime.returns.length === 1 ? "YEAR" : "YEARS"})`,
             startYear: allTime.start,
             period: `${allTime.start}–${allTime.end}`,
             value: fmtPct(allTime.cagr),
