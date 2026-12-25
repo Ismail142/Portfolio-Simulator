@@ -26,6 +26,7 @@ A collection of client-side portfolio and retirement planning tools. Model how l
 |------|-------------|
 | **S&P 500 Returns** | Rolling CAGRs, annual returns, and best / latest / worst windows. |
 | **Crypto Returns** | Bitcoin annual returns — rolling windows and extreme periods. |
+| **GSE Returns** | Ghana Stock Exchange Composite Index in cedis since 2011, with completed-year rolling CAGR and annual history. |
 | **USD/GHS Returns** | Exchange-rate annual returns — rolling windows and extremes. |
 | **S&P 500 + USD/GHS Returns** | S&P 500 total returns in GHS using matching annual stock and exchange-rate data. |
 
@@ -75,6 +76,7 @@ src/
 ├── SP500GhsReturns.tsx
 ├── data/
 │   ├── historicalReturns.ts  # S&P 500 annual total returns
+│   ├── gseReturns.ts
 │   ├── bitcoinReturns.ts
 │   ├── usdghsReturns.ts
 │   └── sp500GhsReturns.ts

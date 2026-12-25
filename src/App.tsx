@@ -4,7 +4,7 @@ import { PreferenceControls, usePreferences } from "./Preferences";
 import { PageErrorBoundary, ToolSkeleton } from "./Feedback";
 import { useSession, AccountMenu, ConnectionNotice } from "./CloudSession";
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowLeftRight, Bitcoin, Calculator, ChartLine, Check, ChevronDown, Database, Globe, Menu, Percent, PiggyBank, Repeat, ShieldCheck, Target, TrendingUp, Wallet, X, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Bitcoin, Calculator, ChartLine, Check, ChevronDown, Database, Globe, Landmark, Menu, Percent, PiggyBank, Repeat, ShieldCheck, Target, TrendingUp, Wallet, X, type LucideIcon } from "lucide-react";
 import DynamicWithdrawal from "./DynamicWithdrawal";
 import SafeWithdrawalRate from "./SafeWithdrawalRate";
 import SP500Returns from "./SP500Returns";
@@ -16,6 +16,7 @@ const PortfolioLongevity = lazy(() => import("./PortfolioLongevity"));
 const CompoundGrowth = lazy(() => import("./CompoundGrowth"));
 const RetirementDrawdown = lazy(() => import("./RetirementDrawdown"));
 const PortfolioYield = lazy(() => import("./PortfolioYield"));
+const GseReturns = lazy(() => import("./GseReturns"));
 const UsdGhsReturns = lazy(() => import("./UsdGhsReturns"));
 const SP500GhsReturns = lazy(() => import("./SP500GhsReturns"));
 const RequiredCapital = lazy(() => import("./RequiredCapital"));
@@ -30,6 +31,7 @@ type PageId =
   | "required-capital"
   | "sp500-returns"
   | "crypto-returns"
+  | "gse-returns"
   | "usdghs-returns"
   | "sp500-ghs-returns"
   | "admin-returns";
@@ -44,6 +46,7 @@ const PAGE_ICONS: Record<PageId, LucideIcon> = {
   "required-capital": Target,
   "sp500-returns": ChartLine,
   "crypto-returns": Bitcoin,
+  "gse-returns": Landmark,
   "usdghs-returns": ArrowLeftRight,
   "sp500-ghs-returns": Globe,
   "admin-returns": Database,
@@ -72,6 +75,7 @@ const NAV_GROUPS: {
     label: "Markets",
     items: [
       { id: "sp500-returns", label: "S&P 500 Returns", short: "S&P 500" },
+      { id: "gse-returns", label: "GSE Returns", short: "GSE" },
       { id: "crypto-returns", label: "Crypto Returns", short: "Crypto" },
       { id: "usdghs-returns", label: "USD/GHS Returns", short: "USD/GHS" },
       { id: "sp500-ghs-returns", label: "S&P 500 + USD/GHS Returns", short: "S&P 500 GHS" },
@@ -123,6 +127,11 @@ const PAGE_META: Record<PageId, { title: string; subtitle: string; group: string
     subtitle: "Rolling CAGRs, annual returns, and best / latest / worst windows",
     group: "Markets",
   },
+  "gse-returns": {
+    title: "GSE Returns",
+    subtitle: "Ghana Stock Exchange Composite Index (GSE-CI) · Ghana cedis (GHS)",
+    group: "Markets",
+  },
   "crypto-returns": {
     title: "Crypto Returns",
     subtitle: "Bitcoin annual returns · rolling windows and extreme periods",
@@ -151,6 +160,7 @@ const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
   "required-capital": RequiredCapital,
   "sp500-returns": SP500Returns,
   "crypto-returns": CryptoReturns,
+  "gse-returns": GseReturns,
   "usdghs-returns": UsdGhsReturns,
   "sp500-ghs-returns": SP500GhsReturns,
 };
@@ -785,7 +795,7 @@ export default function App() {
             </span>
             <span style={{ fontSize: 11, color: "var(--legacy-555)", fontFamily: "var(--app-font-ui)" }}>
               S&P {DATA_FRESHNESS.sp500.through} · BTC {DATA_FRESHNESS.bitcoin.through} · GHS{" "}
-              {DATA_FRESHNESS.usdghs.through}
+              {DATA_FRESHNESS.usdghs.through} · GSE {DATA_FRESHNESS.gse.through}
             </span>
           </div>
         </header>

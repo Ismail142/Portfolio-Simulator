@@ -1,3 +1,4 @@
+import { ConfirmationProvider } from "./components/Confirmation";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
@@ -16,6 +17,6 @@ function ThemedApp() {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <PageErrorBoundary fullPage><CloudSession><PreferencesProvider><ThemedApp /></PreferencesProvider></CloudSession></PageErrorBoundary>
+    <PageErrorBoundary fullPage><ConfirmationProvider><CloudSession><PreferencesProvider><ThemedApp /></PreferencesProvider></CloudSession></ConfirmationProvider></PageErrorBoundary>
   </StrictMode>,
 );

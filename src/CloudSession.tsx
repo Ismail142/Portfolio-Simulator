@@ -1,3 +1,4 @@
+import { useConfirmation } from './components/Confirmation';
 import { useExitPresence } from './hooks/use-motion';
 import { toast } from 'sonner';
 import { AppSkeleton, Spinner } from './Feedback';
@@ -20,6 +21,7 @@ function cacheMarkets(){
   toast.warning('Offline history could not be cached',{id:'history-cache-warning',description:'Market data is still available while this page remains open.'});
 }
 export function CloudSession({children}:{children:ReactNode}) {
+ const ask=useConfirmation();
  const [user,setUser]=useState<User|null>(null),[admin,setAdmin]=useState(false),[ready,setReady]=useState(!configured),[error,setError]=useState(''),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[attempt,setAttempt]=useState(0);
  const [online,setOnline]=useState(isOnline),[cached,setCached]=useState(false),[authReady,setAuthReady]=useState(!configured),[settingsReady,setSettingsReady]=useState(false);
  const actionLock=useRef(false),signInRequested=useRef(false),epoch=useRef(0),settingsLoaded=useRef(false);
@@ -114,17 +116,37 @@ export function CloudSession({children}:{children:ReactNode}) {
   try{await signInWithPopup(auth,googleProvider);}
   catch(e){signInRequested.current=false;throw e;}
  },'Opening Google sign-in…');
- const logout=()=>void action(async()=>{
+ const logout=async()=>{
+  if(actionLock.current)return;
+  const token=epoch.current;
+  const confirmSignOut=(offline:boolean)=>ask({
+   kind:'warning',title:'Sign out with unsynced settings?',action:'Sign out',
+   description:(offline?'You are offline. ':'Sync failed. ')+'Your unsynced calculator settings will stay on this device until you sign back in and sync.',
+  });
   if(hasPendingSettings()){
-   if(isOnline()){try{await flushSettings();}catch{if(!window.confirm('Some calculator settings are still waiting to sync. Sign out and keep them on this device?'))return false;}}
-   else if(!window.confirm('You are offline. Keep unsynced calculator settings on this device and sign out?'))return false;
+   const offline=!isOnline();
+   if(!offline){
+    actionLock.current=true;
+    setBusy(true);
+    try{await flushSettings();}catch{ /* Ask before leaving unsynced changes. */ }
+    finally{actionLock.current=false;setBusy(false);}
+   }
+   if(token!==epoch.current)return;
+   if(hasPendingSettings()&&!await confirmSignOut(offline))return;
   }
-  signInRequested.current=false;await signOut(auth!);
- },'Signing out…','Signed out · using guest mode');
+  if(token!==epoch.current)return;
+  void action(async()=>{signInRequested.current=false;await signOut(auth!);},'Signing out…','Signed out · using guest mode');
+ };
  const synchronize=async()=>{requireOnline();await refresh();await flushSettings();};
  const session:Session={user,admin:admin&&online&&!cached,revision,refresh,online,cached,busy,error,cloudEnabled:configured,authReady,settingsReady,signIn,
   sync:()=>void action(synchronize,'Syncing account data…','Account data synced'),
-  importSettings:()=>void action(async()=>{requireOnline();if(!settingsLoaded.current)throw new Error('Sync your account before importing local settings.');if(!window.confirm('Replace matching cloud calculator settings with saved settings from this browser?'))return false;await importLocalSettings();setRevision(v=>v+1);},'Importing calculator settings…','Local settings imported'),
+  importSettings:async()=>{
+   const token=epoch.current;
+   const approved=await ask({kind:'info',title:'Import local settings?',action:'Import settings',
+    description:'Settings saved in this browser will replace matching calculator settings in your account. Other settings will stay the same.'});
+   if(!approved||token!==epoch.current)return;
+   void action(async()=>{requireOnline();if(!settingsLoaded.current)throw new Error('Sync your account before importing local settings.');
+   await importLocalSettings();setRevision(v=>v+1);},'Importing calculator settings…','Local settings imported');},
   logout,retry:()=>{if(!authReady){setError('');setAttempt(v=>v+1);return;}void action(synchronize,'Refreshing data…',user?'Account data refreshed':'Market data refreshed');}};
  // Revalidate market data and pending settings after reconnecting, for guests too.
  useEffect(()=>{if(configured&&online&&cached&&ready&&authReady)void action(synchronize,'Reconnecting and syncing…',user?'Account data refreshed':'Market data refreshed');},[online]); // reconnect only

@@ -1,0 +1,59 @@
+.confirm-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgb(3 6 15 / 58%);
+  backdrop-filter: blur(4px);
+  animation: confirm-fade var(--motion-fast) ease-out;
+}
+.confirm-panel {
+  --confirm-tone: var(--app-accent);
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 10001;
+  width: min(396px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border-strong);
+  color: var(--app-text);
+  font-family: var(--app-font-ui);
+  box-shadow: 0 20px 70px rgb(0 0 0 / 28%);
+  animation: motion-pop-in 240ms var(--motion-in);
+}
+.confirm-panel[data-kind="delete"] { --confirm-tone: var(--app-danger); }
+.confirm-panel[data-kind="warning"] { --confirm-tone: var(--legacy-ffbe0b); }
+.confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--confirm-tone);
+  background: color-mix(in srgb, var(--confirm-tone) 13%, transparent);
+}
+.confirm-panel h2 { margin: 14px 0 6px; font-size: 17px; font-weight: 650; line-height: 1.35; }
+.confirm-panel p { margin: 0; font-size: 14px; line-height: 1.55; color: color-mix(in srgb, var(--app-text) 79%, var(--app-surface)); }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+.confirm-actions button {
+  min-height: 42px;
+  padding: 9px 15px;
+  border-radius: 9px;
+  font: 600 13px var(--app-font-ui);
+  border: 1px solid var(--app-border-strong);
+  color: var(--app-text);
+  background: var(--app-surface-hover);
+  cursor: pointer;
+}
+.confirm-actions button:last-child { background: var(--app-accent); color: var(--app-bg); border-color: transparent; }
+.confirm-panel[data-kind="delete"] .confirm-actions button:last-child { background: #bf2937; color: white; }
+.confirm-actions button:hover { filter: brightness(1.1); }
+.confirm-actions button:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 3px; }
+.confirm-shade[data-state="closed"] { animation: confirm-fade-out 160ms ease-in forwards; }
+.confirm-panel[data-state="closed"] { animation: motion-pop-out 160ms var(--motion-out) forwards; pointer-events: none; }
+@keyframes confirm-fade { from { opacity: 0; } }
+@keyframes confirm-fade-out { to { opacity: 0; } }
